@@ -76,6 +76,25 @@ async function audit(
       else delete document.documentElement.dataset.sbTone;
     }, run.tone);
     await settle?.();
+    // Audit the settled theme and layout after resizing or switching palettes.
+    await page.evaluate(async () => {
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      await Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((animation) => {
+            const timing = animation.effect?.getComputedTiming();
+            return (
+              animation.playState === "running" &&
+              timing &&
+              Number.isFinite(timing.endTime)
+            );
+          })
+          .map((animation) => animation.finished),
+      );
+    });
     await page.addScriptTag({ path: AXE });
     const violations = await page.evaluate(async (tags) => {
       // @ts-expect-error -- axe is the script injected above
@@ -285,21 +304,8 @@ test("axe: canvas arrange panel", async ({ browser }) => {
       page,
       "board-canvas-phone",
       async () => {
-        // The columns mount at this width and their card fades in, and the
-        // scheme just changed: wait until nothing fades any more, or axe
-        // reads a colour in between.
+        // The columns and their card mount at this width.
         await expect(page.getByTestId("note-card")).toBeVisible();
-        await page.evaluate(() =>
-          Promise.all(
-            document
-              .getAnimations()
-              .filter(
-                (animation) =>
-                  animation.effect?.getComputedTiming().iterations !== Infinity,
-              )
-              .map((animation) => animation.finished),
-          ),
-        );
       },
       narrow,
     ),
