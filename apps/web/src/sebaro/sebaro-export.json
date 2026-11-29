@@ -1,8 +1,8 @@
 {
   "$comment": "the record of this copy, generated — do not edit. Check that the folder is unchanged: node checks/verify-export.mjs --strict. Update it: node checks/update-copy.mjs (README.md, section Keep in sync)",
   "format": "1.0",
-  "tool": "export_system.py 1.44.0",
-  "date": "2026-11-28",
+  "tool": "export_system.py 1.44.1",
+  "date": "2026-11-29",
   "system": {
     "slug": "sebaro",
     "name": "sebaro",
@@ -44,14 +44,14 @@
     "share-images"
   ],
   "release": {
-    "tag": "v3.1.4",
+    "tag": "v3.4.0",
     "asset": "sebaro-webapp.tar.gz",
-    "sha256": "6df11befaf1602a61c7505ec7ec1d385e6c9ffef3699d51342df862c0b7cb761",
+    "sha256": "c96bf159079f646e7e1cbed10023a2e3639b4235967346a62d7dd49f9b91aad5",
     "updater": "update-copy.mjs 2.0.0",
     "from": "https://github.com/grundhofer/sebaro-foundry/releases"
   },
   "sebaroDesign": {
-    "commit": "28d242dc667785a9b05fe2bcf7a626753d4837fb",
+    "commit": "afff4d13891c42d81b5fe7f56c169c07882e8274",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -75,7 +75,7 @@
     "brand/og/render.mjs": "1.3.0"
   },
   "tools": {
-    "export_system.py": "1.44.0",
+    "export_system.py": "1.44.1",
     "check_palette.py": "3.1.0",
     "build_tokens.py": "2.1.0",
     "fonts.py": "1.2.0",
@@ -128,9 +128,9 @@
     {
       "path": "css/sebaro.css",
       "source": "systems/sebaro/css/sebaro.css",
-      "sourceSha256": "98d2d2a3514de44982b72cfab61eae42032f0d115db67a26a9145c39aa73bf3a",
-      "sha256": "2006899b6d1570143d2349cbbb7da18ae2ea3c09f8ad7ce4cb8908bb909e9b54",
-      "bytes": 350829,
+      "sourceSha256": "8ce6fe2a7e17c3f3beaf569b33133ccc0d8717e5707a25dc33c678b2b770857d",
+      "sha256": "003b5b4ee2b37e79d14c00971db7ce4c0b7bd26ae5df958353850ed55df9d423",
+      "bytes": 353854,
       "transform": "the rules of the profile's core and of the copy's packs (the parts and stretches that export/profiles.json gives them) of css/sebaro.css, in their order there, without the marks"
     },
     {
@@ -228,44 +228,44 @@
     {
       "path": "brand/logo/lockup-horizontal.dark.svg",
       "source": "systems/sebaro/brand/src/lockup-horizontal.dark.svg",
-      "sourceSha256": "7587b34e9297496df7d5a7e9e885f5e8eea33b318e863b5b7e5d1ad0b39270ea",
-      "sha256": "7587b34e9297496df7d5a7e9e885f5e8eea33b318e863b5b7e5d1ad0b39270ea",
-      "bytes": 4284
+      "sourceSha256": "e4202e6707b8c8a225dee8e2b4b20463c9e2c83b0f0e0f818e1cf60bbe250fc9",
+      "sha256": "e4202e6707b8c8a225dee8e2b4b20463c9e2c83b0f0e0f818e1cf60bbe250fc9",
+      "bytes": 4288
     },
     {
       "path": "brand/logo/lockup-horizontal.svg",
       "source": "systems/sebaro/brand/src/lockup-horizontal.svg",
-      "sourceSha256": "a2fda53c5ec392f849d8c4ee2f99d70652df22740c59c96ec69847144fbf4afa",
-      "sha256": "a2fda53c5ec392f849d8c4ee2f99d70652df22740c59c96ec69847144fbf4afa",
-      "bytes": 5823
+      "sourceSha256": "90edbb7d918fc9d915dd83cf650340df8dbfafb585a73d3212419fbfe00e005c",
+      "sha256": "90edbb7d918fc9d915dd83cf650340df8dbfafb585a73d3212419fbfe00e005c",
+      "bytes": 5827
     },
     {
       "path": "brand/logo/lockup-stacked.dark.svg",
       "source": "systems/sebaro/brand/src/lockup-stacked.dark.svg",
-      "sourceSha256": "4f5e9f651622901f1110f6c5cee03e16c235d693389b41b2cc444968b03bf367",
-      "sha256": "4f5e9f651622901f1110f6c5cee03e16c235d693389b41b2cc444968b03bf367",
-      "bytes": 4237
+      "sourceSha256": "c67239b37800daa1f5d29c05d4a16a2aa261823a5c990771775a0c4f66a60b03",
+      "sha256": "c67239b37800daa1f5d29c05d4a16a2aa261823a5c990771775a0c4f66a60b03",
+      "bytes": 4241
     },
     {
       "path": "brand/logo/lockup-stacked.svg",
       "source": "systems/sebaro/brand/src/lockup-stacked.svg",
-      "sourceSha256": "ff43ac579633354497cda0eee6b1ddb61b3d2acbdca82d65d52fca8d19a4f810",
-      "sha256": "ff43ac579633354497cda0eee6b1ddb61b3d2acbdca82d65d52fca8d19a4f810",
-      "bytes": 5779
+      "sourceSha256": "f199a77c91e0c1b29472dcedf39627ea0361c6219dd09c2b828e8474dd33a9b2",
+      "sha256": "f199a77c91e0c1b29472dcedf39627ea0361c6219dd09c2b828e8474dd33a9b2",
+      "bytes": 5783
     },
     {
       "path": "brand/logo/mark.dark.svg",
       "source": "systems/sebaro/brand/src/mark.dark.svg",
-      "sourceSha256": "37d9c46d602ddbab3365b29402b1c78401842ab8ff8e59f73859cf3754cdba7f",
-      "sha256": "37d9c46d602ddbab3365b29402b1c78401842ab8ff8e59f73859cf3754cdba7f",
-      "bytes": 1087
+      "sourceSha256": "768fa9afad8f9a3dd5e02feb7753dd9801f5365207a3a7c9220bd3314139daca",
+      "sha256": "768fa9afad8f9a3dd5e02feb7753dd9801f5365207a3a7c9220bd3314139daca",
+      "bytes": 1091
     },
     {
       "path": "brand/logo/mark.svg",
       "source": "systems/sebaro/brand/src/mark.svg",
-      "sourceSha256": "e6d27992243ecfb0d215ec6b9847cebb4d7191db1d8296999118e6694bc41d41",
-      "sha256": "e6d27992243ecfb0d215ec6b9847cebb4d7191db1d8296999118e6694bc41d41",
-      "bytes": 1088
+      "sourceSha256": "9cde26a25c25927a9a370ca8364eb69c9512745d8abf4c0b3bea124e41f7ba3b",
+      "sha256": "9cde26a25c25927a9a370ca8364eb69c9512745d8abf4c0b3bea124e41f7ba3b",
+      "bytes": 1092
     },
     {
       "path": "brand/logo/wordmark.dark.svg",
@@ -284,44 +284,44 @@
     {
       "path": "brand/logo/variants/lockup-horizontal-large.dark.svg",
       "source": "systems/sebaro/brand/src/variants/lockup-horizontal-large.dark.svg",
-      "sourceSha256": "c3cd7ef44ed35f755906290d496019b6bcf2623fab69341f5b7bf2cc552649a4",
-      "sha256": "c3cd7ef44ed35f755906290d496019b6bcf2623fab69341f5b7bf2cc552649a4",
-      "bytes": 4203
+      "sourceSha256": "0efc8d887efc62a5b06d0b08d687795e0754a3c57cb3449e9d6df5aaaa1e2955",
+      "sha256": "0efc8d887efc62a5b06d0b08d687795e0754a3c57cb3449e9d6df5aaaa1e2955",
+      "bytes": 4207
     },
     {
       "path": "brand/logo/variants/lockup-horizontal-large.svg",
       "source": "systems/sebaro/brand/src/variants/lockup-horizontal-large.svg",
-      "sourceSha256": "69cef89914628fcfe908c5c1628da257f559c0980b82bcfb2cd43b22844c7312",
-      "sha256": "69cef89914628fcfe908c5c1628da257f559c0980b82bcfb2cd43b22844c7312",
-      "bytes": 5742
+      "sourceSha256": "bb4c9e23ea4cb58a99756015701861e2fee42ba58ebc3c200639f25163376fee",
+      "sha256": "bb4c9e23ea4cb58a99756015701861e2fee42ba58ebc3c200639f25163376fee",
+      "bytes": 5746
     },
     {
       "path": "brand/logo/variants/lockup-horizontal-mono.svg",
       "source": "systems/sebaro/brand/src/variants/lockup-horizontal-mono.svg",
-      "sourceSha256": "66320b261e107b2ab89a8ec11abedcbe8a4aeb637ee86e4f81709621b55b427c",
-      "sha256": "66320b261e107b2ab89a8ec11abedcbe8a4aeb637ee86e4f81709621b55b427c",
+      "sourceSha256": "332056167503dfebf7904a21d8c598efec998735d97c814f9ba8cb2387865a26",
+      "sha256": "332056167503dfebf7904a21d8c598efec998735d97c814f9ba8cb2387865a26",
       "bytes": 5639
     },
     {
       "path": "brand/logo/variants/mark-large.dark.svg",
       "source": "systems/sebaro/brand/src/variants/mark-large.dark.svg",
-      "sourceSha256": "11d509598bd0dbaba56d72b9163fab88ed0bdd1994a663f5409571436643c739",
-      "sha256": "11d509598bd0dbaba56d72b9163fab88ed0bdd1994a663f5409571436643c739",
-      "bytes": 1013
+      "sourceSha256": "cbbc278d7997b02f0a56958cd62ccbfb70466723a3c0c515f3f90fb8075f010f",
+      "sha256": "cbbc278d7997b02f0a56958cd62ccbfb70466723a3c0c515f3f90fb8075f010f",
+      "bytes": 1017
     },
     {
       "path": "brand/logo/variants/mark-large.svg",
       "source": "systems/sebaro/brand/src/variants/mark-large.svg",
-      "sourceSha256": "d98fa0cf902c8f0835f5f443a616ff1ee01eae3431d3fe9f945667fc36c35399",
-      "sha256": "d98fa0cf902c8f0835f5f443a616ff1ee01eae3431d3fe9f945667fc36c35399",
-      "bytes": 1014
+      "sourceSha256": "7aa64e4f54fb67cb4707931ddfdac365563b89e5627b9fe7e1213b6ba6673904",
+      "sha256": "7aa64e4f54fb67cb4707931ddfdac365563b89e5627b9fe7e1213b6ba6673904",
+      "bytes": 1018
     },
     {
       "path": "brand/logo/variants/mark-mono.svg",
       "source": "systems/sebaro/brand/src/variants/mark-mono.svg",
-      "sourceSha256": "74c0114c34c8e0c1a0a8fc3ed9c4a24ae1f00da6cb41cc0eb0adcc6a9cd4c39b",
-      "sha256": "74c0114c34c8e0c1a0a8fc3ed9c4a24ae1f00da6cb41cc0eb0adcc6a9cd4c39b",
-      "bytes": 883
+      "sourceSha256": "2e2ca9d4988762a8959eb96ff7fe1ea9ccd5376e4c19e6e9afb7a56321915f8d",
+      "sha256": "2e2ca9d4988762a8959eb96ff7fe1ea9ccd5376e4c19e6e9afb7a56321915f8d",
+      "bytes": 885
     },
     {
       "path": "brand/inline/keymark-small.dark.svg",
@@ -354,16 +354,16 @@
     {
       "path": "brand/inline/lockup-horizontal-large.svg",
       "source": "systems/sebaro/brand/inline/lockup-horizontal-large.svg",
-      "sourceSha256": "6ad35c02a8f353fe17c801bd6aebf84b5529a2abda8cc9eb8f67808b65326134",
-      "sha256": "6ad35c02a8f353fe17c801bd6aebf84b5529a2abda8cc9eb8f67808b65326134",
-      "bytes": 5870
+      "sourceSha256": "798b86125dce3c48dc143136a6bfddf3f91d45684390ea59f480134e3ccd4585",
+      "sha256": "798b86125dce3c48dc143136a6bfddf3f91d45684390ea59f480134e3ccd4585",
+      "bytes": 5874
     },
     {
       "path": "brand/inline/lockup-horizontal.svg",
       "source": "systems/sebaro/brand/inline/lockup-horizontal.svg",
-      "sourceSha256": "da498e386569f0f60f5355ef7e0a007d76fb0fd879f07006c42d597efed38cfa",
-      "sha256": "da498e386569f0f60f5355ef7e0a007d76fb0fd879f07006c42d597efed38cfa",
-      "bytes": 5865
+      "sourceSha256": "b9e3f6ab82e2492327e4ed4509ea5767e5e1e047bcb4bb9dac42c5bcb2339d14",
+      "sha256": "b9e3f6ab82e2492327e4ed4509ea5767e5e1e047bcb4bb9dac42c5bcb2339d14",
+      "bytes": 5869
     },
     {
       "path": "brand/inline/wordmark-dark-cut.svg",
@@ -598,6 +598,13 @@
       "pack": "window"
     },
     {
+      "path": "react/Range.tsx",
+      "source": "systems/sebaro/react/Range.tsx",
+      "sourceSha256": "2c7dc066df61e17fbe01356fe14697a47f0ffb724eee076d4b02c5bce7cebe72",
+      "sha256": "2c7dc066df61e17fbe01356fe14697a47f0ffb724eee076d4b02c5bce7cebe72",
+      "bytes": 1712
+    },
+    {
       "path": "react/SearchField.tsx",
       "source": "systems/sebaro/react/SearchField.tsx",
       "sourceSha256": "7d2684a9ec7a2a9c3ff22351b5828d514a6681ccedeb54fef52212e673fe2b58",
@@ -675,9 +682,9 @@
     {
       "path": "checks/update-copy.mjs",
       "source": "tools/update-copy.mjs",
-      "sourceSha256": "3a0eb5a8ad4321ac41707e7732c84f427b285b0206c9ffbbf912994aaf6919e6",
-      "sha256": "3a0eb5a8ad4321ac41707e7732c84f427b285b0206c9ffbbf912994aaf6919e6",
-      "bytes": 43438
+      "sourceSha256": "7bc8753e076d51675b505c7b45403ea5d1fb00ec24d8ac6dc76ca7730c33c6d2",
+      "sha256": "7bc8753e076d51675b505c7b45403ea5d1fb00ec24d8ac6dc76ca7730c33c6d2",
+      "bytes": 44491
     },
     {
       "path": "checks/lint-web.sh",
@@ -689,16 +696,16 @@
     {
       "path": "product/product_kit.py",
       "source": "tools/product_kit.py",
-      "sourceSha256": "979e0acf1decf97bd397b4c93461fbc066b71f19f2fc8cc68493de142b26f08f",
-      "sha256": "979e0acf1decf97bd397b4c93461fbc066b71f19f2fc8cc68493de142b26f08f",
-      "bytes": 98879
+      "sourceSha256": "0fd9980e921988094b1e4d02f2cfa9380f0d57e35f1114bc79267726cf81ef3f",
+      "sha256": "0fd9980e921988094b1e4d02f2cfa9380f0d57e35f1114bc79267726cf81ef3f",
+      "bytes": 99274
     },
     {
       "path": "product/sign_geometry.py",
       "source": "tools/sign_geometry.py",
-      "sourceSha256": "2f1922933eb7bd253f404b32ba11ad07b986656f9c9a9bc6637ac1f8539486fd",
-      "sha256": "2f1922933eb7bd253f404b32ba11ad07b986656f9c9a9bc6637ac1f8539486fd",
-      "bytes": 32026
+      "sourceSha256": "07449aa5ddf2fb7e3f7c4005d619a16a2ed4f43d248dcffa5fe5862882775f04",
+      "sha256": "07449aa5ddf2fb7e3f7c4005d619a16a2ed4f43d248dcffa5fe5862882775f04",
+      "bytes": 32980
     },
     {
       "path": "product/render.mjs",
@@ -717,9 +724,9 @@
     {
       "path": "product/PRODUCT-CONTRACT.md",
       "source": "shared/PRODUCT-CONTRACT.md",
-      "sourceSha256": "2bd28d601bd73cc9715dddc7951e705dd62498ff3c2c0a542a72234f839a2d51",
-      "sha256": "2bd28d601bd73cc9715dddc7951e705dd62498ff3c2c0a542a72234f839a2d51",
-      "bytes": 34971
+      "sourceSha256": "0e6a99bbad9d46a220de9b20a4c54ed641a04b003779afdd658a3551df8374b1",
+      "sha256": "0e6a99bbad9d46a220de9b20a4c54ed641a04b003779afdd658a3551df8374b1",
+      "bytes": 35693
     },
     {
       "path": "product/tiles.json",
@@ -732,9 +739,9 @@
     {
       "path": "CHANGES.md",
       "source": "systems/sebaro/CHANGES.md",
-      "sourceSha256": "267492526da624721ac3133a49f34e3580a9a2f2f28dd14f72f6be48f1e430bb",
-      "sha256": "267492526da624721ac3133a49f34e3580a9a2f2f28dd14f72f6be48f1e430bb",
-      "bytes": 56179
+      "sourceSha256": "7270eeb49a078624c8ba488c963c04dec7efe9b327e30ecaa10b6ca4060eac1f",
+      "sha256": "7270eeb49a078624c8ba488c963c04dec7efe9b327e30ecaa10b6ca4060eac1f",
+      "bytes": 73913
     },
     {
       "path": "LICENSE.md",
@@ -800,8 +807,8 @@
       "path": "README.md",
       "source": null,
       "sourceSha256": null,
-      "sha256": "0113fcbba04aa5bca32094fdb88611fab354ca8db80518d72cb94ab37a668e88",
-      "bytes": 72396,
+      "sha256": "730aaed6a75a40e9afdcd5cd7716152eb87d7e22c195a1e02eb91192c344eaa2",
+      "bytes": 72525,
       "transform": "generated"
     }
   ],
@@ -811,10 +818,10 @@
     "files": [
       {
         "path": "css/sebaro.css",
-        "bytes": 350829,
-        "gzipBytes": 80369,
-        "minifiedBytes": 211498,
-        "minifiedGzipBytes": 29891
+        "bytes": 353854,
+        "gzipBytes": 80923,
+        "minifiedBytes": 213683,
+        "minifiedGzipBytes": 30100
       },
       {
         "path": "tokens.css",
