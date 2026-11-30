@@ -142,9 +142,9 @@ test("a wheel of one name has pegs on its turning disc, so it is seen to spin", 
   seed({ ...spinning(), pool: [ben.id] });
   await render(overlay());
   const disc = await expect
-    .poll(() => document.querySelector(".sb-wheel__disc"))
+    .poll(() => document.querySelector("[data-testid=wheel-disc]"))
     .not.toBeNull()
-    .then(() => document.querySelector(".sb-wheel__disc")!);
+    .then(() => document.querySelector("[data-testid=wheel-disc]")!);
   // The single name fills the disc; the pegs turn with it.
   expect(disc.querySelectorAll("[data-testid=wheel-wedge]")).toHaveLength(1);
   const pegs = [...disc.querySelectorAll("circle")].filter(

@@ -619,17 +619,14 @@ function Wheel({
   return (
     <svg
       data-testid="wheel"
-      // From 0 0, as sebaro's disc turns about the middle of the view box
-      // counted from its origin; the drawing is moved into the middle.
+      // The disc rotates around the center of this view box.
       viewBox="0 0 300 300"
       role="img"
       aria-label={label}
       className="sb-wheel"
     >
-      <g
-        className="sb-wheel__disc"
-        style={{ ["--sb-wheel-turn" as string]: `${rotation}deg` }}
-      >
+      {/* The angle already eases frame by frame. A CSS transition would restart on every frame. */}
+      <g data-testid="wheel-disc" transform={`rotate(${rotation} 150 150)`}>
         <g transform="translate(150 150)">
           {spin.pool.map((participantId, index) => {
             const style = {

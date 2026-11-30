@@ -261,6 +261,8 @@ test("focus mode holds a stage between people and the draw spoils nothing", asyn
       .first();
     await composer.fill(text);
     await composer.press("Enter");
+    await composer.fill(`${text} two`);
+    await composer.press("Enter");
   }
   await anna.getByTestId("phase-next").click(); // present
   await anna.getByTestId("focus-mode-toggle").click();
@@ -280,6 +282,15 @@ test("focus mode holds a stage between people and the draw spoils nothing", asyn
     await expect(page.getByTestId("present-interlude")).toBeAttached();
   }
 
+  const disc = anna.getByTestId("wheel-disc");
+  const turn = () =>
+    disc.evaluate((node: SVGGElement) => {
+      const matrix = node.getCTM();
+      return matrix === null ? null : [matrix.a, matrix.b];
+    });
+  const firstTurn = await turn();
+  await expect.poll(turn).not.toEqual(firstTurn);
+
   // Landed: the winner is on stage everywhere, with their first card.
   await expect(anna.getByTestId("wheel-winner")).toBeVisible({
     timeout: 15_000,
@@ -298,8 +309,17 @@ test("focus mode holds a stage between people and the draw spoils nothing", asyn
   await anna.getByTestId("wheel-overlay").waitFor({ state: "hidden" });
   await presenter.getByTestId("wheel-overlay").waitFor({ state: "hidden" });
 
-  // „Fertig mit Vorstellen“: still the stage, now asking who is next.
-  await presenter.getByTestId("present-done").click();
+  const done = presenter.getByTestId("present-done");
+  await expect(done).toHaveText(/^(Done|Fertig)$/);
+  await done.click();
+  for (const page of [anna, ben, cara]) {
+    await expect(page.getByTestId("present-stage")).toContainText(
+      `${presenterCard} two`,
+    );
+  }
+
+  await expect(done).toHaveText(/^(Done presenting|Fertig mit Vorstellen)$/);
+  await done.click();
   const interlude = watcher.getByTestId("present-interlude");
   await expect(interlude).toBeVisible();
   await expect(interlude.getByRole("heading")).toHaveText(

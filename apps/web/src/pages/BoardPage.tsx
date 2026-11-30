@@ -1098,6 +1098,7 @@ function Room({
                       you={you}
                       isAdmin={isAdmin}
                       scopedRound={scopedRound}
+                      focusMode={focusMode}
                       actionSlot={isAdmin ? null : actionSlot}
                     />
                   ) : null}
