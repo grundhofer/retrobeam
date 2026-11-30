@@ -505,8 +505,12 @@ export const clientCommandSchema = z.discriminatedUnion("type", [
     participantId: z.string(),
   }),
   // The person currently presenting marks themselves done (member OR
-  // facilitator) — completes their turn and hands control back to the wheel.
-  z.object({ type: z.literal("picker.done") }),
+  // facilitator). In focus mode, the staged card id guards against stale
+  // clicks and a null id asks to start the walkthrough from a cleared stage.
+  z.object({
+    type: z.literal("picker.done"),
+    cardId: z.string().nullable().optional(),
+  }),
   // The facilitator walks the presenter's cards one at a time and every screen
   // follows — they share a screen in the call, but a remote participant must
   // not be left behind. A TARGET ID, never an index: a member's copy of the

@@ -822,7 +822,7 @@ export class BoardRoom extends DurableObject<Env> {
         this.handlePickerPick(ws, participant, command);
         return;
       case "picker.done":
-        this.handlePickerDone(ws, participant);
+        this.handlePickerDone(ws, participant, command.cardId);
         return;
       case "admin.picker.exclude":
       case "admin.picker.include":
@@ -2812,7 +2812,11 @@ export class BoardRoom extends DurableObject<Env> {
   // The person on stage marks their own turn done (member OR facilitator).
   // A stale click (the facilitator already advanced) fails the sender===current
   // check and rejects — the client resyncs off that.
-  private handlePickerDone(ws: WebSocket, participant: ParticipantRow): void {
+  private handlePickerDone(
+    ws: WebSocket,
+    participant: ParticipantRow,
+    cardId: string | null | undefined,
+  ): void {
     if (this.phase() !== "present") {
       this.reject(
         ws,
@@ -2830,6 +2834,22 @@ export class BoardRoom extends DurableObject<Env> {
     if (picker.current !== participant.id) {
       this.reject(ws, undefined, "INVALID", "You are not the one presenting");
       return;
+    }
+    if (cardId !== undefined) {
+      if (this.getMeta("focusMode") !== "1" || this.spotlight() !== cardId) {
+        this.reject(ws, undefined, "INVALID", "The card on stage has changed");
+        return;
+      }
+      const order = presenterCardOrder(
+        this.allNotes(),
+        this.columns(),
+        participant.id,
+      );
+      const next = order[cardId === null ? 0 : order.indexOf(cardId) + 1];
+      if (next !== undefined) {
+        this.setSpotlight(next);
+        return;
+      }
     }
     const before = this.revealNow();
     const stepped: PickerState = {

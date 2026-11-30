@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import {
   pickerFinished,
   pickerStyles,
+  presenterCardOrder,
   WHEEL_HOLD_MS,
   type Participant,
   type Phase,
@@ -249,6 +250,7 @@ export function PresentStatus({
   you,
   isAdmin,
   scopedRound = false,
+  focusMode = false,
   actionSlot = null,
 }: {
   roster: Participant[];
@@ -256,6 +258,7 @@ export function PresentStatus({
   you: Participant;
   isAdmin: boolean;
   scopedRound?: boolean;
+  focusMode?: boolean;
   /** the action zone's slot, for a member only */
   actionSlot?: HTMLElement | null;
 }) {
@@ -276,19 +279,26 @@ export function PresentStatus({
   const total = presented.length + remaining.length + (current ? 1 : 0);
   const finished = picker !== null && pickerFinished(picker);
   const youArePresenting = current?.id === you.id;
+  const { notes, columns, spotlightId } = useBoardStore((store) => store.state);
+  const cardId = focusMode ? spotlightId : undefined;
+  const order =
+    focusMode && youArePresenting
+      ? presenterCardOrder(notes, columns, you.id)
+      : [];
+  const hasNextCard = order.indexOf(spotlightId ?? "") + 1 < order.length;
 
   const done = (
     <button
       type="button"
       data-testid="present-done"
-      onClick={() => send({ type: "picker.done" })}
+      onClick={() => send({ type: "picker.done", cardId })}
       // The facilitator's „Weiter“ beside it keeps the outline; for them
       // this is a text action (D143 (7)).
       className={
         isAdmin ? "sb-text-action sb-text-action--compact" : "sb-primary-action"
       }
     >
-      {t("rail.donePresenting")}
+      {t(hasNextCard ? "rail.doneCard" : "rail.donePresenting")}
       <Icon name="arrow-right" size={20} />
     </button>
   );
