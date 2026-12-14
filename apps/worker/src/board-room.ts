@@ -552,19 +552,27 @@ export class BoardRoom extends DurableObject<Env> {
   // address would share an IP bucket and throttle each other during the
   // appreciation round. It rides in memory for the same reason the standalone
   // limiter does — losing it when an idle board hibernates costs nothing.
-  async gifSearchAllowed(): Promise<"ok" | "off" | "throttled"> {
+  async gifSearchAllowed(
+    now = Date.now(),
+  ): Promise<"ok" | "off" | "throttled"> {
     if (this.getMeta("id") === null || !this.config().gifsEnabled) return "off";
-    const now = Date.now();
     const tokens = Math.min(
       GIF_BURST,
       this.gifBudget.tokens + ((now - this.gifBudget.at) / 1000) * GIF_PER_SEC,
     );
-    this.gifBudget = { tokens: Math.max(0, tokens - 1), at: now };
     // "off" and "throttled" must NOT collapse into one answer. Off is
     // permanent and the honest message is "not set up"; throttled is over in
     // seconds and the honest message is "try again". Telling someone the
     // feature is unavailable when it is merely busy makes them stop using it.
-    return tokens >= 1 ? "ok" : "throttled";
+    if (tokens < 1) {
+      // Preserve fractional tokens on refusal (same as RateLimiter.take and
+      // spendBudget), otherwise retries faster than the refill rate starve
+      // the bucket back to zero forever.
+      this.gifBudget = { tokens, at: now };
+      return "throttled";
+    }
+    this.gifBudget = { tokens: tokens - 1, at: now };
+    return "ok";
   }
 
   // RPC: structure-only snapshot for duplication — column names+order, board
@@ -1091,6 +1099,7 @@ export class BoardRoom extends DurableObject<Env> {
     }
 
     ws.serializeAttachment({
+      ...readAttachment(ws),
       participantId: participant.id,
     } satisfies SocketAttachment);
     this.send(
@@ -1972,6 +1981,9 @@ export class BoardRoom extends DurableObject<Env> {
         } else {
           this.broadcastAll(deleted);
         }
+        // Drop the deleted column from write-phase counts and canvas occupancy
+        // so connected clients match a fresh sync (mirrors handleColumnSetHidden).
+        this.broadcastColumnCountsIfWriting();
         return;
       }
       case "admin.column.setHidden": {
@@ -3471,7 +3483,14 @@ export class BoardRoom extends DurableObject<Env> {
     if (phase === "discuss" || phase === "close") {
       const focus = this.getMeta("discussFocus");
       const focusKind = focus === null ? null : this.votableKind(focus);
-      if (focus !== null && focusKind !== "note" && focusKind !== "group") {
+      const focusColumnId =
+        focus === null ? null : (this.noteRowById(focus)?.column_id ?? null);
+      const focusHidden =
+        focusColumnId !== null && this.hiddenColumnIds().has(focusColumnId);
+      if (
+        focus !== null &&
+        (focusHidden || (focusKind !== "note" && focusKind !== "group"))
+      ) {
         this.sql.exec("DELETE FROM board_meta WHERE key = 'discussFocus'");
         this.broadcastAll({
           type: "discuss.focus",

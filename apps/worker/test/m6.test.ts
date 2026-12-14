@@ -1061,4 +1061,83 @@ describe("staged / hidden columns", () => {
     if (rejected.type !== "reject") throw new Error("unreachable");
     expect(rejected.code).toBe("NOT_FOUND");
   });
+
+  it("hiding a column clears an active discussion focus inside it", async () => {
+    const { boardId, adminToken } = await createBoard();
+    const admin = await joined(boardId, "Anna", adminToken);
+    const ben = await joined(boardId, "Ben");
+    const col0 = admin.sync.columns[0]?.id ?? "";
+
+    await toWrite(admin.socket);
+    const noteId = newId();
+    admin.socket.send({
+      type: "note.create",
+      opId: opId(),
+      noteId,
+      columnId: col0,
+      text: "focused card",
+    });
+    await admin.socket.waitFor((e) => e.type === "note.created");
+    for (const p of ["present", "vote", "discuss"]) {
+      await toPhase(admin.socket, p);
+    }
+
+    admin.socket.send({ type: "admin.discuss.focus", targetId: noteId });
+    await ben.socket.waitFor(
+      (e) => e.type === "discuss.focus" && e.targetId === noteId,
+    );
+
+    admin.socket.send({
+      type: "admin.column.setHidden",
+      opId: opId(),
+      columnId: col0,
+      hidden: true,
+    });
+    const cleared = await ben.socket.waitForNext(
+      (e) => e.type === "discuss.focus" && e.targetId === null,
+    );
+    expect(cleared.type).toBe("discuss.focus");
+
+    // A fresh member snapshot must not carry the hidden note's id as focus.
+    const cara = await joined(boardId, "Cara");
+    expect(cara.sync.discussFocusId).toBeNull();
+  });
+
+  it("deleting a column during write clears its write-phase counts and occupancy", async () => {
+    const { boardId, adminToken } = await createBoard();
+    const admin = await joined(boardId, "Anna", adminToken);
+    const ben = await joined(boardId, "Ben");
+    const [col0, col1] = admin.sync.columns.map((c) => c.id);
+    if (!col0 || !col1) throw new Error("setup");
+
+    await toWrite(admin.socket);
+    admin.socket.send({
+      type: "note.create",
+      opId: opId(),
+      noteId: newId(),
+      columnId: col0,
+      text: "in deleted column",
+      x: 0.3,
+      y: 0.4,
+    });
+    await ben.socket.waitFor(
+      (e) => e.type === "board.columnCounts" && e.counts[col0] === 1,
+    );
+
+    admin.socket.send({
+      type: "admin.column.delete",
+      opId: opId(),
+      columnId: col0,
+    });
+    const updatedCounts = await ben.socket.waitForNext(
+      (e) => e.type === "board.columnCounts" && !(col0 in e.counts),
+    );
+    if (updatedCounts.type !== "board.columnCounts") {
+      throw new Error("unreachable");
+    }
+    expect(updatedCounts.counts[col0]).toBeUndefined();
+    expect(
+      updatedCounts.canvasOccupancy.some((slot) => slot.columnId === col0),
+    ).toBe(false);
+  });
 });

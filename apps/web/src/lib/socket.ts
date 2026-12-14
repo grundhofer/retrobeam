@@ -80,6 +80,7 @@ export class BoardSocket {
         this.ws.send(JSON.stringify(command));
       }
       for (const command of this.pending.splice(0)) {
+        if (isResendable(command)) this.inFlight.set(command.opId, command);
         this.ws.send(JSON.stringify(command));
       }
     });

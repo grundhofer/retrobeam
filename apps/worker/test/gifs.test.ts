@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { env as workerEnv } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
+import { boardStub } from "../src/board-stub.js";
 import { searchGifs } from "../src/gifs.js";
+import { createBoard } from "./helpers.js";
 
 // The provider integration had no test at all, and it fails CLOSED: a response
 // shape we cannot read produces zero results and the picker says "no GIFs
@@ -321,5 +324,22 @@ describe("KLIPY response parsing", () => {
     } finally {
       globalThis.fetch = real;
     }
+  });
+
+  it("gifSearchAllowed preserves fractional tokens across throttled retries", async () => {
+    const { boardId } = await createBoard();
+    const stub = boardStub(workerEnv, boardId);
+    const t0 = 1_700_000_000_000;
+    // Drain the 60-token burst at t0.
+    for (let i = 0; i < 60; i++) {
+      expect(await stub.gifSearchAllowed(t0)).toBe("ok");
+    }
+    expect(await stub.gifSearchAllowed(t0)).toBe("throttled");
+    // Retries at +400ms and +800ms are still throttled, but must not reset
+    // accrued fractional tokens back to 0.
+    expect(await stub.gifSearchAllowed(t0 + 400)).toBe("throttled");
+    expect(await stub.gifSearchAllowed(t0 + 800)).toBe("throttled");
+    // At +1000ms a full 1 token has refilled (1/sec) despite the earlier retries.
+    expect(await stub.gifSearchAllowed(t0 + 1000)).toBe("ok");
   });
 });

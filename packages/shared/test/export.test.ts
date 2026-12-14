@@ -344,6 +344,73 @@ describe("summarizeExport", () => {
     ]);
   });
 
+  it("keeps each crowned stack's members immediately after its own anchor in rank order", () => {
+    const stack1 = "1".repeat(32);
+    const stack2 = "2".repeat(32);
+    const stacked = summarizeExport({
+      ...sample,
+      columns: [
+        {
+          name: "Went well",
+          notes: [
+            {
+              text: "rank 2 member",
+              gifUrl: null,
+              authorName: null,
+              votes: null,
+              crownedRank: null,
+              groupId: stack2,
+              voterNames: null,
+            },
+            {
+              text: "rank 2 anchor",
+              gifUrl: null,
+              authorName: null,
+              votes: 2,
+              crownedRank: 2,
+              groupId: stack2,
+              voterNames: null,
+            },
+            {
+              text: "rank 1 member a",
+              gifUrl: null,
+              authorName: null,
+              votes: null,
+              crownedRank: null,
+              groupId: stack1,
+              voterNames: null,
+            },
+            {
+              text: "rank 1 anchor",
+              gifUrl: null,
+              authorName: null,
+              votes: 5,
+              crownedRank: 1,
+              groupId: stack1,
+              voterNames: null,
+            },
+            {
+              text: "rank 1 member b",
+              gifUrl: null,
+              authorName: null,
+              votes: null,
+              crownedRank: null,
+              groupId: stack1,
+              voterNames: null,
+            },
+          ],
+        },
+      ],
+    });
+    expect(stacked.columns[0]?.notes.map((n) => n.text)).toEqual([
+      "rank 1 anchor",
+      "rank 1 member a",
+      "rank 1 member b",
+      "rank 2 anchor",
+      "rank 2 member",
+    ]);
+  });
+
   it("keeps only crowned cards, in crown order", () => {
     expect(out.columns.map((c) => c.name)).toEqual(["Went well"]);
     expect(out.columns[0]?.notes.map((n) => n.text)).toEqual([

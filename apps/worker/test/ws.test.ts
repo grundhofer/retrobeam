@@ -196,6 +196,30 @@ describe("per-socket message budget", () => {
     );
     expect(recovered.type).toBe("ready.changed");
   });
+
+  it("re-sending join on an open socket does not reset its rate-limit budget", async () => {
+    const { boardId, adminToken } = await createBoard();
+    const socket = await connect(boardId);
+    socket.send({ type: "join", name: "Anna", adminToken });
+    const sync = await socket.waitFor((e) => e.type === "sync");
+    if (sync.type !== "sync") throw new Error("unreachable");
+
+    // Alternating join + resync (cost 1 + 20 = 21) must drain the 120-token
+    // bucket instead of resetting it on every join.
+    for (let i = 0; i < 10; i++) {
+      socket.send({
+        type: "join",
+        name: "Anna",
+        sessionKey: sync.you.sessionKey,
+        adminToken,
+      });
+      socket.send({ type: "resync" });
+    }
+    const limited = await socket.waitFor(
+      (e) => e.type === "error" && e.code === "RATE_LIMIT",
+    );
+    expect(limited.type).toBe("error");
+  });
 });
 
 describe("hibernation survival", () => {

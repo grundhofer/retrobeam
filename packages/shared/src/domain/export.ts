@@ -141,11 +141,16 @@ export function summarizeExport(data: BoardExport): BoardExport {
       // and the tally sit on the anchor, but the merged duplicates are text the
       // team wrote and the board shows them together. Dropping them would make
       // the summary say less than the board did.
-      const crownedStacks = new Set(
-        column.notes
-          .filter((note) => note.crownedRank !== null && note.groupId !== null)
-          .map((note) => note.groupId as string),
-      );
+      const stackRank = new Map<string, number>();
+      for (const note of column.notes) {
+        if (note.crownedRank !== null && note.groupId !== null) {
+          stackRank.set(note.groupId, note.crownedRank);
+        }
+      }
+      const effectiveRank = (note: ExportNote): number =>
+        note.crownedRank ??
+        (note.groupId !== null ? stackRank.get(note.groupId) : undefined) ??
+        Number.MAX_SAFE_INTEGER;
       return {
         name: column.name,
         notes: column.notes
@@ -154,15 +159,15 @@ export function summarizeExport(data: BoardExport): BoardExport {
           .filter(
             (note) =>
               note.crownedRank !== null ||
-              (note.groupId !== null && crownedStacks.has(note.groupId)),
+              (note.groupId !== null && stackRank.has(note.groupId)),
           )
           // Rank order, not the full export's stack adjacency; a stack's
           // members follow their anchor, which carries the rank they sort by.
           .sort(
             (a, b) =>
-              (a.crownedRank ?? Number.MAX_SAFE_INTEGER) -
-                (b.crownedRank ?? Number.MAX_SAFE_INTEGER) ||
-              (a.crownedRank === null ? 1 : -1),
+              effectiveRank(a) - effectiveRank(b) ||
+              (a.crownedRank === null ? 1 : 0) -
+                (b.crownedRank === null ? 1 : 0),
           ),
       };
     })
