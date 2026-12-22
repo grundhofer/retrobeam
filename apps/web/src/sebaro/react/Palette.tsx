@@ -44,7 +44,9 @@ function Hits({ name, words }: { name: string; words: string[] }): ReactNode {
   const low = plain(name);
   if (low.length !== name.length) return name;
   const spans = words
-    .map((word) => [low.indexOf(word), low.indexOf(word) + word.length] as const)
+    .map(
+      (word) => [low.indexOf(word), low.indexOf(word) + word.length] as const,
+    )
     .filter(([from]) => from >= 0);
   const out: ReactNode[] = [];
   let at = 0;
@@ -63,7 +65,17 @@ function Hits({ name, words }: { name: string; words: string[] }): ReactNode {
 
 /** Typing filters by name, keywords and group; the arrows move the active option, Enter runs it, Escape and a press
  *  beside the palette close it. The focus goes back to where it was. */
-export function Palette({ id, open, label, searchLabel, groups, hints, keyWords, noneWord, onClose }: Props) {
+export function Palette({
+  id,
+  open,
+  label,
+  searchLabel,
+  groups,
+  hints,
+  keyWords,
+  noneWord,
+  onClose,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string | null>(null);
@@ -92,7 +104,9 @@ export function Palette({ id, open, label, searchLabel, groups, hints, keyWords,
     .map((group) => ({
       ...group,
       options: group.options.filter((option) => {
-        const text = plain(`${option.label} ${option.keywords ?? ""} ${group.label}`);
+        const text = plain(
+          `${option.label} ${option.keywords ?? ""} ${group.label}`,
+        );
         return words.every((word) => text.includes(word));
       }),
     }))
@@ -100,9 +114,12 @@ export function Palette({ id, open, label, searchLabel, groups, hints, keyWords,
   const shown = found.flatMap((group) => group.options);
   // a match in the name goes before a match in the keywords or the group
   const byName = words.length
-    ? shown.find((option) => words.every((word) => plain(option.label).includes(word)))
+    ? shown.find((option) =>
+        words.every((word) => plain(option.label).includes(word)),
+      )
     : null;
-  const current = shown.find((option) => option.id === active) ?? byName ?? shown[0];
+  const current =
+    shown.find((option) => option.id === active) ?? byName ?? shown[0];
 
   const close = () => {
     dialog.current?.close();
@@ -110,7 +127,10 @@ export function Palette({ id, open, label, searchLabel, groups, hints, keyWords,
   };
   // the active option stays in view while the arrows move through a long list
   useEffect(() => {
-    const [list, option] = [document.getElementById(`${id}-list`), current && document.getElementById(current.id)];
+    const [list, option] = [
+      document.getElementById(`${id}-list`),
+      current && document.getElementById(current.id),
+    ];
     if (open && list && option) reveal(list, option);
   }, [open, id, current]);
   const run = (option: PaletteOption) => {
@@ -151,15 +171,24 @@ export function Palette({ id, open, label, searchLabel, groups, hints, keyWords,
           }}
           onKeyDown={(event) => {
             const at = current ? shown.indexOf(current) : -1;
-            const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-            if (step && shown.length) setActive(shown[(at + step + shown.length) % shown.length]?.id ?? null);
+            const step =
+              event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+            if (step && shown.length)
+              setActive(
+                shown[(at + step + shown.length) % shown.length]?.id ?? null,
+              );
             else if (event.key === "Enter" && current) run(current);
             else return;
             event.preventDefault();
           }}
         />
       </div>
-      <div className="sb-command-palette__list" id={`${id}-list`} role="listbox" aria-label={label}>
+      <div
+        className="sb-command-palette__list"
+        id={`${id}-list`}
+        role="listbox"
+        aria-label={label}
+      >
         {found.map((group, at) => (
           <div key={group.label} className="sb-command-palette__section">
             <div className="sb-command-palette__group" id={`${id}-group-${at}`}>
@@ -177,7 +206,9 @@ export function Palette({ id, open, label, searchLabel, groups, hints, keyWords,
                   onClick={() => run(option)}
                 >
                   <span className="sb-row__check" aria-hidden="true">
-                    {option.checked !== undefined && <Icon name="check--16" size={16} />}
+                    {option.checked !== undefined && (
+                      <Icon name="check--16" size={16} />
+                    )}
                   </span>
                   <span className="sb-row__name">
                     <Hits name={option.label} words={words} />

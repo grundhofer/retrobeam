@@ -14,7 +14,14 @@ type Props = {
 };
 
 /** What „Menü“ of the bar opens: a modal menu at the start edge. It gives the focus back when it closes. */
-export function SideMenu({ id, open, title, closeLabel, children, onClose }: Props) {
+export function SideMenu({
+  id,
+  open,
+  title,
+  closeLabel,
+  children,
+  onClose,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   // after every render the menu is open exactly while `open` says so
@@ -32,8 +39,13 @@ export function SideMenu({ id, open, title, closeLabel, children, onClose }: Pro
     const beside =
       event.target === event.currentTarget &&
       event.detail !== 0 &&
-      (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
-    const place = event.target instanceof Element && event.target.closest("a.sb-side-nav__item");
+      (event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom);
+    const place =
+      event.target instanceof Element &&
+      event.target.closest("a.sb-side-nav__item");
     if (beside || place) onClose();
   };
 
@@ -53,7 +65,12 @@ export function SideMenu({ id, open, title, closeLabel, children, onClose }: Pro
         <h2 className="sb-sheet__title" id={`${id}-title`}>
           {title}
         </h2>
-        <button className="sb-icon-button" type="button" aria-label={closeLabel} onClick={onClose}>
+        <button
+          className="sb-icon-button"
+          type="button"
+          aria-label={closeLabel}
+          onClick={onClose}
+        >
           <Icon name="close" />
         </button>
       </div>

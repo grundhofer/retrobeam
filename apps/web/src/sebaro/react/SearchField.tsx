@@ -13,7 +13,14 @@ type Props = {
 
 /** A search field. „Suche leeren“ shows only while the field has text; the button and Escape empty it and leave the
  *  focus in the field. */
-export function SearchField({ id, label, placeholder, clearWord, value, onChange }: Props) {
+export function SearchField({
+  id,
+  label,
+  placeholder,
+  clearWord,
+  value,
+  onChange,
+}: Props) {
   const input = useRef<HTMLInputElement>(null);
   const clear = () => {
     onChange("");
@@ -43,7 +50,12 @@ export function SearchField({ id, label, placeholder, clearWord, value, onChange
           }}
         />
         {value && (
-          <button className="sb-icon-button" type="button" aria-label={clearWord} onClick={clear}>
+          <button
+            className="sb-icon-button"
+            type="button"
+            aria-label={clearWord}
+            onClick={clear}
+          >
             <Icon name="close" />
           </button>
         )}

@@ -17,7 +17,15 @@ type Props = {
 
 /** A modal dialog that asks before something is lost. It opens with the focus on its first action and gives the
  *  focus back when it closes; Escape and a press beside it cancel. */
-export function Dialog({ id, open, title, text, body, onClose, children }: Props) {
+export function Dialog({
+  id,
+  open,
+  title,
+  text,
+  body,
+  onClose,
+  children,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   const pressedBeside = useRef(false);
@@ -45,7 +53,9 @@ export function Dialog({ id, open, title, text, body, onClose, children }: Props
     if (!open || !row) return;
     const fit = () => {
       row.removeAttribute("data-sb-fit");
-      const tops = [...row.children].map((action) => action.getBoundingClientRect().top);
+      const tops = [...row.children].map(
+        (action) => action.getBoundingClientRect().top,
+      );
       const [first] = tops;
       if (first !== undefined && tops.some((top) => Math.abs(top - first) > 1))
         row.setAttribute("data-sb-fit", "stack");
@@ -79,7 +89,8 @@ export function Dialog({ id, open, title, text, body, onClose, children }: Props
       }}
       onPointerDown={(event) => (pressedBeside.current = beside(event))}
       onClick={(event) => {
-        if (pressedBeside.current && event.detail !== 0 && beside(event)) answer("");
+        if (pressedBeside.current && event.detail !== 0 && beside(event))
+          answer("");
         pressedBeside.current = false;
       }}
     >

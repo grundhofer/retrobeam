@@ -24,27 +24,46 @@ type Props = {
 };
 
 /** The rows on screen, in their order: the children of a closed row are left out. */
-function visible(nodes: TreeNode[], open: Set<string>, level = 1, parent?: string): Row[] {
+function visible(
+  nodes: TreeNode[],
+  open: Set<string>,
+  level = 1,
+  parent?: string,
+): Row[] {
   return nodes.flatMap((node) => [
     { node, level, parent },
-    ...(node.children && open.has(node.id) ? visible(node.children, open, level + 1, node.id) : []),
+    ...(node.children && open.has(node.id)
+      ? visible(node.children, open, level + 1, node.id)
+      : []),
   ]);
 }
 
 /** A tree with one tab stop: the arrows move, Arrow right and left open and close, Enter or Space chooses, letters
  *  jump to the next row that starts with them. */
-export function Tree({ labelledBy, nodes, open: openIds, selected, onOpen, onSelect }: Props) {
+export function Tree({
+  labelledBy,
+  nodes,
+  open: openIds,
+  selected,
+  onOpen,
+  onSelect,
+}: Props) {
   const open = new Set(openIds);
   const [focused, setFocused] = useState(selected);
   const tree = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: "", at: 0 });
   const rows = visible(nodes, open);
   // the tab stop: the row that had the focus last, else the chosen one, else the first; always a row on screen
-  const stop = [focused, selected].find((id) => rows.some((row) => row.node.id === id)) ?? rows[0]?.node.id;
+  const stop =
+    [focused, selected].find((id) => rows.some((row) => row.node.id === id)) ??
+    rows[0]?.node.id;
 
   const toggle = (id: string, to = !open.has(id)) => onOpen(id, to);
   const focus = (row?: Row) => {
-    if (row) tree.current?.querySelector<HTMLElement>(`[data-row="${row.node.id}"]`)?.focus();
+    if (row)
+      tree.current
+        ?.querySelector<HTMLElement>(`[data-row="${row.node.id}"]`)
+        ?.focus();
   };
 
   const onKeyDown = (event: KeyboardEvent, row: Row) => {
@@ -65,12 +84,18 @@ export function Tree({ labelledBy, nodes, open: openIds, selected, onOpen, onSel
     else if (event.key.length === 1 && /\S/.test(event.key)) {
       // letters typed within 500 ms belong together; the same letter again goes on to the next row with it
       const now = event.timeStamp;
-      const text = (now - typed.current.at < 500 ? typed.current.text : "") + event.key.toLowerCase();
+      const text =
+        (now - typed.current.at < 500 ? typed.current.text : "") +
+        event.key.toLowerCase();
       typed.current = { text, at: now };
       const again = [...text].every((letter) => letter === text[0]);
       const from = again ? at + 1 : at;
       const order = [...rows.slice(from), ...rows.slice(0, from)];
-      focus(order.find((r) => r.node.name.toLowerCase().startsWith(again ? text.slice(0, 1) : text)));
+      focus(
+        order.find((r) =>
+          r.node.name.toLowerCase().startsWith(again ? text.slice(0, 1) : text),
+        ),
+      );
     } else return;
     event.preventDefault();
   };
@@ -81,7 +106,9 @@ export function Tree({ labelledBy, nodes, open: openIds, selected, onOpen, onSel
     return (
       <li key={node.id} role="none">
         <div
-          className={node.enter ? "sb-row sb-tree__row sb-enter" : "sb-row sb-tree__row"}
+          className={
+            node.enter ? "sb-row sb-tree__row sb-enter" : "sb-row sb-tree__row"
+          }
           role="treeitem"
           data-row={node.id}
           title={node.title ?? node.name}

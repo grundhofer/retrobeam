@@ -3,7 +3,12 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 import { reveal } from "./reveal";
 import { Icon } from "./Icon";
 
-export type DocTab = { id: string; name: string; icon: string; changed: boolean };
+export type DocTab = {
+  id: string;
+  name: string;
+  icon: string;
+  changed: boolean;
+};
 
 type Props = {
   label: string;
@@ -24,14 +29,24 @@ export const panelId = (id: string) => `panel-${id}`;
 
 /** One tab stop: the arrows, Home and End choose and move the focus, Entf closes the tab with the focus. The cross
  *  and the middle button close by pointer. The chosen tab is scrolled into the row. */
-export function DocTabs({ label, tabs, selected, changedWord, closeWord, closeKeys, onSelect, onClose }: Props) {
+export function DocTabs({
+  label,
+  tabs,
+  selected,
+  changedWord,
+  closeWord,
+  closeKeys,
+  onSelect,
+  onClose,
+}: Props) {
   const list = useRef<HTMLDivElement>(null);
   // the focus was on a tab before this render: it follows the chosen tab, also after its tab closed
   const held = useRef(false);
 
   useEffect(() => {
     const tab = selected ? document.getElementById(tabId(selected)) : null;
-    if (tab?.parentElement && list.current) reveal(list.current, tab.parentElement);
+    if (tab?.parentElement && list.current)
+      reveal(list.current, tab.parentElement);
     if (held.current) tab?.focus();
     held.current = false;
   }, [selected]);
@@ -44,7 +59,8 @@ export function DocTabs({ label, tabs, selected, changedWord, closeWord, closeKe
   const onKeyDown = (event: KeyboardEvent, at: number) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "ArrowRight") choose(tabs[(at + 1) % tabs.length]?.id);
-    else if (event.key === "ArrowLeft") choose(tabs[(at - 1 + tabs.length) % tabs.length]?.id);
+    else if (event.key === "ArrowLeft")
+      choose(tabs[(at - 1 + tabs.length) % tabs.length]?.id);
     else if (event.key === "Home") choose(tabs[0]?.id);
     else if (event.key === "End") choose(tabs[tabs.length - 1]?.id);
     else if (event.key === "Delete") {
@@ -56,7 +72,14 @@ export function DocTabs({ label, tabs, selected, changedWord, closeWord, closeKe
   };
 
   return (
-    <div ref={list} className="sb-doc-tabs" data-sb-truncate role="tablist" aria-label={label} hidden={!tabs.length}>
+    <div
+      ref={list}
+      className="sb-doc-tabs"
+      data-sb-truncate
+      role="tablist"
+      aria-label={label}
+      hidden={!tabs.length}
+    >
       {tabs.map((tab, at) => (
         <span key={tab.id} className="sb-doc-tabs__item" role="presentation">
           <button
@@ -73,12 +96,25 @@ export function DocTabs({ label, tabs, selected, changedWord, closeWord, closeKe
             onAuxClick={(event) => event.button === 1 && onClose(tab.id)}
             onKeyDown={(event) => onKeyDown(event, at)}
           >
-            {tab.changed && <Icon name="changed--16" size={16} className="sb-doc-tabs__mark" />}
+            {tab.changed && (
+              <Icon
+                name="changed--16"
+                size={16}
+                className="sb-doc-tabs__mark"
+              />
+            )}
             <Icon name={tab.icon} size={16} />
             {tab.name}
-            {tab.changed && <span className="sb-visually-hidden">{changedWord}</span>}
+            {tab.changed && (
+              <span className="sb-visually-hidden">{changedWord}</span>
+            )}
           </button>
-          <span className="sb-doc-tabs__close" aria-hidden="true" title={closeWord} onClick={() => onClose(tab.id)}>
+          <span
+            className="sb-doc-tabs__close"
+            aria-hidden="true"
+            title={closeWord}
+            onClick={() => onClose(tab.id)}
+          >
             <Icon name="close--16" size={16} />
           </span>
         </span>

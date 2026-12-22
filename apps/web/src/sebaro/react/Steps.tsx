@@ -12,11 +12,11 @@ type Props = {
 };
 
 /**
- * The steps of a fixed flow (sb-progress__steps): done steps with the ink edge and a check, the current one with the
- * accent edge and aria-current, the next ones grey. Two to four steps show „Schritt 2 von 3“ above and every word.
- * Five to eight show only the markers at every width and, under them, „Schritt 3 von 7 · Vorstellen“. The line under
- * the bars is written here (data-sb-own-now); for two to four steps it shows once sb-fit.js (js/sb-fit.js of the copy,
- * where the page loads it) finds a word that does not fit its step at large text. A screen reader hears every word.
+ * The steps of a fixed flow, also the phases of a process at the top of a web app (sb-progress__steps): done steps
+ * with a check, the current one filled with aria-current, the next ones grey. Two to four steps show „Schritt 2 von 3“
+ * above and every word. Five to eight start as numbers with „Schritt 3 von 7 · Vorstellen“ under them; sb-fit.js
+ * (js/sb-fit.js of the copy, where the page loads it) shows their words once each stands whole on one line. The line
+ * under the segments is written here (data-sb-own-now). A screen reader hears every word in every form.
  */
 export function Steps({ words, current, stepOf, doneWord }: Props) {
   const long = words.length >= 5;
@@ -43,7 +43,9 @@ export function Steps({ words, current, stepOf, doneWord }: Props) {
             aria-current={i === current ? "step" : undefined}
           >
             {i < current && <Icon name="check--16" size={16} />}
-            {i < current && doneWord && <span className="sb-visually-hidden">{doneWord} </span>}
+            {i < current && doneWord && (
+              <span className="sb-visually-hidden">{doneWord} </span>
+            )}
             <span className="sb-progress__word">{word}</span>
           </li>
         ))}

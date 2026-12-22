@@ -29,22 +29,12 @@
         "href",
         "type"
       ],
-      "tags": [
-        "button",
-        "div",
-        "p",
-        "svg"
-      ],
+      "tags": ["button", "div", "p", "svg"],
       "properties": [],
-      "icons": [
-        "chevron-left",
-        "chevron-right"
-      ]
+      "icons": ["chevron-left", "chevron-right"]
     }
   },
   "states": {
-    "attributes": [
-      "aria-busy"
-    ]
+    "attributes": ["aria-busy"]
   }
 }

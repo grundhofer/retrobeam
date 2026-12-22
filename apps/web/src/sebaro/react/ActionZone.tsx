@@ -19,7 +19,11 @@ export function ActionZone({ status, hint, children }: Props) {
     const view = block.current?.parentElement;
     if (!block.current || !view) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) view.style.setProperty("--sb-bottom-block-size", `${entry.target.getBoundingClientRect().height}px`);
+      if (entry)
+        view.style.setProperty(
+          "--sb-bottom-block-size",
+          `${entry.target.getBoundingClientRect().height}px`,
+        );
     });
     observer.observe(block.current);
     return () => {

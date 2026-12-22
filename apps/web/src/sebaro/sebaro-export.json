@@ -10,14 +10,7 @@
     "palette": "sebaro"
   },
   "profile": "webapp",
-  "packs": [
-    "window",
-    "board",
-    "charts",
-    "feedback",
-    "menu",
-    "share-images"
-  ],
+  "packs": ["window", "board", "charts", "feedback", "menu", "share-images"],
   "packsAvailable": [
     "window",
     "board",
@@ -40,7 +33,7 @@
     "share-images"
   ],
   "sebaroDesign": {
-    "commit": "625d96581cdb43e03248ed5a071ff5858373b498",
+    "commit": "05b31c4b186eabdfc94141fc725d0a00b9ac184c",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -117,9 +110,9 @@
     {
       "path": "css/sebaro.css",
       "source": "systems/sebaro/css/sebaro.css",
-      "sourceSha256": "fc4ed04d4e456bc8138cf276f305ae7cb1cf31d9f3958b665385703aeae82197",
-      "sha256": "ee1ed5853c4b673d1034027fe36ac1617c21bce01da3da8805be09da6383a48f",
-      "bytes": 336399,
+      "sourceSha256": "9e4f326b9b1ad63cd6e6a0a11704fe654565ed27b4f1b84e7a4e18801cf361b2",
+      "sha256": "642de267dea9d7bd865aa941d21800beb8f5b25b3106f3167d56aea98e330d68",
+      "bytes": 337544,
       "transform": "the rules of the profile's core and of the copy's packs (the parts and stretches that export/profiles.json gives them) of css/sebaro.css, in their order there, without the marks"
     },
     {
@@ -447,9 +440,9 @@
     {
       "path": "js/sb-fit.js",
       "source": "systems/sebaro/demo/assets/sb-fit.js",
-      "sourceSha256": "88cabd86be461010a4c6cf7bf9b548aa0f46cb7e6a59845fc2c056cba89d507d",
-      "sha256": "88cabd86be461010a4c6cf7bf9b548aa0f46cb7e6a59845fc2c056cba89d507d",
-      "bytes": 59045
+      "sourceSha256": "9e974826e3bf121c76b492d2eb9c5cfe5e821f48cfc225a8a25bccdf842c3946",
+      "sha256": "9e974826e3bf121c76b492d2eb9c5cfe5e821f48cfc225a8a25bccdf842c3946",
+      "bytes": 59162
     },
     {
       "path": "checks/sb-colour-count.js",
@@ -601,9 +594,9 @@
     {
       "path": "react/Steps.tsx",
       "source": "systems/sebaro/react/Steps.tsx",
-      "sourceSha256": "2e2fdf113bfda534b94ae642bc67eaa6e3e218cb8479955541b32caa553a823f",
-      "sha256": "2e2fdf113bfda534b94ae642bc67eaa6e3e218cb8479955541b32caa553a823f",
-      "bytes": 2170
+      "sourceSha256": "60e9161650b35c1841a473dfef53b89370c201d1cac8641754e3d78d0b3285d4",
+      "sha256": "60e9161650b35c1841a473dfef53b89370c201d1cac8641754e3d78d0b3285d4",
+      "bytes": 2154
     },
     {
       "path": "react/Switch.tsx",
@@ -801,7 +794,7 @@
       "path": "README.md",
       "source": null,
       "sourceSha256": null,
-      "sha256": "5a3a6c7c7be959cb474f05fb10d12cb69937d32dc11cbc86e6ea84e9d82eec2a",
+      "sha256": "d3450d7bdf74c4aeae0241ebed667a10a0157c99cb3d4fd23869601cf88bc66b",
       "bytes": 67611,
       "transform": "generated"
     }
@@ -812,10 +805,10 @@
     "files": [
       {
         "path": "css/sebaro.css",
-        "bytes": 336399,
-        "gzipBytes": 77464,
-        "minifiedBytes": 203254,
-        "minifiedGzipBytes": 29050
+        "bytes": 337544,
+        "gzipBytes": 77729,
+        "minifiedBytes": 203983,
+        "minifiedGzipBytes": 29194
       },
       {
         "path": "tokens.css",

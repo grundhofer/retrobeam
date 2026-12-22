@@ -15,25 +15,65 @@
       "required": ["product", "name", "origin"],
       "additionalProperties": false,
       "properties": {
-        "product": { "$ref": "#/$defs/product", "description": "The site's product id (its tile and name in the head); a page may name another." },
-        "name": { "$ref": "#/$defs/text", "description": "og:site_name: the site's name as it writes it." },
-        "origin": { "type": "string", "pattern": "^https?://[^/\\s?#]+$", "description": "Scheme and host without a trailing slash, e.g. https://example.org; og:url, og:image and canonical are absolute from it, and its host appears in the bottom sender bar." },
-        "lang": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$", "description": "Language tag of the site: <html lang> of the image, the words the script adds (reading time, date, the alt sentence of apps) and og:locale. Default de. German (de: de_DE) and English (en: en_GB) are built in; any other language gives its words in words (1.1), a tag such as de-AT takes the built-in words of its first part and gives at least words.locale. Right to left is not supported." },
+        "product": {
+          "$ref": "#/$defs/product",
+          "description": "The site's product id (its tile and name in the head); a page may name another."
+        },
+        "name": {
+          "$ref": "#/$defs/text",
+          "description": "og:site_name: the site's name as it writes it."
+        },
+        "origin": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s?#]+$",
+          "description": "Scheme and host without a trailing slash, e.g. https://example.org; og:url, og:image and canonical are absolute from it, and its host appears in the bottom sender bar."
+        },
+        "lang": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "description": "Language tag of the site: <html lang> of the image, the words the script adds (reading time, date, the alt sentence of apps) and og:locale. Default de. German (de: de_DE) and English (en: en_GB) are built in; any other language gives its words in words (1.1), a tag such as de-AT takes the built-in words of its first part and gives at least words.locale. Right to left is not supported."
+        },
         "words": {
           "description": "The words the script adds, for a language without built-in words, or to replace a built-in word (1.1). Only the words the pages need are required: locale for every language but de and en, minutes with readingMinutes, date and the word of its dateKind with date, apps (and and with two or more) with apps and no alt. The script refuses a page list that lacks one (exit 2, nothing written).",
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "locale": { "type": "string", "pattern": "^[a-z]{2,3}_[A-Z]{2}$", "description": "og:locale, e.g. fr_FR; the browser that draws the images takes the same locale (fr-FR)." },
-            "minutes": { "$ref": "#/$defs/text", "description": "The reading time with {n} for the minutes, e.g. „{n} min de lecture“ (a no-break space before the unit, as the page writes it)." },
-            "updated": { "$ref": "#/$defs/text", "description": "The word before the date of dateKind updated, e.g. „mis à jour le“." },
-            "published": { "$ref": "#/$defs/text", "description": "The word before the date of dateKind published, e.g. „publié le“." },
-            "date": { "$ref": "#/$defs/text", "description": "The date with {dd}, {mm} and {yyyy}, e.g. „{dd}/{mm}/{yyyy}“." },
-            "and": { "$ref": "#/$defs/text", "description": "The word before the last of two or more app names, e.g. „et“." },
-            "apps": { "$ref": "#/$defs/text", "description": "The sentence after the title in og:image:alt of a page with apps, with {names}, e.g. „Avec les signes de {names}.“" }
+            "locale": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}_[A-Z]{2}$",
+              "description": "og:locale, e.g. fr_FR; the browser that draws the images takes the same locale (fr-FR)."
+            },
+            "minutes": {
+              "$ref": "#/$defs/text",
+              "description": "The reading time with {n} for the minutes, e.g. „{n} min de lecture“ (a no-break space before the unit, as the page writes it)."
+            },
+            "updated": {
+              "$ref": "#/$defs/text",
+              "description": "The word before the date of dateKind updated, e.g. „mis à jour le“."
+            },
+            "published": {
+              "$ref": "#/$defs/text",
+              "description": "The word before the date of dateKind published, e.g. „publié le“."
+            },
+            "date": {
+              "$ref": "#/$defs/text",
+              "description": "The date with {dd}, {mm} and {yyyy}, e.g. „{dd}/{mm}/{yyyy}“."
+            },
+            "and": {
+              "$ref": "#/$defs/text",
+              "description": "The word before the last of two or more app names, e.g. „et“."
+            },
+            "apps": {
+              "$ref": "#/$defs/text",
+              "description": "The sentence after the title in og:image:alt of a page with apps, with {names}, e.g. „Avec les signes de {names}.“"
+            }
           }
         },
-        "imageBase": { "type": "string", "pattern": "^/([^\\s?#]*/)?$", "description": "Path under origin where the site serves the PNGs, with slashes at both ends. Default /og/." }
+        "imageBase": {
+          "type": "string",
+          "pattern": "^/([^\\s?#]*/)?$",
+          "description": "Path under origin where the site serves the PNGs, with slashes at both ends. Default /og/."
+        }
       }
     },
     "pages": {
@@ -43,26 +83,89 @@
     }
   },
   "$defs": {
-    "product": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "A product id with brand/inline/tile-<id>.svg beside the generator. A copy holds no product's tile: node <copy>/product/render.mjs share <folder> adds the tile of the folder the product kit writes from the site's sebaro.product.json, and refuses another product's id. The site export holds the tiles of the demo's samples." },
-    "text": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\u0000-\\u001F\\u007F]+$" },
+    "product": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "A product id with brand/inline/tile-<id>.svg beside the generator. A copy holds no product's tile: node <copy>/product/render.mjs share <folder> adds the tile of the folder the product kit writes from the site's sebaro.product.json, and refuses another product's id. The site export holds the tiles of the demo's samples."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    },
     "page": {
       "type": "object",
       "required": ["id", "url", "title"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Unique id of the page; the file name of its image unless output is set." },
-        "url": { "type": "string", "pattern": "^/[^\\s?#]*$", "description": "The page's path under origin, e.g. /phase-5/state/; canonical and og:url." },
-        "title": { "$ref": "#/$defs/text", "description": "The page's own title (its h1, the <title> without „ · sebaro“). At most three lines fit; a longer title fails with the page id, it is never cut or set smaller. Mark break points in long compounds with U+00AD (soft hyphen); the template breaks only there and at spaces." },
-        "path": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "#/$defs/text" }, "description": "The page's breadcrumb steps as the page shows them, e.g. [„<site name>“, „<section>“, „<page>“]; drawn with the chevron icon between them (D82). One line; a longer path fails." },
-        "readingMinutes": { "type": "integer", "minimum": 1, "maximum": 999, "description": "Reading time the page states: „12 Min. Lesezeit“ (de), „12 min read“ (en)." },
-        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "ISO date the page states; rendered „26.04.2026“ (de) or „2026-04-26“ (en)." },
-        "dateKind": { "type": "string", "enum": ["updated", "published"], "description": "Word before the date: „aktualisiert am“ / „veröffentlicht am“ (de), „updated“ / „published“ (en). Default updated." },
-        "product": { "$ref": "#/$defs/product", "description": "Product of this page if it is not site.product." },
-        "output": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$", "description": "File name without .png; default id. Unique in the list." },
-        "description": { "$ref": "#/$defs/text", "description": "The page's own description: meta description and og:description. Never drawn into the image." },
-        "type": { "type": "string", "enum": ["article", "website"], "description": "og:type; default article, website for the start page." },
-        "alt": { "$ref": "#/$defs/text", "description": "og:image:alt; default „<product name>: <title>“, with apps followed by the sentence naming their signs." },
-        "apps": { "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": { "$ref": "#/$defs/product" }, "description": "App signs with their names in the foot, for a page that lists those apps (the studio start page). One line; too many fail." }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Unique id of the page; the file name of its image unless output is set."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^/[^\\s?#]*$",
+          "description": "The page's path under origin, e.g. /phase-5/state/; canonical and og:url."
+        },
+        "title": {
+          "$ref": "#/$defs/text",
+          "description": "The page's own title (its h1, the <title> without „ · sebaro“). At most three lines fit; a longer title fails with the page id, it is never cut or set smaller. Mark break points in long compounds with U+00AD (soft hyphen); the template breaks only there and at spaces."
+        },
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/text" },
+          "description": "The page's breadcrumb steps as the page shows them, e.g. [„<site name>“, „<section>“, „<page>“]; drawn with the chevron icon between them (D82). One line; a longer path fails."
+        },
+        "readingMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999,
+          "description": "Reading time the page states: „12 Min. Lesezeit“ (de), „12 min read“ (en)."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO date the page states; rendered „26.04.2026“ (de) or „2026-04-26“ (en)."
+        },
+        "dateKind": {
+          "type": "string",
+          "enum": ["updated", "published"],
+          "description": "Word before the date: „aktualisiert am“ / „veröffentlicht am“ (de), „updated“ / „published“ (en). Default updated."
+        },
+        "product": {
+          "$ref": "#/$defs/product",
+          "description": "Product of this page if it is not site.product."
+        },
+        "output": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "File name without .png; default id. Unique in the list."
+        },
+        "description": {
+          "$ref": "#/$defs/text",
+          "description": "The page's own description: meta description and og:description. Never drawn into the image."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["article", "website"],
+          "description": "og:type; default article, website for the start page."
+        },
+        "alt": {
+          "$ref": "#/$defs/text",
+          "description": "og:image:alt; default „<product name>: <title>“, with apps followed by the sentence naming their signs."
+        },
+        "apps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/product" },
+          "description": "App signs with their names in the foot, for a page that lists those apps (the studio start page). One line; too many fail."
+        }
       }
     }
   }

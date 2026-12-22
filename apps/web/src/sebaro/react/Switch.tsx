@@ -1,7 +1,12 @@
 import { useId } from "react";
 import { Icon } from "./Icon";
 
-type Props = { label: string; help?: string; checked: boolean; onChange(checked: boolean): void };
+type Props = {
+  label: string;
+  help?: string;
+  checked: boolean;
+  onChange(checked: boolean): void;
+};
 
 /** A switch with its label before it and, where given, a sentence of help under both. */
 export function Switch({ label, help, checked, onChange }: Props) {

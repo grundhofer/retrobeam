@@ -85,7 +85,8 @@ const ALL_PACKS = "all";
 const NO_PACKS = "none";
 const FETCH_TIMEOUT_MS = 120000;
 
-const USAGE = "usage: node update-copy.mjs [--profile P] [--packs a,b|all|none] [--out DIR] [--release TAG]\n" +
+const USAGE =
+  "usage: node update-copy.mjs [--profile P] [--packs a,b|all|none] [--out DIR] [--release TAG]\n" +
   "                            [--from FOLDER] [--check] [--force]\n" +
   "  --profile P    the profile of a new copy (a copy that exists keeps its own)\n" +
   "  --packs LIST   the packs the copy should hold, all or none (default: the copy's packs, none for a new one)\n" +
@@ -104,8 +105,22 @@ class ReleaseError extends Error {} // exit 4
 class NoAccess extends Error {} // exit 6
 
 function parseArgs(argv) {
-  const a = { profile: null, packs: null, out: null, release: null, from: null, check: false, force: false };
-  const valued = { "--profile": "profile", "--packs": "packs", "--out": "out", "--release": "release", "--from": "from" };
+  const a = {
+    profile: null,
+    packs: null,
+    out: null,
+    release: null,
+    from: null,
+    check: false,
+    force: false,
+  };
+  const valued = {
+    "--profile": "profile",
+    "--packs": "packs",
+    "--out": "out",
+    "--release": "release",
+    "--from": "from",
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "-h" || arg === "--help") {
@@ -119,13 +134,21 @@ function parseArgs(argv) {
     else if (arg in valued) {
       if (i + 1 >= argv.length) throw new ArgumentError(`${arg} needs a value`);
       a[valued[arg]] = argv[++i];
-    } else if (arg.startsWith("--") && arg.includes("=") && arg.slice(0, arg.indexOf("=")) in valued) {
-      a[valued[arg.slice(0, arg.indexOf("="))]] = arg.slice(arg.indexOf("=") + 1);
+    } else if (
+      arg.startsWith("--") &&
+      arg.includes("=") &&
+      arg.slice(0, arg.indexOf("=")) in valued
+    ) {
+      a[valued[arg.slice(0, arg.indexOf("="))]] = arg.slice(
+        arg.indexOf("=") + 1,
+      );
     } else throw new ArgumentError(`unknown argument ${arg}`);
   }
   if (a.from === "") throw new ArgumentError("--from needs a folder");
   if (a.check && (a.packs !== null || a.force)) {
-    throw new ArgumentError("--check changes nothing: it takes no --packs and no --force");
+    throw new ArgumentError(
+      "--check changes nothing: it takes no --packs and no --force",
+    );
   }
   return a;
 }
@@ -144,7 +167,8 @@ function parseJson(data, what) {
 
 // ----------------------------------------------------------------------------------------------- the release
 
-const ACCESS = `The releases of sebaro are in the private repository ${REPO}; reading them needs a token.\n` +
+const ACCESS =
+  `The releases of sebaro are in the private repository ${REPO}; reading them needs a token.\n` +
   "    on your machine: gh auth login, with an account that can read the repository (the updater asks `gh auth token`)\n" +
   "    in CI: the repository secret SEBARO_FOUNDRY_TOKEN (a read-only token for that repository), passed to the step:\n" +
   "        env:\n" +
@@ -174,7 +198,11 @@ function findToken() {
 function source(from) {
   if (from === null) {
     const api = (process.env[API_ENV] || API).replace(/\/+$/, "");
-    return { api, token: findToken(), label: api === API ? RELEASES : `${api}/repos/${REPO}/releases` };
+    return {
+      api,
+      token: findToken(),
+      label: api === API ? RELEASES : `${api}/repos/${REPO}/releases`,
+    };
   }
   const folder = path.resolve(from);
   let isDir = false;
@@ -183,7 +211,10 @@ function source(from) {
   } catch {
     // no such folder
   }
-  if (!isDir) throw new UsageError(`${folder} is no folder (--from: a folder with the files of a release)`);
+  if (!isDir)
+    throw new UsageError(
+      `${folder} is no folder (--from: a folder with the files of a release)`,
+    );
   return { folder, label: "a local folder" };
 }
 
@@ -195,12 +226,19 @@ async function get(src, url, accept, auth) {
       headers: {
         accept,
         "user-agent": `sebaro-update-copy/${VERSION}`,
-        ...(auth ? { authorization: `Bearer ${src.token.value}`, "x-github-api-version": "2022-11-28" } : {}),
+        ...(auth
+          ? {
+              authorization: `Bearer ${src.token.value}`,
+              "x-github-api-version": "2022-11-28",
+            }
+          : {}),
       },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
   } catch (e) {
-    throw new ReleaseError(`${url} could not be fetched: ${e.cause?.message ?? e.message}`);
+    throw new ReleaseError(
+      `${url} could not be fetched: ${e.cause?.message ?? e.message}`,
+    );
   }
 }
 
@@ -210,18 +248,37 @@ async function findRelease(src, tag) {
   if (src.release) return src.release;
   const repo = `${src.api}/repos/${REPO}`;
   const json = "application/vnd.github+json";
-  let res = await get(src, `${repo}/releases/${tag ? `tags/${encodeURIComponent(tag)}` : "latest"}`, json, true);
+  let res = await get(
+    src,
+    `${repo}/releases/${tag ? `tags/${encodeURIComponent(tag)}` : "latest"}`,
+    json,
+    true,
+  );
   if (res.status === 404) {
     res = await get(src, repo, json, true);
-    if (res.ok) throw new ReleaseError(tag ? `${REPO} has no release ${tag}` : `${REPO} has no published release`);
+    if (res.ok)
+      throw new ReleaseError(
+        tag
+          ? `${REPO} has no release ${tag}`
+          : `${REPO} has no published release`,
+      );
   }
   if ([401, 403, 404].includes(res.status)) {
-    throw new NoAccess(`GitHub answers HTTP ${res.status} for ${REPO} with the token from ${src.token.from}: the token ` +
-      `is wrong, has expired or may not read that repository. ${ACCESS}`);
+    throw new NoAccess(
+      `GitHub answers HTTP ${res.status} for ${REPO} with the token from ${src.token.from}: the token ` +
+        `is wrong, has expired or may not read that repository. ${ACCESS}`,
+    );
   }
   if (!res.ok) throw new ReleaseError(`${src.label}: HTTP ${res.status}`);
-  const found = parseJson(Buffer.from(await res.arrayBuffer()), "the API's answer");
-  if (found === null || typeof found !== "object" || !Array.isArray(found.assets)) {
+  const found = parseJson(
+    Buffer.from(await res.arrayBuffer()),
+    "the API's answer",
+  );
+  if (
+    found === null ||
+    typeof found !== "object" ||
+    !Array.isArray(found.assets)
+  ) {
     throw new ReleaseError(`${src.label}: the API's answer is no release`);
   }
   src.release = found;
@@ -231,7 +288,10 @@ async function findRelease(src, tag) {
 async function fetchFile(src, release, name) {
   if (src.folder) {
     const tagged = release ? path.join(src.folder, release) : null;
-    const dir = tagged && fs.existsSync(path.join(tagged, INDEX_NAME)) ? tagged : src.folder;
+    const dir =
+      tagged && fs.existsSync(path.join(tagged, INDEX_NAME))
+        ? tagged
+        : src.folder;
     const file = path.join(dir, name);
     try {
       return fs.readFileSync(file);
@@ -242,26 +302,57 @@ async function fetchFile(src, release, name) {
   const found = await findRelease(src, release);
   const asset = found.assets.find((a) => a.name === name);
   if (!asset || !Number.isInteger(asset.id)) {
-    throw new ReleaseError(`release ${found.tag_name} of ${REPO} has no file ${name}`);
+    throw new ReleaseError(
+      `release ${found.tag_name} of ${REPO} has no file ${name}`,
+    );
   }
-  let res = await get(src, `${src.api}/repos/${REPO}/releases/assets/${asset.id}`, "application/octet-stream", true);
-  const to = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
-  if (to) res = await get(src, new URL(to, src.api).href, "application/octet-stream", false);
-  if (!res.ok) throw new ReleaseError(`${name} of release ${found.tag_name}: HTTP ${res.status}`);
+  let res = await get(
+    src,
+    `${src.api}/repos/${REPO}/releases/assets/${asset.id}`,
+    "application/octet-stream",
+    true,
+  );
+  const to =
+    res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+  if (to)
+    res = await get(
+      src,
+      new URL(to, src.api).href,
+      "application/octet-stream",
+      false,
+    );
+  if (!res.ok)
+    throw new ReleaseError(
+      `${name} of release ${found.tag_name}: HTTP ${res.status}`,
+    );
   return Buffer.from(await res.arrayBuffer());
 }
 
 async function readIndex(src, release) {
-  const index = parseJson(await fetchFile(src, release, INDEX_NAME), INDEX_NAME);
-  const ok = index !== null && typeof index === "object" && typeof index.tag === "string" &&
-    index.profiles !== null && typeof index.profiles === "object";
-  if (!ok) throw new ReleaseError(`${INDEX_NAME} is no index of a release (no tag, no profiles)`);
+  const index = parseJson(
+    await fetchFile(src, release, INDEX_NAME),
+    INDEX_NAME,
+  );
+  const ok =
+    index !== null &&
+    typeof index === "object" &&
+    typeof index.tag === "string" &&
+    index.profiles !== null &&
+    typeof index.profiles === "object";
+  if (!ok)
+    throw new ReleaseError(
+      `${INDEX_NAME} is no index of a release (no tag, no profiles)`,
+    );
   if (String(index.schemaVersion).split(".")[0] !== INDEX_SCHEMA) {
-    throw new ReleaseError(`${INDEX_NAME} has schemaVersion ${JSON.stringify(index.schemaVersion)}, this updater ` +
-      `(${VERSION}) reads ${INDEX_SCHEMA}.x: fetch update-copy.mjs of release ${index.tag} and run that one`);
+    throw new ReleaseError(
+      `${INDEX_NAME} has schemaVersion ${JSON.stringify(index.schemaVersion)}, this updater ` +
+        `(${VERSION}) reads ${INDEX_SCHEMA}.x: fetch update-copy.mjs of release ${index.tag} and run that one`,
+    );
   }
   if (release && index.tag !== release) {
-    throw new ReleaseError(`${src.label} holds release ${index.tag}, not ${release}`);
+    throw new ReleaseError(
+      `${src.label} holds release ${index.tag}, not ${release}`,
+    );
   }
   return index;
 }
@@ -277,21 +368,36 @@ function choosePacks(index, profile, asked, had) {
     want = had ?? [];
     const gone = want.filter((n) => !names.includes(n));
     if (gone.length) {
-      throw new UsageError(`this copy holds the pack ${gone.map((n) => `'${n}'`).join(", ")}, which the profile ` +
-        `${profile} of release ${index.tag} does not have (packs: ${list}): name the packs with --packs`);
+      throw new UsageError(
+        `this copy holds the pack ${gone.map((n) => `'${n}'`).join(", ")}, which the profile ` +
+          `${profile} of release ${index.tag} does not have (packs: ${list}): name the packs with --packs`,
+      );
     }
   } else {
-    const given = [...new Set(asked.split(",").map((s) => s.trim()).filter(Boolean))];
-    if (!given.length) throw new UsageError(`--packs needs pack names separated by commas, ${ALL_PACKS} or ${NO_PACKS}`);
+    const given = [
+      ...new Set(
+        asked
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (!given.length)
+      throw new UsageError(
+        `--packs needs pack names separated by commas, ${ALL_PACKS} or ${NO_PACKS}`,
+      );
     if (given.includes(ALL_PACKS) || given.includes(NO_PACKS)) {
       const word = given.includes(ALL_PACKS) ? ALL_PACKS : NO_PACKS;
-      if (given.length > 1) throw new UsageError(`--packs ${word} stands alone`);
+      if (given.length > 1)
+        throw new UsageError(`--packs ${word} stands alone`);
       want = given[0] === ALL_PACKS ? names : [];
     } else {
       const unknown = given.filter((n) => !names.includes(n));
       if (unknown.length) {
-        throw new UsageError(`profile ${profile} of release ${index.tag} has no pack ` +
-          `${unknown.map((n) => `'${n}'`).join(", ")} (packs: ${list})`);
+        throw new UsageError(
+          `profile ${profile} of release ${index.tag} has no pack ` +
+            `${unknown.map((n) => `'${n}'`).join(", ")} (packs: ${list})`,
+        );
       }
       want = given;
     }
@@ -301,9 +407,11 @@ function choosePacks(index, profile, asked, had) {
     if (!chosen.includes(pack.name)) continue;
     const missing = (pack.needs ?? []).filter((n) => !chosen.includes(n));
     if (missing.length) {
-      throw new UsageError(`pack '${pack.name}' of profile ${profile} needs pack ` +
-        `${missing.map((n) => `'${n}'`).join(", ")}: a pack is refused without the packs it needs; ` +
-        `--packs ${names.filter((n) => chosen.includes(n) || missing.includes(n)).join(",")} (packs: ${list})`);
+      throw new UsageError(
+        `pack '${pack.name}' of profile ${profile} needs pack ` +
+          `${missing.map((n) => `'${n}'`).join(", ")}: a pack is refused without the packs it needs; ` +
+          `--packs ${names.filter((n) => chosen.includes(n) || missing.includes(n)).join(",")} (packs: ${list})`,
+      );
     }
   }
   return chosen;
@@ -325,8 +433,13 @@ function untar(buf, what) {
     if (head.every((b) => b === 0)) break; // the end of the archive
     let sum = 0;
     for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : head[i];
-    if (text(at + 257, 5) !== "ustar" || parseInt(text(at + 148, 8).trim(), 8) !== sum) {
-      throw new ReleaseError(`${what} is no ustar archive (a broken header at byte ${at})`);
+    if (
+      text(at + 257, 5) !== "ustar" ||
+      parseInt(text(at + 148, 8).trim(), 8) !== sum
+    ) {
+      throw new ReleaseError(
+        `${what} is no ustar archive (a broken header at byte ${at})`,
+      );
     }
     const size = parseInt(text(at + 124, 12).trim() || "0", 8);
     const type = String.fromCharCode(head[156] || 48);
@@ -334,9 +447,16 @@ function untar(buf, what) {
     const name = (prefix ? `${prefix}/` : "") + text(at, 100);
     at += 512;
     if (type === "5") continue; // a folder
-    if (type !== "0") throw new ReleaseError(`${what}: ${name} is no plain file (tar type ${JSON.stringify(type)})`);
-    if (!Number.isFinite(size) || at + size > buf.length) throw new ReleaseError(`${what} ends inside ${name}`);
-    if (!safePath(name)) throw new ReleaseError(`${what}: ${JSON.stringify(name)} is no path inside a copy`);
+    if (type !== "0")
+      throw new ReleaseError(
+        `${what}: ${name} is no plain file (tar type ${JSON.stringify(type)})`,
+      );
+    if (!Number.isFinite(size) || at + size > buf.length)
+      throw new ReleaseError(`${what} ends inside ${name}`);
+    if (!safePath(name))
+      throw new ReleaseError(
+        `${what}: ${JSON.stringify(name)} is no path inside a copy`,
+      );
     if (files.has(name)) throw new ReleaseError(`${what} holds ${name} twice`);
     files.set(name, buf.subarray(at, at + size));
     at += Math.ceil(size / 512) * 512;
@@ -345,8 +465,14 @@ function untar(buf, what) {
 }
 
 function safePath(p) {
-  return typeof p === "string" && p !== "" && !p.startsWith("/") && !p.includes("\\") && !/^[A-Za-z]:/.test(p) &&
-    p.split("/").every((part) => part !== "" && part !== "." && part !== "..");
+  return (
+    typeof p === "string" &&
+    p !== "" &&
+    !p.startsWith("/") &&
+    !p.includes("\\") &&
+    !/^[A-Za-z]:/.test(p) &&
+    p.split("/").every((part) => part !== "" && part !== "." && part !== "..")
+  );
 }
 
 // The stylesheet of a copy: the head every copy has, then the stretches of the core and of the chosen packs in
@@ -383,56 +509,104 @@ function openArchive(data, index, profile, name) {
   for (const need of [MANIFEST_NAME, CUT_NAME]) {
     if (!files.has(need)) throw new ReleaseError(`${name} has no ${need}`);
   }
-  const record = parseJson(files.get(MANIFEST_NAME), `${MANIFEST_NAME} of ${name}`);
+  const record = parseJson(
+    files.get(MANIFEST_NAME),
+    `${MANIFEST_NAME} of ${name}`,
+  );
   const cut = parseJson(files.get(CUT_NAME), `${CUT_NAME} of ${name}`);
-  if (record?.format !== FORMAT_VERSION || !Array.isArray(record.files) || record.profile !== profile) {
-    throw new ReleaseError(`${MANIFEST_NAME} of ${name} is no record of a copy of the profile ${profile} ` +
-      `in format ${FORMAT_VERSION}`);
+  if (
+    record?.format !== FORMAT_VERSION ||
+    !Array.isArray(record.files) ||
+    record.profile !== profile
+  ) {
+    throw new ReleaseError(
+      `${MANIFEST_NAME} of ${name} is no record of a copy of the profile ${profile} ` +
+        `in format ${FORMAT_VERSION}`,
+    );
   }
-  if (String(cut?.format).split(".")[0] !== INDEX_SCHEMA || cut.profile !== profile || cut.tag !== index.tag) {
-    throw new ReleaseError(`${CUT_NAME} of ${name} is not the cut plan of the profile ${profile} of release ` +
-      `${index.tag} in a format this updater (${VERSION}) reads`);
+  if (
+    String(cut?.format).split(".")[0] !== INDEX_SCHEMA ||
+    cut.profile !== profile ||
+    cut.tag !== index.tag
+  ) {
+    throw new ReleaseError(
+      `${CUT_NAME} of ${name} is not the cut plan of the profile ${profile} of release ` +
+        `${index.tag} in a format this updater (${VERSION}) reads`,
+    );
   }
   const packs = (index.profiles[profile].packs ?? []).map((p) => p.name);
-  if (JSON.stringify(record.packsAvailable ?? []) !== JSON.stringify(packs) ||
-      JSON.stringify(record.packs ?? []) !== JSON.stringify(packs)) {
-    throw new ReleaseError(`${name} does not hold the packs ${INDEX_NAME} names for the profile ${profile}`);
+  if (
+    JSON.stringify(record.packsAvailable ?? []) !== JSON.stringify(packs) ||
+    JSON.stringify(record.packs ?? []) !== JSON.stringify(packs)
+  ) {
+    throw new ReleaseError(
+      `${name} does not hold the packs ${INDEX_NAME} names for the profile ${profile}`,
+    );
   }
   const listed = new Set([MANIFEST_NAME, CUT_NAME]);
   for (const f of record.files) {
     if (!safePath(f?.path) || listed.has(f.path)) {
-      throw new ReleaseError(`${MANIFEST_NAME} of ${name} names ${JSON.stringify(f?.path)}`);
+      throw new ReleaseError(
+        `${MANIFEST_NAME} of ${name} names ${JSON.stringify(f?.path)}`,
+      );
     }
     listed.add(f.path);
     const bytes = files.get(f.path);
-    if (!bytes) throw new ReleaseError(`${name} lacks ${f.path}, which its record names`);
+    if (!bytes)
+      throw new ReleaseError(`${name} lacks ${f.path}, which its record names`);
     if (sha256(bytes) !== f.sha256) {
-      throw new ReleaseError(`${name}: ${f.path} does not have the sha256 of the release's record`);
+      throw new ReleaseError(
+        `${name}: ${f.path} does not have the sha256 of the release's record`,
+      );
     }
     if (f.pack !== undefined && !packs.includes(f.pack)) {
-      throw new ReleaseError(`${name}: ${f.path} belongs to an unknown pack ${f.pack}`);
+      throw new ReleaseError(
+        `${name}: ${f.path} belongs to an unknown pack ${f.pack}`,
+      );
     }
   }
   for (const p of files.keys()) {
-    if (!listed.has(p)) throw new ReleaseError(`${name} holds ${p}, which its record does not name`);
+    if (!listed.has(p))
+      throw new ReleaseError(
+        `${name} holds ${p}, which its record does not name`,
+      );
   }
   if (cut.css) {
     const whole = files.get(cut.css.path);
-    const sane = whole && Number.isInteger(cut.css.bodyStart) && Array.isArray(cut.css.stretches) &&
-      cut.css.stretches.every((s) => Number.isInteger(s.start) && Number.isInteger(s.end) &&
-        cut.css.bodyStart <= s.start && s.start <= s.end && s.end <= whole.length &&
-        (s.pack === null || packs.includes(s.pack)));
-    if (!sane) throw new ReleaseError(`${CUT_NAME} of ${name} does not fit ${cut.css?.path}`);
+    const sane =
+      whole &&
+      Number.isInteger(cut.css.bodyStart) &&
+      Array.isArray(cut.css.stretches) &&
+      cut.css.stretches.every(
+        (s) =>
+          Number.isInteger(s.start) &&
+          Number.isInteger(s.end) &&
+          cut.css.bodyStart <= s.start &&
+          s.start <= s.end &&
+          s.end <= whole.length &&
+          (s.pack === null || packs.includes(s.pack)),
+      );
+    if (!sane)
+      throw new ReleaseError(
+        `${CUT_NAME} of ${name} does not fit ${cut.css?.path}`,
+      );
     for (const s of cut.css.stretches) {
       if (sha256(whole.subarray(s.start, s.end)) !== s.sha256) {
-        throw new ReleaseError(`${name}: a stretch of ${cut.css.path} (${s.unit}) does not have the sha256 ` +
-          "of the cut plan");
+        throw new ReleaseError(
+          `${name}: a stretch of ${cut.css.path} (${s.unit}) does not have the sha256 ` +
+            "of the cut plan",
+        );
       }
     }
     // this Node joins the stretches as the workshop does: with every pack it is the archive's file, with none the core's
-    if (!joinCss(whole, cut.css, packs).equals(whole) || sha256(joinCss(whole, cut.css, [])) !== cut.css.check?.core) {
-      throw new ReleaseError(`${name}: the stretches of ${cut.css.path} do not join to the stylesheets ` +
-        "the cut plan names");
+    if (
+      !joinCss(whole, cut.css, packs).equals(whole) ||
+      sha256(joinCss(whole, cut.css, [])) !== cut.css.check?.core
+    ) {
+      throw new ReleaseError(
+        `${name}: the stretches of ${cut.css.path} do not join to the stylesheets ` +
+          "the cut plan names",
+      );
     }
   }
   return { record, cut, files };
@@ -465,7 +639,8 @@ function minifyCss(text) {
     } else i++;
     const prev = out.length ? out[out.length - 1] : "";
     const last = prev ? prev[prev.length - 1] : "";
-    if (space && last && !"{};,:".includes(last) && !"{};,".includes(token)) out.push(" ");
+    if (space && last && !"{};,:".includes(last) && !"{};,".includes(token))
+      out.push(" ");
     space = false;
     if (token === "}" && last === ";") out.pop();
     out.push(token);
@@ -496,7 +671,9 @@ function cutCopy(archive, chosen, release) {
     rows.push(row);
   }
   const rec = {};
-  for (const [key, value] of Object.entries(JSON.parse(JSON.stringify(record)))) {
+  for (const [key, value] of Object.entries(
+    JSON.parse(JSON.stringify(record)),
+  )) {
     rec[key] = value;
     if (key === "packsAvailable") rec.release = release;
   }
@@ -508,10 +685,12 @@ function cutCopy(archive, chosen, release) {
     if (chosen.includes(rule.pack)) continue;
     const keys = [...rule.key];
     let node = rec;
-    while (keys.length > 1 && node !== null && typeof node === "object") node = node[keys.shift()];
+    while (keys.length > 1 && node !== null && typeof node === "object")
+      node = node[keys.shift()];
     if (node === null || typeof node !== "object") continue;
     if ("item" in rule) {
-      if (Array.isArray(node[keys[0]])) node[keys[0]] = node[keys[0]].filter((x) => x !== rule.item);
+      if (Array.isArray(node[keys[0]]))
+        node[keys[0]] = node[keys[0]].filter((x) => x !== rule.item);
     } else delete node[keys[0]];
   }
   if (cut.css && rec.cssSizes && Array.isArray(rec.cssSizes.files)) {
@@ -519,7 +698,11 @@ function cutCopy(archive, chosen, release) {
     rec.cssSizes.files = rec.cssSizes.files.map((row) => {
       const hit = out.find(([p]) => p === row.path);
       if (!hit) return row;
-      const sized = { ...row, bytes: hit[1].length, gzipBytes: zlib.gzipSync(hit[1], { level: 9 }).length };
+      const sized = {
+        ...row,
+        bytes: hit[1].length,
+        gzipBytes: zlib.gzipSync(hit[1], { level: 9 }).length,
+      };
       if ("minifiedBytes" in row) {
         const small = Buffer.from(minifyCss(hit[1].toString("utf8")), "utf8");
         sized.minifiedBytes = small.length;
@@ -551,11 +734,15 @@ function readRecord(dir) {
     throw new UsageError(`${file} is not an export record`);
   }
   if (rec.format !== FORMAT_VERSION) {
-    throw new UsageError(`${file} has format ${JSON.stringify(rec.format)}, not "${FORMAT_VERSION}"`);
+    throw new UsageError(
+      `${file} has format ${JSON.stringify(rec.format)}, not "${FORMAT_VERSION}"`,
+    );
   }
   if (typeof rec.profile !== "string") {
-    throw new UsageError(`${dir} is an export without a profile (export_system.py --target): the updater writes ` +
-      "profile copies; write a profile copy into another folder");
+    throw new UsageError(
+      `${dir} is an export without a profile (export_system.py --target): the updater writes ` +
+        "profile copies; write a profile copy into another folder",
+    );
   }
   return rec;
 }
@@ -586,15 +773,18 @@ function localChanges(dir, rec) {
     }
     let bytes = null;
     try {
-      if (fs.statSync(path.join(dir, p)).isFile()) bytes = fs.readFileSync(path.join(dir, p));
+      if (fs.statSync(path.join(dir, p)).isFile())
+        bytes = fs.readFileSync(path.join(dir, p));
     } catch {
       // missing
     }
     if (bytes === null) found.push(`missing: ${p}`);
-    else if (sha256(bytes) !== recorded.get(p).sha256) found.push(`edited: ${p}`);
+    else if (sha256(bytes) !== recorded.get(p).sha256)
+      found.push(`edited: ${p}`);
   }
   for (const rel of visibleFiles(dir)) {
-    if (rel !== MANIFEST_NAME && !recorded.has(rel)) found.push(`not part of the copy: ${rel}`);
+    if (rel !== MANIFEST_NAME && !recorded.has(rel))
+      found.push(`not part of the copy: ${rel}`);
   }
   return found;
 }
@@ -604,7 +794,9 @@ function localChanges(dir, rec) {
 function carryOver(old, dir, owned) {
   const dropped = [];
   const walk = (rel) => {
-    for (const entry of fs.readdirSync(path.join(old, rel), { withFileTypes: true })) {
+    for (const entry of fs.readdirSync(path.join(old, rel), {
+      withFileTypes: true,
+    })) {
       const r = rel ? `${rel}/${entry.name}` : entry.name;
       if (entry.isDirectory() && !entry.name.startsWith(".")) {
         walk(r);
@@ -633,19 +825,28 @@ function writeCopy(dir, copy, oldRec) {
   fs.rmSync(tmp, { recursive: true, force: true });
   try {
     fs.mkdirSync(tmp, { recursive: true });
-    for (const [p, bytes] of [...copy.files, [MANIFEST_NAME, Buffer.from(copy.text, "utf8")]]) {
+    for (const [p, bytes] of [
+      ...copy.files,
+      [MANIFEST_NAME, Buffer.from(copy.text, "utf8")],
+    ]) {
       const to = path.join(tmp, p);
       fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.writeFileSync(to, bytes);
     }
     for (const row of copy.record.files) {
       if (sha256(fs.readFileSync(path.join(tmp, row.path))) !== row.sha256) {
-        throw new ReleaseError(`${row.path} was not written as the release has it (read back from ${tmp})`);
+        throw new ReleaseError(
+          `${row.path} was not written as the release has it (read back from ${tmp})`,
+        );
       }
     }
   } catch (e) {
     fs.rmSync(tmp, { recursive: true, force: true });
-    throw e instanceof ReleaseError ? e : new ReleaseError(`the copy could not be written beside ${dir}: ${e.message}`);
+    throw e instanceof ReleaseError
+      ? e
+      : new ReleaseError(
+          `the copy could not be written beside ${dir}: ${e.message}`,
+        );
   }
   const existed = fs.existsSync(dir);
   try {
@@ -658,16 +859,23 @@ function writeCopy(dir, copy, oldRec) {
     }
   } catch (e) {
     fs.rmSync(tmp, { recursive: true, force: true });
-    throw new ReleaseError(`the new copy could not take the place of ${dir}: ${e.message}`);
+    throw new ReleaseError(
+      `the new copy could not take the place of ${dir}: ${e.message}`,
+    );
   }
   if (!existed) return [];
-  const owned = new Set([MANIFEST_NAME, ...(oldRec?.files ?? []).map((f) => f.path)]);
+  const owned = new Set([
+    MANIFEST_NAME,
+    ...(oldRec?.files ?? []).map((f) => f.path),
+  ]);
   let dropped;
   try {
     dropped = carryOver(old, dir, owned);
   } catch (e) {
-    throw new ReleaseError(`the new copy is in ${dir}, but files that were not the old copy's could not be moved ` +
-      `into it (${e.message}); they are in ${old}`);
+    throw new ReleaseError(
+      `the new copy is in ${dir}, but files that were not the old copy's could not be moved ` +
+        `into it (${e.message}); they are in ${old}`,
+    );
   }
   fs.rmSync(old, { recursive: true, force: true });
   return dropped;
@@ -678,7 +886,9 @@ function writeCopy(dir, copy, oldRec) {
 // v1.14.3 or 1.14.3-rc.1 as [major, minor, patch, isRelease, pre]; null when the tag is no version.
 function version(tag) {
   const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(tag ?? "");
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? 0 : 1, m[4] ?? ""] : null;
+  return m
+    ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? 0 : 1, m[4] ?? ""]
+    : null;
 }
 
 // 1 when tag b is newer than tag a, -1 when older, 0 when the same; null when one of them is no version.
@@ -688,7 +898,14 @@ function newer(a, b) {
   const y = version(b);
   if (!x || !y) return null;
   for (let i = 0; i < 5; i++) {
-    if (x[i] !== y[i]) return (i < 4 ? y[i] > x[i] : y[i].localeCompare(x[i], "en", { numeric: true }) > 0) ? 1 : -1;
+    if (x[i] !== y[i])
+      return (
+        i < 4
+          ? y[i] > x[i]
+          : y[i].localeCompare(x[i], "en", { numeric: true }) > 0
+      )
+        ? 1
+        : -1;
   }
   return 0;
 }
@@ -699,7 +916,12 @@ function changeSections(text) {
   const heads = [...text.matchAll(/^## (v\d+\.\d+\.\d+)[ \t]*$/gm)];
   return heads.map((m, n) => ({
     tag: m[1],
-    text: text.slice(m.index + m[0].length, n + 1 < heads.length ? heads[n + 1].index : text.length).trim(),
+    text: text
+      .slice(
+        m.index + m[0].length,
+        n + 1 < heads.length ? heads[n + 1].index : text.length,
+      )
+      .trim(),
   }));
 }
 
@@ -709,19 +931,26 @@ function changeSections(text) {
 function changesBetween(sections, from, to) {
   const v = version(to);
   const upTo = v ? `v${v[0]}.${v[1]}.${v[2]}` : to;
-  if (from === null || version(from) === null) return sections.filter((s) => s.tag === upTo);
-  return sections.filter((s) => newer(from, s.tag) === 1 && newer(s.tag, upTo) !== -1);
+  if (from === null || version(from) === null)
+    return sections.filter((s) => s.tag === upTo);
+  return sections.filter(
+    (s) => newer(from, s.tag) === 1 && newer(s.tag, upTo) !== -1,
+  );
 }
 
 // After an update: what changed for a product, from the copy's own CHANGES.md. `from` is undefined for a new copy.
 function printChanges(text, from, to) {
   if (from === undefined) {
-    console.log(`    what changed for a product with each release: ${CHANGES_NAME} in the copy`);
+    console.log(
+      `    what changed for a product with each release: ${CHANGES_NAME} in the copy`,
+    );
     return;
   }
   const sections = changesBetween(changeSections(text), from, to);
   if (!sections.length) return;
-  console.log(`\nchanges for a product ${from ? `from ${from} to ${to}` : `in ${to}`} (${CHANGES_NAME} in the copy):`);
+  console.log(
+    `\nchanges for a product ${from ? `from ${from} to ${to}` : `in ${to}`} (${CHANGES_NAME} in the copy):`,
+  );
   for (const s of sections) console.log(`\n## ${s.tag}\n\n${s.text}`);
 }
 
@@ -729,28 +958,45 @@ function printChanges(text, from, to) {
 // CHANGES.md. A release without one, or a file that cannot be read, changes nothing about the check.
 async function printChangeHeadings(src, release, index, from) {
   const entry = index.changes;
-  if (!entry || typeof entry.file !== "string" || path.basename(entry.file) !== entry.file) return;
+  if (
+    !entry ||
+    typeof entry.file !== "string" ||
+    path.basename(entry.file) !== entry.file
+  )
+    return;
   let data;
   try {
     data = await fetchFile(src, release, entry.file);
   } catch (e) {
-    console.log(`    (${entry.file} of the release could not be read: ${e.message})`);
+    console.log(
+      `    (${entry.file} of the release could not be read: ${e.message})`,
+    );
     return;
   }
   if (data.length !== entry.bytes || sha256(data) !== entry.sha256) {
-    console.log(`    (${entry.file} is not the file ${INDEX_NAME} names; its sections are not shown)`);
+    console.log(
+      `    (${entry.file} is not the file ${INDEX_NAME} names; its sections are not shown)`,
+    );
     return;
   }
-  const sections = changesBetween(changeSections(data.toString("utf8")), from, index.tag);
+  const sections = changesBetween(
+    changeSections(data.toString("utf8")),
+    from,
+    index.tag,
+  );
   if (!sections.length) return;
-  console.log(`    what changed for a product (${entry.file} of the release; the update prints the sections):`);
+  console.log(
+    `    what changed for a product (${entry.file} of the release; the update prints the sections):`,
+  );
   for (const s of sections) console.log(`        ## ${s.tag}`);
 }
 
 // The release a copy is at: the one it records, or the index's when the copy was written from the same commit.
 function releaseOf(rec, index) {
   const commit = rec.sebaroDesign?.commit;
-  return rec.release?.tag ?? (commit && commit === index.commit ? index.tag : null);
+  return (
+    rec.release?.tag ?? (commit && commit === index.commit ? index.tag : null)
+  );
 }
 
 // The major version of a copy: of the release it records (or the index's, written from the same commit); null when
@@ -774,35 +1020,51 @@ function describe(rec) {
 function check(dir, rec, index) {
   const commit = rec.sebaroDesign?.commit;
   const at = releaseOf(rec, index);
-  const has = at ?? `no release (written by ${rec.tool ?? "an export"} from commit ` +
-    `${commit ? commit.slice(0, 12) : "unknown"})`;
+  const has =
+    at ??
+    `no release (written by ${rec.tool ?? "an export"} from commit ` +
+      `${commit ? commit.slice(0, 12) : "unknown"})`;
   const order = at ? newer(at, index.tag) : null;
   if (order === 0) {
     // the tag alone does not say it: a copy written from a candidate before its release carries the tag to come
     const had = rec.release?.sha256;
     const ours = index.profiles[rec.profile]?.sha256;
     if (typeof had === "string" && typeof ours === "string" && had !== ours) {
-      console.log(`update available: ${dir} names release ${at}, the newest, but its archive had sha256 ${had}, ` +
-        `the release's is ${ours} (${describe(rec)})`);
-      console.log("    a copy written before the release: node update-copy.mjs --out <this copy>, or the copy's own " +
-        "checks/update-copy.mjs, rewrites it from the release");
+      console.log(
+        `update available: ${dir} names release ${at}, the newest, but its archive had sha256 ${had}, ` +
+          `the release's is ${ours} (${describe(rec)})`,
+      );
+      console.log(
+        "    a copy written before the release: node update-copy.mjs --out <this copy>, or the copy's own " +
+          "checks/update-copy.mjs, rewrites it from the release",
+      );
       return 1;
     }
-    console.log(`up to date: ${dir} is at release ${at}, the newest (${describe(rec)})`);
+    console.log(
+      `up to date: ${dir} is at release ${at}, the newest (${describe(rec)})`,
+    );
     return 0;
   }
   if (order === -1) {
-    console.log(`up to date: ${dir} is at release ${at}, which is newer than the release found, ${index.tag} ` +
-      `(${describe(rec)})`);
+    console.log(
+      `up to date: ${dir} is at release ${at}, which is newer than the release found, ${index.tag} ` +
+        `(${describe(rec)})`,
+    );
     return 0;
   }
-  console.log(`update available: ${dir} is at ${at ? `release ${has}` : has}, the newest release is ${index.tag} ` +
-    `(${describe(rec)})`);
+  console.log(
+    `update available: ${dir} is at ${at ? `release ${has}` : has}, the newest release is ${index.tag} ` +
+      `(${describe(rec)})`,
+  );
   if (newMajor(rec, index)) {
-    console.log(`    ${index.tag} is a new major version (${majorOf(rec, index)}.x here): the update takes it only when ` +
-      `--release ${index.tag} names it, after the notes are read`);
+    console.log(
+      `    ${index.tag} is a new major version (${majorOf(rec, index)}.x here): the update takes it only when ` +
+        `--release ${index.tag} names it, after the notes are read`,
+    );
   } else {
-    console.log("    to update: node update-copy.mjs --out <this copy>, or the copy's own checks/update-copy.mjs");
+    console.log(
+      "    to update: node update-copy.mjs --out <this copy>, or the copy's own checks/update-copy.mjs",
+    );
   }
   return 1;
 }
@@ -811,70 +1073,100 @@ function check(dir, rec, index) {
 
 async function run(argv) {
   const a = parseArgs(argv);
-  const here = import.meta.dirname ?? fs.realpathSync(new URL(".", import.meta.url));
-  const inCopy = fs.existsSync(path.join(here, "..", MANIFEST_NAME)) ? path.resolve(here, "..") : null;
+  const here =
+    import.meta.dirname ?? fs.realpathSync(new URL(".", import.meta.url));
+  const inCopy = fs.existsSync(path.join(here, "..", MANIFEST_NAME))
+    ? path.resolve(here, "..")
+    : null;
   if (a.out === null && inCopy === null) {
-    throw new UsageError("--out DIR is needed: this file does not stand in a copy (checks/update-copy.mjs of a " +
-      "copy updates that copy)");
+    throw new UsageError(
+      "--out DIR is needed: this file does not stand in a copy (checks/update-copy.mjs of a " +
+        "copy updates that copy)",
+    );
   }
   const dir = path.resolve(a.out ?? inCopy);
   let rec = null;
   if (fs.existsSync(dir)) {
-    if (!fs.statSync(dir).isDirectory()) throw new UsageError(`${dir} exists and is not a folder`);
+    if (!fs.statSync(dir).isDirectory())
+      throw new UsageError(`${dir} exists and is not a folder`);
     rec = readRecord(dir);
     if (rec === null && fs.readdirSync(dir).some((n) => !n.startsWith("."))) {
-      throw new UsageError(`${dir} is not empty and no copy (no ${MANIFEST_NAME}): name a new or an empty folder`);
+      throw new UsageError(
+        `${dir} is not empty and no copy (no ${MANIFEST_NAME}): name a new or an empty folder`,
+      );
     }
   }
-  if (a.check && rec === null) throw new UsageError(`--check needs a copy: ${dir} has no ${MANIFEST_NAME}`);
+  if (a.check && rec === null)
+    throw new UsageError(
+      `--check needs a copy: ${dir} has no ${MANIFEST_NAME}`,
+    );
   if (rec && a.profile !== null && a.profile !== rec.profile) {
-    throw new UsageError(`${dir} is a copy of the profile ${rec.profile}: a copy keeps its profile (write the profile ` +
-      `${a.profile} into another folder)`);
+    throw new UsageError(
+      `${dir} is a copy of the profile ${rec.profile}: a copy keeps its profile (write the profile ` +
+        `${a.profile} into another folder)`,
+    );
   }
   const profile = rec?.profile ?? a.profile;
   if (profile === null) throw new UsageError("a new copy needs --profile");
   const src = source(a.from);
   const index = await readIndex(src, a.release);
   if (!Object.hasOwn(index.profiles, profile)) {
-    throw new UsageError(`release ${index.tag} has no profile '${profile}' ` +
-      `(profiles: ${Object.keys(index.profiles).join(", ")})`);
+    throw new UsageError(
+      `release ${index.tag} has no profile '${profile}' ` +
+        `(profiles: ${Object.keys(index.profiles).join(", ")})`,
+    );
   }
-  if (rec?.system?.slug && index.system?.slug && rec.system.slug !== index.system.slug) {
-    throw new UsageError(`${dir} is a copy of the system ${rec.system.slug}, release ${index.tag} is of ` +
-      `${index.system.slug}`);
+  if (
+    rec?.system?.slug &&
+    index.system?.slug &&
+    rec.system.slug !== index.system.slug
+  ) {
+    throw new UsageError(
+      `${dir} is a copy of the system ${rec.system.slug}, release ${index.tag} is of ` +
+        `${index.system.slug}`,
+    );
   }
   if (a.check) {
     const code = check(dir, rec, index);
-    if (code === 1) await printChangeHeadings(src, a.release, index, releaseOf(rec, index));
+    if (code === 1)
+      await printChangeHeadings(src, a.release, index, releaseOf(rec, index));
     return code;
   }
 
   if (rec && a.release === null && newMajor(rec, index)) {
     const from = majorOf(rec, index);
     const at = releaseOf(rec, index);
-    throw new NewMajor(`the newest release, ${index.tag}, is a new major version, and ${dir} is at ` +
-      `release ${at} (${from}.x): a new major version can break ` +
-      `the product's code, so the updater takes it only when it is named. Read its section of ${CHANGES_NAME} ` +
-      `(--check prints the headings), then run again with --release ${index.tag}. To stay at ${from}.x, name a ` +
-      `release of that line with --release (this copy is at ${at})`);
+    throw new NewMajor(
+      `the newest release, ${index.tag}, is a new major version, and ${dir} is at ` +
+        `release ${at} (${from}.x): a new major version can break ` +
+        `the product's code, so the updater takes it only when it is named. Read its section of ${CHANGES_NAME} ` +
+        `(--check prints the headings), then run again with --release ${index.tag}. To stay at ${from}.x, name a ` +
+        `release of that line with --release (this copy is at ${at})`,
+    );
   }
   const chosen = choosePacks(index, profile, a.packs, rec?.packs ?? null);
   if (rec && !a.force) {
     const changes = localChanges(dir, rec);
     if (changes.length) {
-      throw new Refused(`${dir} has local changes; nothing was written (undo them, or run again with --force; a ` +
-        `change the system should have goes to its maintainers):\n    ${changes.join("\n    ")}`);
+      throw new Refused(
+        `${dir} has local changes; nothing was written (undo them, or run again with --force; a ` +
+          `change the system should have goes to its maintainers):\n    ${changes.join("\n    ")}`,
+      );
     }
   }
   const entry = index.profiles[profile];
   const name = entry.file;
   if (typeof name !== "string" || path.basename(name) !== name) {
-    throw new ReleaseError(`${INDEX_NAME} names no archive for the profile ${profile}`);
+    throw new ReleaseError(
+      `${INDEX_NAME} names no archive for the profile ${profile}`,
+    );
   }
   const data = await fetchFile(src, a.release, name);
   if (data.length !== entry.bytes || sha256(data) !== entry.sha256) {
-    throw new ReleaseError(`${name} is not the file ${INDEX_NAME} names: ${data.length} bytes with sha256 ` +
-      `${sha256(data)}, expected ${entry.bytes} bytes with ${entry.sha256}`);
+    throw new ReleaseError(
+      `${name} is not the file ${INDEX_NAME} names: ${data.length} bytes with sha256 ` +
+        `${sha256(data)}, expected ${entry.bytes} bytes with ${entry.sha256}`,
+    );
   }
   const archive = openArchive(data, index, profile, name);
   const copy = cutCopy(archive, chosen, {
@@ -885,28 +1177,50 @@ async function run(argv) {
     from: src.label,
   });
   const dropped = writeCopy(dir, copy, rec);
-  const was = rec ? ` (was ${rec.release?.tag ?? "no release"}, ${describe(rec)})` : "";
-  console.log(`wrote ${dir}: release ${index.tag}, ${describe(copy.record)}, ${copy.files.length} files + ` +
-    `${MANIFEST_NAME}${was}`);
-  for (const p of dropped) console.log(`    replaced by the release's file (the one that was here is not kept): ${p}`);
-  if (inCopy === null && copy.files.some(([p]) => p === "checks/update-copy.mjs")) {
-    console.log(`    from now on: node ${path.join(dir, "checks", "update-copy.mjs")} [--check]`);
+  const was = rec
+    ? ` (was ${rec.release?.tag ?? "no release"}, ${describe(rec)})`
+    : "";
+  console.log(
+    `wrote ${dir}: release ${index.tag}, ${describe(copy.record)}, ${copy.files.length} files + ` +
+      `${MANIFEST_NAME}${was}`,
+  );
+  for (const p of dropped)
+    console.log(
+      `    replaced by the release's file (the one that was here is not kept): ${p}`,
+    );
+  if (
+    inCopy === null &&
+    copy.files.some(([p]) => p === "checks/update-copy.mjs")
+  ) {
+    console.log(
+      `    from now on: node ${path.join(dir, "checks", "update-copy.mjs")} [--check]`,
+    );
   }
   const notes = archive.files.get(CHANGES_NAME);
-  if (notes) printChanges(notes.toString("utf8"), rec ? rec.release?.tag ?? null : undefined, index.tag);
+  if (notes)
+    printChanges(
+      notes.toString("utf8"),
+      rec ? (rec.release?.tag ?? null) : undefined,
+      index.tag,
+    );
   return 0;
 }
 
 async function main() {
   if (Number(process.versions.node.split(".")[0]) < 20) {
-    console.error(`error: update-copy.mjs needs Node 20 or newer (this is ${process.versions.node})`);
+    console.error(
+      `error: update-copy.mjs needs Node 20 or newer (this is ${process.versions.node})`,
+    );
     return 2;
   }
   try {
     return await run(process.argv.slice(2));
   } catch (e) {
     if (e instanceof UsageError) {
-      console.error(`error: ${e.message}` + (e instanceof ArgumentError ? `\n${USAGE}` : ""));
+      console.error(
+        `error: ${e.message}` +
+          (e instanceof ArgumentError ? `\n${USAGE}` : ""),
+      );
       return 2;
     }
     if (e instanceof Refused) {

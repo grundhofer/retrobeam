@@ -5,8 +5,6 @@
   "pack": "charts",
   "scripts": {},
   "states": {
-    "attributes": [
-      "aria-current"
-    ]
+    "attributes": ["aria-current"]
   }
 }

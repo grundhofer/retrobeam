@@ -20,64 +20,119 @@
 // only under reduced motion or data-sb-motion="reduce", D80); it closes without motion. The page behind does not
 // scroll while a sheet is open (scripts.css). The script writes no words (D87).
 (function () {
-  var FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), " +
-                  "textarea:not([disabled]), [tabindex]:not([tabindex='-1']), summary";
-  var from = new WeakMap();                                   // sheet -> element that had focus before it opened
+  var FOCUSABLE =
+    "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), " +
+    "textarea:not([disabled]), [tabindex]:not([tabindex='-1']), summary";
+  var from = new WeakMap(); // sheet -> element that had focus before it opened
 
-  function isSheet(el) { return el instanceof HTMLDialogElement && (el.classList.contains("sb-sheet") || el.classList.contains("sb-side-menu")); }
+  function isSheet(el) {
+    return (
+      el instanceof HTMLDialogElement &&
+      (el.classList.contains("sb-sheet") ||
+        el.classList.contains("sb-side-menu"))
+    );
+  }
   function open(sheet, opener) {
     if (!isSheet(sheet) || sheet.open) return;
     from.set(sheet, opener || document.activeElement);
     sheet.showModal();
   }
-  function close(sheet, value) { if (isSheet(sheet) && sheet.open) sheet.close(value); }
+  function close(sheet, value) {
+    if (isSheet(sheet) && sheet.open) sheet.close(value);
+  }
   window.sbSheet = { open: open, close: close };
 
   // Remember the opener of a [data-sb-opens] sheet before sb-controls.js opens it (capture phase runs first).
-  document.addEventListener("click", function (event) {
-    var opener = event.target instanceof Element ? event.target.closest("[data-sb-opens]") : null;
-    if (!opener) return;
-    var sheet = document.getElementById(opener.getAttribute("data-sb-opens"));
-    if (isSheet(sheet) && !sheet.open) from.set(sheet, opener);
-  }, true);
+  document.addEventListener(
+    "click",
+    function (event) {
+      var opener =
+        event.target instanceof Element
+          ? event.target.closest("[data-sb-opens]")
+          : null;
+      if (!opener) return;
+      var sheet = document.getElementById(opener.getAttribute("data-sb-opens"));
+      if (isSheet(sheet) && !sheet.open) from.set(sheet, opener);
+    },
+    true,
+  );
 
   // The scrim: a press on the dialog element outside its box is a press on ::backdrop.
   document.addEventListener("click", function (event) {
     var sheet = event.target;
-    if (!isSheet(sheet) || !sheet.open || event.detail === 0) return;   // detail 0 = a keyboard "click"
+    if (!isSheet(sheet) || !sheet.open || event.detail === 0) return; // detail 0 = a keyboard "click"
     var r = sheet.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close(sheet, "");
+    if (
+      event.clientX < r.left ||
+      event.clientX > r.right ||
+      event.clientY < r.top ||
+      event.clientY > r.bottom
+    )
+      close(sheet, "");
   });
 
   // Focus trap: wrap Tab inside the open sheet.
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Tab") return;
-    var sheet = document.querySelector("dialog:is(.sb-sheet, .sb-side-menu):modal");
+    var sheet = document.querySelector(
+      "dialog:is(.sb-sheet, .sb-side-menu):modal",
+    );
     if (!sheet) return;
-    var list = Array.prototype.filter.call(sheet.querySelectorAll(FOCUSABLE), function (el) {
-      if (el.getClientRects().length === 0) return false;     // not rendered
-      if (el.type === "radio" && el.name && !el.checked) {    // a radio group is one Tab stop: its checked radio
-        var group = sheet.querySelectorAll("input[type='radio'][name='" + CSS.escape(el.name) + "']");
-        return !Array.prototype.some.call(group, function (r) { return r.checked; }) && el === group[0];
-      }
-      return true;
-    });
+    var list = Array.prototype.filter.call(
+      sheet.querySelectorAll(FOCUSABLE),
+      function (el) {
+        if (el.getClientRects().length === 0) return false; // not rendered
+        if (el.type === "radio" && el.name && !el.checked) {
+          // a radio group is one Tab stop: its checked radio
+          var group = sheet.querySelectorAll(
+            "input[type='radio'][name='" + CSS.escape(el.name) + "']",
+          );
+          return (
+            !Array.prototype.some.call(group, function (r) {
+              return r.checked;
+            }) && el === group[0]
+          );
+        }
+        return true;
+      },
+    );
     if (!list.length) return;
-    var first = list[0], last = list[list.length - 1], active = document.activeElement;
-    if (!sheet.contains(active)) { event.preventDefault(); first.focus(); return; }
-    if (event.shiftKey && active === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+    var first = list[0],
+      last = list[list.length - 1],
+      active = document.activeElement;
+    if (!sheet.contains(active)) {
+      event.preventDefault();
+      first.focus();
+      return;
+    }
+    if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 
   // Focus back to the opener (close does not bubble: listen in the capture phase).
-  document.addEventListener("close", function (event) {
-    var sheet = event.target;
-    if (!isSheet(sheet)) return;
-    var opener = from.get(sheet);
-    from.delete(sheet);
-    if (opener && opener !== document.body && document.contains(opener) &&
-        (document.activeElement === document.body || document.activeElement === null || sheet.contains(document.activeElement))) {
-      opener.focus({ preventScroll: true });
-    }
-  }, true);
+  document.addEventListener(
+    "close",
+    function (event) {
+      var sheet = event.target;
+      if (!isSheet(sheet)) return;
+      var opener = from.get(sheet);
+      from.delete(sheet);
+      if (
+        opener &&
+        opener !== document.body &&
+        document.contains(opener) &&
+        (document.activeElement === document.body ||
+          document.activeElement === null ||
+          sheet.contains(document.activeElement))
+      ) {
+        opener.focus({ preventScroll: true });
+      }
+    },
+    true,
+  );
 })();
