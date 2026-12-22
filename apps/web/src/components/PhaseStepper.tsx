@@ -114,7 +114,8 @@ export function PhaseStepper({
           />
         </div>
         {isAdmin && previous !== null ? (
-          <div className="flex flex-wrap items-center gap-2">
+          // as tall as the steps, so its words stand on their line
+          <div className="flex min-h-11 items-center">
             <button
               type="button"
               data-testid="phase-back"

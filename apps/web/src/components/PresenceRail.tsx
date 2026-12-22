@@ -209,7 +209,12 @@ function PickerStyleSelect({
   const { send } = useConnection();
   const id = useId();
   return (
-    <div className="sb-field sb-field--compact">
+    <div
+      className="sb-field sb-field--compact"
+      // as wide as its words: in this row the compact field's label column
+      // cut the chosen one; inline, as sebaro's rule has no layer
+      style={{ gridTemplateColumns: "auto auto" }}
+    >
       <label htmlFor={id} className="sb-field__label">
         {t("menu.pickerStyle")}
       </label>

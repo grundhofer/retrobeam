@@ -520,7 +520,11 @@ export function NoteCard({
           {/* The meta line spans the card (sebaro's board card puts it under
               the title, the whole width): beside the title, in the grid's
               auto column, a wide line squeezed the title to nothing. */}
-          <div className="col-span-full flex items-center gap-1">
+          <div
+            className={`col-span-full flex items-center gap-1 ${
+              arrangeScale === null ? "flex-wrap" : ""
+            }`}
+          >
             {/* §6.1 d: on an anonymous board nobody, not even you. */}
             {author ? (
               // Wraps, never cut (owner, 2026-11-20): a long name is still
@@ -536,8 +540,11 @@ export function NoteCard({
               // by letter and made the card taller than the room the canvas
               // had kept for it (canvas.spec, „slow line“).
               <p
-                className={`sb-card__meta min-w-0 flex-1 ${
-                  arrangeScale === null ? "" : "overflow-hidden"
+                className={`sb-card__meta min-w-0 ${
+                  arrangeScale === null
+                    ? // in a narrow column the tag and the keys go below it
+                      "flex-[1_1_5rem]"
+                    : "flex-1 overflow-hidden"
                 }`}
                 style={{ flexWrap: "nowrap" }}
               >
@@ -583,7 +590,7 @@ export function NoteCard({
                 card's corner over its text, which at such a zoom nobody
                 reads; the panel and the menu open at full size anyway. */}
             <span
-              className="flex shrink-0 items-center gap-1"
+              className="ms-auto flex shrink-0 items-center gap-1"
               style={
                 arrangeScale === null
                   ? undefined
