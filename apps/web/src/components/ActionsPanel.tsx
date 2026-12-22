@@ -176,7 +176,8 @@ export function ActionsPanel({
       {actions.length === 0 ? (
         <p className="sb-field__help">{t("action.empty")}</p>
       ) : (
-        <ul className="sb-list">
+        // on the panel's own edge, as its form; inline, sebaro has no layer
+        <ul className="sb-list" style={{ marginInline: 0 }}>
           {actions.map((action) => {
             const owner =
               action.ownerId === null

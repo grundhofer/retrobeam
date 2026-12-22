@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
   EXPORT_SCOPES,
@@ -49,7 +50,12 @@ export interface RetroResultsProps {
   anonymous: boolean;
   voterNamesEnabled: boolean;
   gifsEnabled: boolean;
+  /** the action zone's slot for „Ergebnis sichern“, whose data path is the
+   *  zone's sentence (EXPORT_HINT_ID) */
+  actionSlot: HTMLElement | null;
 }
+
+export const EXPORT_HINT_ID = "results-export-hint";
 
 // The finished retro. It used to say "archived" and then show none of the
 // board — the cards and the vote result vanished on "Done", while the spec
@@ -79,6 +85,7 @@ export function RetroResults({
   anonymous,
   voterNamesEnabled,
   gifsEnabled,
+  actionSlot,
 }: RetroResultsProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language.startsWith("de") ? "de-DE" : "en-GB";
@@ -306,7 +313,11 @@ export function RetroResults({
       ) : null}
 
       <div className="sb-section">
-        <ResultsExport boardId={boardId} anonymous={anonymous} />
+        <ResultsExport
+          boardId={boardId}
+          anonymous={anonymous}
+          actionSlot={actionSlot}
+        />
       </div>
 
       {/* The ROTI result is published exactly once, on leaving the closing
@@ -463,9 +474,11 @@ function VotesChart({
 function ResultsExport({
   boardId,
   anonymous,
+  actionSlot,
 }: {
   boardId: string;
   anonymous: boolean;
+  actionSlot: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const {
@@ -490,7 +503,7 @@ function ResultsExport({
   // sebaro (plan stage 5e): the scope as a segmented choice, summary first;
   // names off when the page loads, and on an anonymous board no option to
   // put them in at all (§6.1 e); „Ergebnis sichern“ (the PDF) as the view's
-  // primary action with its data path under it; the other formats beside.
+  // main action in the action zone, the other formats here.
   return (
     <section
       data-testid="results-export"
@@ -548,20 +561,20 @@ function ResultsExport({
         />
         <span>{t("menu.includeGifs")}</span>
       </label>
-      <div>
-        <a
-          href={exportHref("pdf")}
-          download
-          data-testid="results-export-pdf"
-          aria-describedby={`${id}-hint`}
-          className="sb-primary-action"
-        >
-          {t("done.export")}
-        </a>
-        <p id={`${id}-hint`} className="sb-action-hint">
-          {t("done.exportPdfHint")}
-        </p>
-      </div>
+      {actionSlot === null
+        ? null
+        : createPortal(
+            <a
+              href={exportHref("pdf")}
+              download
+              data-testid="results-export-pdf"
+              aria-describedby={EXPORT_HINT_ID}
+              className="sb-primary-action"
+            >
+              {t("done.export")}
+            </a>,
+            actionSlot,
+          )}
       <div
         role="group"
         aria-label={t("done.moreFormats")}

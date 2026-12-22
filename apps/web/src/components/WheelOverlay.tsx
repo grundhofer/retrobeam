@@ -823,7 +823,7 @@ function SlotMachine({
       data-testid="slot-machine"
       data-standing={standing ? "true" : "false"}
       aria-hidden="true"
-      className="relative mx-auto flex w-fit gap-3 rounded-container border-2 border-text p-3"
+      className="relative mx-auto flex w-fit gap-3 rounded-container bg-surface-sunken p-3"
     >
       {Array.from({ length: SLOT_REELS }, (_, reelIndex) => (
         <Reel
@@ -837,7 +837,7 @@ function SlotMachine({
       {/* the win line across all reels, lit once the last reel stands */}
       <div
         className={`pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-control border-2 transition-[border-color,box-shadow] duration-(--sb-motion-duration-long) ${
-          standing ? "border-(--sb-color-accent)" : "border-border"
+          standing ? "border-(--sb-color-accent)" : "border-transparent"
         }`}
         style={{
           height: SLOT_CELL_PX,
@@ -875,7 +875,7 @@ function Reel({
 
   return (
     <div
-      className="relative overflow-hidden rounded-control border border-border"
+      className="relative overflow-hidden rounded-control bg-bg"
       style={{ height: SLOT_CELL_PX * 3, width: SLOT_REEL_PX }}
     >
       <div

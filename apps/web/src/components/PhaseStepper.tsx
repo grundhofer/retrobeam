@@ -13,7 +13,10 @@ import {
   type PhasePlan,
 } from "@retrobeam/shared";
 import { useConnection } from "../lib/connection.js";
-import { useWide } from "../lib/useNarrow.js";
+import type { RoundProgress } from "../lib/roundProgress.js";
+import { useDoneLight } from "../lib/useDoneLight.js";
+import { Steps } from "../sebaro/react/Steps.js";
+import { ContinueDialog } from "./ContinueDialog.js";
 import { Icon } from "./Icon.js";
 
 export interface PhaseStepperProps {
@@ -22,9 +25,10 @@ export interface PhaseStepperProps {
   isAdmin: boolean;
   /** Where the bottom block goes: the end of the board's view. */
   actionSlot?: HTMLElement | null;
-  /** The time box's words for the line under the bars (sebaro RB-1:
-   *  „Vorstellen · noch 3 Min.“), or nothing. */
-  timeLeft?: ReactNode;
+  /** How far the room is, in the phases that wait for everyone. While others
+   *  are still at it the light stays calm and moving on asks first. */
+  progress?: RoundProgress | null;
+  youId?: string | null;
 }
 
 // The always-visible answer to "where are we in the retro?" — plus the one
@@ -34,44 +38,13 @@ export function PhaseStepper({
   phasePlan,
   isAdmin,
   actionSlot = null,
-  timeLeft = null,
+  progress = null,
+  youId = null,
 }: PhaseStepperProps) {
   const { t } = useTranslation();
   const { send } = useConnection();
   const sequence = enabledPhases(phasePlan);
   const currentIndex = sequence.indexOf(phase);
-  // sebaro's long form of the steps starts at five (D131). RetroBeam keeps it
-  // under 1024 px; from there the steps carry their names (owner, 2026-11-07,
-  // „nur Ziffern“ read as too little), where even eight names fit their
-  // columns. A deviation from D131, reported to sebaroDesign.
-  const wide = useWide();
-  const long = sequence.length >= 5 && !wide;
-  // sb-fit.js applies D131 itself on every pass (a resize, a theme change)
-  // and would put the numbers back. With the names wanted, its two
-  // attributes are taken off again in the same task — a MutationObserver
-  // runs before layout, so the bars never draw the numbers and its
-  // ResizeObserver sees no change to answer.
-  const stepsRef = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const steps = stepsRef.current;
-    // Fewer than five steps are sb-fit.js's own to shorten.
-    if (!steps || long || sequence.length < 5) return;
-    const names = () => {
-      if (steps.hasAttribute("data-sb-long"))
-        steps.removeAttribute("data-sb-long");
-      if (steps.hasAttribute("data-sb-fit"))
-        steps.removeAttribute("data-sb-fit");
-    };
-    names();
-    const observer = new MutationObserver(names);
-    observer.observe(steps, {
-      attributes: true,
-      attributeFilter: ["data-sb-long", "data-sb-fit"],
-    });
-    return () => observer.disconnect();
-  }, [long, sequence.length]);
-  const nowIndex = Math.max(0, currentIndex);
-  const nowAtStart = nowIndex < sequence.length / 2;
   // Offer only steps the server's own transition table would accept, so the UI
   // cannot present a control that is guaranteed to be rejected (a rejection
   // also costs a full resync). From "done" the way back is one step, which
@@ -104,7 +77,14 @@ export function PhaseStepper({
     return () => clearTimeout(timeout);
   }, [pending]);
 
+  // Whoever moves on is done: only the others keep the room waiting.
+  const waitingFor = (progress?.open ?? []).filter((p) => p.id !== youId);
+  // Asked in one phase, the question is gone in the next, whoever moved on.
+  const [askedIn, setAskedIn] = useState<Phase | null>(null);
+  const moved = useDoneLight(phase, true);
+
   function step(target: Phase) {
+    setAskedIn(null);
     if (pending !== null) return;
     setPending(target);
     send({ type: "admin.phase.set", phase: target });
@@ -120,96 +100,31 @@ export function PhaseStepper({
     );
 
   return (
-    // Two rows: the phase row, and the finish question under it. Not one
-    // wrapping row with the question forced onto its own line: a wrapping flex
-    // row sizes itself to the sum of its items AND the gaps between them as if
-    // they sat on one line, so even a zero-width question added one gap-3 to
-    // the stepper, and the centred stepper slid the trigger 6px sideways as
-    // the question opened.
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-3">
-        {/* sebaro's steps (spec/02 §3.12, sb-progress). A retro has 5 to 8
-            phases; under 1024 px it takes the long form (D131): numbered marks, a check
-            on the done ones, the words only for screen readers, and one line
-            under the bars, „Schritt 3 von 7 · Vorstellen“. React renders
-            that line itself (data-sb-own-now), so sb-fit.js writes nothing
-            into this tree; the long form is set on the first render, so no
-            word flashes up first. Wider, the names stand (see stepsRef); with
-            fewer than 5 steps sb-fit.js shortens them only where a word does
-            not fit. */}
-        <div className="sb-progress min-w-0 flex-[1_1_24rem]">
-          <ol
-            ref={stepsRef}
-            className="sb-progress__steps"
-            aria-label={t("phase.stepper")}
-            data-sb-own-now=""
-            data-sb-long={long ? "" : undefined}
-            data-sb-fit={long ? "short" : undefined}
-          >
-            {sequence.map((step, index) => (
-              <li
-                key={step}
-                className="sb-progress__step"
-                data-sb-state={index < currentIndex ? "done" : undefined}
-                aria-current={step === phase ? "step" : undefined}
-              >
-                {index < currentIndex ? <Icon name="check" size={16} /> : null}
-                <span className="sb-progress__word">{t(`phase.${step}`)}</span>
-              </li>
-            ))}
-          </ol>
-          <p
-            data-testid="phase-compact"
-            className="sb-progress__now"
-            aria-hidden="true"
-            // as wide as the bars, so its grid meets theirs: sebaro holds
-            // every p to the reading measure, and its unlayered rule would
-            // win over a utility
-            style={{ maxInlineSize: "none" }}
-          >
-            {/* Under the step it names (owner, 2026-11-07): the line stands
-                in the bars' own grid, from the current step to the end in
-                the first half, and from the start to the current step,
-                end-aligned, in the second, so it never runs out of the row. */}
-            <span
-              className="grid gap-1"
-              style={{
-                gridTemplateColumns: `repeat(${sequence.length}, minmax(0, 1fr))`,
-              }}
-            >
-              <span
-                className={nowAtStart ? "text-start" : "text-end"}
-                style={{
-                  gridColumn: nowAtStart
-                    ? `${nowIndex + 1} / -1`
-                    : `1 / ${nowIndex + 2}`,
-                }}
-              >
-                {long
-                  ? `${t("phase.stepOf", {
-                      current: currentIndex + 1,
-                      total: sequence.length,
-                    })} · ${t(`phase.${phase}`)}`
-                  : t(`phase.${phase}`)}
-                {timeLeft ? <> · {timeLeft}</> : null}
-              </span>
-            </span>
-          </p>
+    <>
+      <div className="flex flex-wrap items-start gap-3">
+        <div data-testid="phase-steps" className="min-w-0 flex-[1_1_24rem]">
+          <Steps
+            words={sequence.map((step) => t(`phase.${step}`))}
+            current={currentIndex}
+            stepOf={t("phase.stepOf", {
+              current: currentIndex + 1,
+              total: sequence.length,
+            })}
+            doneWord={t("phase.doneWord")}
+          />
         </div>
         {isAdmin && previous !== null ? (
           <div className="flex flex-wrap items-center gap-2">
-            {previous !== null ? (
-              <button
-                type="button"
-                data-testid="phase-back"
-                disabled={pending !== null}
-                onClick={() => step(previous)}
-                className="sb-text-action sb-text-action--compact"
-              >
-                <Icon name="arrow-left" size={20} />
-                {t(`phase.${previous}`)}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              data-testid="phase-back"
+              disabled={pending !== null}
+              onClick={() => step(previous)}
+              className="sb-text-action sb-text-action--compact"
+            >
+              <Icon name="arrow-left" size={20} />
+              {t(`phase.${previous}`)}
+            </button>
           </div>
         ) : null}
       </div>
@@ -223,8 +138,13 @@ export function PhaseStepper({
             <button
               type="button"
               data-testid="phase-next"
+              data-sb-light={
+                moved ? "done" : waitingFor.length > 0 ? "calm" : undefined
+              }
               disabled={pending !== null}
-              onClick={() => step(next)}
+              onClick={() =>
+                waitingFor.length > 0 ? setAskedIn(phase) : step(next)
+              }
               className="sb-primary-action"
             >
               {phase === "lobby"
@@ -235,6 +155,14 @@ export function PhaseStepper({
             </button>,
           )
         : null}
-    </div>
+      {isAdmin && next !== null && progress !== null ? (
+        <ContinueDialog
+          kind={progress.kind}
+          open={askedIn === phase ? waitingFor : []}
+          onContinue={() => step(next)}
+          onClose={() => setAskedIn(null)}
+        />
+      ) : null}
+    </>
   );
 }

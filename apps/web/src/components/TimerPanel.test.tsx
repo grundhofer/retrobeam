@@ -25,11 +25,8 @@ function view(timer: Timer, isAdmin: boolean, sent: ClientCommand[] = []) {
   return (
     <ConnectionProvider value={connection}>
       <TimerPanel timer={timer} isAdmin={isAdmin} />
-      <p data-testid="line">
-        <TimeLeft timer={timer} form="line" />
-      </p>
       <p data-testid="sentence">
-        <TimeLeft timer={timer} form="sentence" />
+        <TimeLeft timer={timer} />
       </p>
     </ConnectionProvider>
   );
@@ -40,9 +37,6 @@ function view(timer: Timer, isAdmin: boolean, sent: ClientCommand[] = []) {
 test("the time reads in whole minutes, and only the facilitator has keys", async () => {
   const timer = { ...IDLE_TIMER, endsAt: Date.now() + 150_000 };
   const member = await render(view(timer, false));
-  await expect
-    .element(member.getByTestId("line"))
-    .toHaveTextContent(/^(noch 3\sMin\.|3\smin left)$/);
   await expect
     .element(member.getByTestId("sentence"))
     .toHaveTextContent(/^(Noch 3\sMin\.|3\smin left\.)$/);

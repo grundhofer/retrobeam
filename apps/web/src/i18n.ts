@@ -146,8 +146,8 @@ const resources = {
         close: "Close",
       },
       phase: {
-        stepper: "Retro phases",
-        stepOf: "Step {{current}} of {{total}}",
+        stepOf: "Phase {{current}} of {{total}}",
+        doneWord: "done:",
         lobby: "Lobby",
         checkin: "Check-in",
         write: "Write",
@@ -159,9 +159,6 @@ const resources = {
         done: "Done",
         next: "Next",
         startRetro: "Start retro",
-        finishTitle: "Finish the retro?",
-        finishText:
-          "The board then becomes read-only: nobody can write cards or vote any more. Everything stays readable and can be exported.",
         finish: "Finish retro",
       },
       phasePlan: {
@@ -216,7 +213,17 @@ const resources = {
       },
       ready: {
         imDone: "I'm done",
-        count: "{{ready}} of {{total}} done",
+        count: "{{done}} of {{total}} done",
+      },
+      continue: {
+        title: "Continue anyway?",
+        ready_one: "{{names}} isn't done yet.",
+        ready_other: "{{names}} aren't done yet.",
+        presented_one: "{{names}} hasn't presented yet.",
+        presented_other: "{{names}} haven't presented yet.",
+        more: "{{count}} others",
+        wait: "Keep waiting",
+        anyway: "Continue anyway",
       },
       timer: {
         moderation: "Facilitation",
@@ -226,11 +233,6 @@ const resources = {
         stop: "Stop",
         extend: "+1\u00a0min",
         minutes: "{{count}}\u00a0min",
-        line: {
-          left: "{{count}}\u00a0min left",
-          paused: "paused, {{count}}\u00a0min left",
-          up: "time's up",
-        },
         sentence: {
           left: "{{count}}\u00a0min left.",
           paused: "Time paused, {{count}}\u00a0min left.",
@@ -244,6 +246,8 @@ const resources = {
         add: "Add",
         edit: "Edit note",
         more: "More for this note",
+        write: "Write a note",
+        writeIn: "Write a note: {{column}}",
         delete: "Delete note",
         save: "Save",
         cancel: "Cancel",
@@ -308,8 +312,8 @@ const resources = {
       },
       rail: {
         online: "{{count}} online",
-        teamCards_one: "{{count}}\u00a0card from the team",
-        teamCards_other: "{{count}}\u00a0cards from the team",
+        teamCards_one: "{{count}}\u00a0card from others, still hidden",
+        teamCards_other: "{{count}}\u00a0cards from others, still hidden",
         donePresenting: "Done presenting",
         doneCard: "Done",
         presented: "presented",
@@ -496,8 +500,12 @@ const resources = {
         rendering: "Rendering …",
         imageFailed: "The image could not be created. Try a smaller scope.",
         gifsEnabled: "Allow GIFs",
+        gifsEnabledHelp: "Everyone can add GIFs. They come from KLIPY.",
         cursorsEnabled: "Live cursors (1\u00a0update/s)",
+        cursorsHelp: "People see each other’s pointers on the free board.",
         voterNamesEnabled: "Show who voted (after the reveal)",
+        voterNamesHelp:
+          "Once the votes are revealed, each card shows the names.",
         voterNamesLocked: "Locked once voting has started.",
         voterNamesAnonymous: "Not available on an anonymous board.",
         cursorsAnonymous:
@@ -800,7 +808,7 @@ const resources = {
         light: "Light at the main button",
         lightHelp: "The light shows when it can go on. The words say the same.",
         leftHand: "Main button on the left",
-        leftHandHelp: "The main button then stands at the bottom left.",
+        leftHandHelp: "For the left hand: the main button stands on the left.",
         themeSystem: "Like the system",
         themeLight: "Light",
         themeDark: "Dark",
@@ -1096,8 +1104,8 @@ const resources = {
         close: "Schließen",
       },
       phase: {
-        stepper: "Retro-Phasen",
-        stepOf: "Schritt {{current}} von {{total}}",
+        stepOf: "Phase {{current}} von {{total}}",
+        doneWord: "erledigt:",
         lobby: "Lobby",
         checkin: "Check-in",
         write: "Schreiben",
@@ -1109,9 +1117,6 @@ const resources = {
         done: "Fertig",
         next: "Weiter",
         startRetro: "Retro starten",
-        finishTitle: "Retro beenden?",
-        finishText:
-          "Danach ist das Board schreibgeschützt: Niemand kann mehr Karten schreiben oder abstimmen. Alles bleibt lesbar und lässt sich exportieren.",
         finish: "Retro beenden",
       },
       phasePlan: {
@@ -1167,7 +1172,17 @@ const resources = {
       },
       ready: {
         imDone: "Ich bin fertig",
-        count: "{{ready}} von {{total}} fertig",
+        count: "{{done}} von {{total}} fertig",
+      },
+      continue: {
+        title: "Trotzdem weiter?",
+        ready_one: "{{names}} ist noch nicht fertig.",
+        ready_other: "{{names}} sind noch nicht fertig.",
+        presented_one: "{{names}} war noch nicht dran.",
+        presented_other: "{{names}} waren noch nicht dran.",
+        more: "{{count}} weitere",
+        wait: "Noch warten",
+        anyway: "Trotzdem weiter",
       },
       timer: {
         moderation: "Moderation",
@@ -1177,11 +1192,6 @@ const resources = {
         stop: "Stopp",
         extend: "+1\u00a0Min.",
         minutes: "{{count}}\u00a0Min.",
-        line: {
-          left: "noch {{count}}\u00a0Min.",
-          paused: "angehalten, noch {{count}}\u00a0Min.",
-          up: "Zeit um",
-        },
         sentence: {
           left: "Noch {{count}}\u00a0Min.",
           paused: "Zeit angehalten, noch {{count}}\u00a0Min.",
@@ -1195,6 +1205,8 @@ const resources = {
         add: "Hinzufügen",
         edit: "Notiz bearbeiten",
         more: "Mehr zu dieser Notiz",
+        write: "Notiz schreiben",
+        writeIn: "Notiz schreiben: {{column}}",
         delete: "Notiz löschen",
         save: "Sichern",
         cancel: "Abbrechen",
@@ -1259,8 +1271,8 @@ const resources = {
       },
       rail: {
         online: "{{count}} online",
-        teamCards_one: "{{count}}\u00a0Karte vom Team",
-        teamCards_other: "{{count}}\u00a0Karten vom Team",
+        teamCards_one: "{{count}}\u00a0Karte von anderen, noch verdeckt",
+        teamCards_other: "{{count}}\u00a0Karten von anderen, noch verdeckt",
         donePresenting: "Fertig mit Vorstellen",
         doneCard: "Fertig",
         presented: "hat vorgestellt",
@@ -1455,8 +1467,11 @@ const resources = {
         imageFailed:
           "Das Bild konnte nicht erstellt werden. Versuche einen kleineren Umfang.",
         gifsEnabled: "GIFs erlauben",
+        gifsEnabledHelp: "Alle dürfen GIFs einfügen. Sie kommen von KLIPY.",
         cursorsEnabled: "Live-Cursor (1\u00a0Aktualisierung/s)",
+        cursorsHelp: "Alle sehen auf dem freien Board die Zeiger der anderen.",
         voterNamesEnabled: "Zeigen, wer gestimmt hat (nach der Auflösung)",
+        voterNamesHelp: "Nach der Auflösung stehen die Namen an jeder Karte.",
         voterNamesLocked: "Ab Beginn der Abstimmung gesperrt.",
         voterNamesAnonymous: "Auf einem anonymen Board nicht verfügbar.",
         cursorsAnonymous:
@@ -1768,7 +1783,8 @@ const resources = {
         lightHelp:
           "Das Licht zeigt, wann es weitergehen kann. Die Wörter sagen dasselbe.",
         leftHand: "Hauptknopf links",
-        leftHandHelp: "Der Hauptknopf steht dann unten links.",
+        leftHandHelp:
+          "Für die linke Hand: Der Hauptknopf steht links statt rechts.",
         themeSystem: "Wie das System",
         themeLight: "Hell",
         themeDark: "Dunkel",

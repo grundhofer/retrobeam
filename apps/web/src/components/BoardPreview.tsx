@@ -3,17 +3,14 @@
 
 import { useTranslation } from "react-i18next";
 import { templateColumnNames } from "@retrobeam/shared";
-import { Icon } from "./Icon.js";
 
-// A still of a board in the write phase, built from the board's own class
-// strings (PhaseStepper pill, BoardColumns header, NoteCard and the dashed
-// "cards from the team" placeholder) rather than from a screenshot: it never
-// goes stale against the app and costs no bytes. It stands in sebaro's
-// screenshot frame (sb-shot); participants carry no colour of their own, only
-// their name (plan §2.4 F6). The cards inside follow the board's own move in
-// stage 5g. Static on purpose: no store, no socket, no interaction.
+// A still of a board in the write phase, built from the board's own parts
+// (the phases, the columns, a card and the line that counts the others' cards)
+// rather than from a screenshot: it never goes stale against the app and costs
+// no bytes. It stands in sebaro's screenshot frame (sb-shot). Static on
+// purpose: no store, no socket, no interaction.
 //
-// The placeholder is what makes "private means private" visible: Mira sees
+// The count is what makes "private means private" visible: Mira sees
 // her own card and only a COUNT of everyone else's, because the server has
 // not sent them yet.
 const PHASES = [
@@ -26,18 +23,12 @@ const PHASES = [
 ] as const;
 const HIDDEN_COUNTS = [3, 2, 4] as const;
 
-// The board's own card patterns (plan stage 4c, with the 5g cards): the
-// team's cards as sebaro's hidden card — glyph and word — and a card as
-// sebaro's item card with its title and meta line.
 function HiddenNotes({ count }: { count: number }) {
   const { t } = useTranslation();
   return (
-    <div className="sb-card sb-card--item sb-card--hidden">
-      <p className="sb-card__title">
-        <Icon name="eye-off" size={20} />
-        {t("landing.preview.hiddenNotes", { count })}
-      </p>
-    </div>
+    <p className="m-0 text-caption text-text-muted">
+      {t("landing.preview.hiddenNotes", { count })}
+    </p>
   );
 }
 
@@ -71,38 +62,28 @@ export function BoardPreview() {
         // sebaro.css is unlayered and outranks a Tailwind utility.
         style={{ aspectRatio: "auto" }}
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3">
+        <div className="flex flex-col gap-3 bg-bg p-4">
           <span className={`${LABEL} font-semibold text-text`}>
             {t("landing.preview.boardName")}
           </span>
-          {/* Wraps on narrow frames, where the app's own stepper would run
-              off the edge. Every step carries its separator and the list is
-              pulled left by one separator width inside a clipping box, so the
-              first step of EACH line — not just the first overall — starts
-              without a stray "·". */}
-          <div className="overflow-hidden">
-            <ol className="-ml-3 flex flex-wrap items-center gap-y-1">
-              {PHASES.map((step) => (
-                <li key={step} className="flex items-center">
-                  <span className="w-3 text-center text-text-muted">·</span>
-                  <span
-                    // The current step as the board's own step line marks it:
-                    // ink and weight, not a filled pill.
-                    className={
-                      step === "write"
-                        ? `${LABEL} px-1 font-semibold text-text underline decoration-2 underline-offset-4`
-                        : `${LABEL} px-1 text-text-muted`
-                    }
-                  >
-                    {t(`phase.${step}`)}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          {/* Wraps on narrow frames; the app's own steps would show numbers. */}
+          <ol className="flex flex-wrap items-center gap-1 rounded-control bg-control-fill p-1">
+            {PHASES.map((step) => (
+              <li
+                key={step}
+                className={`${LABEL} flex-auto rounded-control px-2 py-1 text-center ${
+                  step === "write"
+                    ? "bg-place-fill text-on-place-fill"
+                    : "text-text-muted"
+                }`}
+              >
+                {t(`phase.${step}`)}
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className="grid gap-3 bg-surface-sunken p-4 sm:grid-cols-3">
-          <div className="flex flex-col gap-2">
+        <div className="grid gap-3 bg-bg p-4 pt-0 sm:grid-cols-3">
+          <div className="flex flex-col gap-2 rounded-container bg-surface-sunken p-3">
             <h3 className={`${LABEL} truncate font-semibold text-text`}>
               {columns[0]}
             </h3>
@@ -112,7 +93,7 @@ export function BoardPreview() {
             />
             <HiddenNotes count={HIDDEN_COUNTS[0]} />
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 rounded-container bg-surface-sunken p-3">
             <h3 className={`${LABEL} truncate font-semibold text-text`}>
               {columns[1]}
             </h3>
@@ -122,7 +103,7 @@ export function BoardPreview() {
             />
             <HiddenNotes count={HIDDEN_COUNTS[1]} />
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 rounded-container bg-surface-sunken p-3">
             <h3 className={`${LABEL} truncate font-semibold text-text`}>
               {columns[2]}
             </h3>

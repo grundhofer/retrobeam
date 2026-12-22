@@ -166,6 +166,7 @@ export function BoardSettings({
             <SwitchField
               label={t("menu.gifsEnabled")}
               checked={gifsEnabled}
+              help={t("menu.gifsEnabledHelp")}
               testId="gifs-toggle"
               onChange={(enabled) => send({ type: "admin.gifs.set", enabled })}
             />
@@ -182,7 +183,7 @@ export function BoardSettings({
                   ? t("menu.voterNamesAnonymous")
                   : voterNamesBlocked
                     ? t("menu.voterNamesLocked")
-                    : null
+                    : t("menu.voterNamesHelp")
               }
               testId="voter-names-toggle"
               onChange={(enabled) =>
@@ -198,7 +199,9 @@ export function BoardSettings({
                 label={t("menu.cursorsEnabled")}
                 checked={cursorsEnabled && !anonymous}
                 disabled={anonymous}
-                help={anonymous ? t("menu.cursorsAnonymous") : null}
+                help={
+                  anonymous ? t("menu.cursorsAnonymous") : t("menu.cursorsHelp")
+                }
                 testId="cursors-toggle"
                 onChange={(enabled) =>
                   send({ type: "admin.cursors.set", enabled })

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
   generateHexId,
@@ -66,6 +67,10 @@ export interface BoardColumnsProps {
    *  enumerate every prop keep compiling. */
   focusMode?: boolean;
   gifsEnabled: boolean;
+  /** the action zone's slot where „Notiz schreiben“ is the view's one main
+   *  action: a member's phone while writing. Else null, and each column's own
+   *  key is the way in. */
+  composeSlot?: HTMLElement | null;
 }
 
 type ColumnItem =
@@ -173,8 +178,8 @@ export function BoardColumns(props: BoardColumnsProps) {
   // and a resync. It is rendered read-only on the results page.
   const manageColumns = isAdmin && phase !== "done";
 
-  // sebaro's board (spec/02 §3.16): the columns side by side, separated by
-  // hairlines; below 640 px of its own width they are swiped, and sb-board.js
+  // sebaro's board (parts/board): the columns side by side, each a sunken
+  // area; below 640 px of its own width they are swiped, and sb-board.js
   // keeps a position bar „Spalte 2 von 3: …“ with a step key each way. The
   // bar is in the markup, so the script inserts nothing into React's tree; it
   // only writes the position's words and the keys' aria-disabled, which React
@@ -195,6 +200,22 @@ export function BoardColumns(props: BoardColumnsProps) {
     script.setup(board);
     return () => script.teardown?.(board);
   }, []);
+
+  // On a phone one column shows at a time: the main action writes in that one,
+  // through the column's own key (or puts the focus into its open field).
+  function composeInView() {
+    const strip = boardRef.current?.querySelector(".sb-board__columns");
+    if (!strip) return;
+    const start = strip.getBoundingClientRect().left;
+    const away = (column: Element) =>
+      Math.abs(column.getBoundingClientRect().left - start);
+    const column = [...strip.children].sort((a, b) => away(a) - away(b))[0];
+    const field = column?.querySelector<HTMLElement>(
+      "[data-composer] textarea",
+    );
+    if (field) field.focus();
+    else column?.querySelector<HTMLElement>("[data-compose]")?.click();
+  }
 
   // Focus mode in the discussion: like presenting, the room sees a stage
   // instead of the columns (owner, 2026-11-07) — the card being discussed,
@@ -270,6 +291,19 @@ export function BoardColumns(props: BoardColumnsProps) {
           </div>
         </div>
       </div>
+      {props.composeSlot
+        ? createPortal(
+            <button
+              type="button"
+              data-testid="compose-main"
+              onClick={composeInView}
+              className="sb-primary-action"
+            >
+              {t("note.write")}
+            </button>,
+            props.composeSlot,
+          )
+        : null}
       {manageColumns && stageIds.length === 0 ? (
         // Outside the board: a facilitator-only affordance must not take a
         // column's place and narrow the facilitator's board.
@@ -372,13 +406,9 @@ function BoardColumn({
 
   // order is per-author (pre-reveal privacy: a global counter would leak the
   // hidden note count), so ties across authors are broken by id for stability.
-  //
-  // While WRITING the list runs newest-first, and the composer sits above it
-  // (below): a column you keep adding to otherwise pushed your last card
-  // further from the box you are typing in with every note, and a card that
-  // someone else finished landed on top of yours. Only the write phase is
-  // flipped — from the reveal on, the board is being READ, and presenting,
-  // stacking and the export all follow the same ascending order the room sees.
+  // The composer stands at the column's foot (sebaro parts/board), so a new
+  // card lands right above the field you are typing in. The others' cards are
+  // only a number while everyone writes, so nothing pushes it.
   //
   // An ANONYMOUS board sorts a revealed column by id alone. The server sends
   // other people's cards with order 0 (their per-author order would link
@@ -390,15 +420,9 @@ function BoardColumn({
     (store) => store.state.config?.anonymous ?? false,
   );
   const byOrder = !(anonymous && phaseRevealed(phase));
-  const newestFirst = phase === "write";
   const columnNotes = notes
     .filter((note) => note.columnId === column.id)
-    .sort(
-      newestFirst
-        ? (a, b) =>
-            (byOrder ? b.order - a.order : 0) || b.id.localeCompare(a.id)
-        : readingOrder(byOrder),
-    );
+    .sort(readingOrder(byOrder));
 
   const ColumnTitle = phase === "done" ? "h3" : "h2";
 
@@ -652,35 +676,6 @@ function BoardColumn({
       ) : null}
 
       <div className="sb-board__cards">
-        {/* The composer is PINNED ABOVE the cards: the card you are writing has
-            to stay in view while the column fills up around you, and a
-            teammate finishing one in the same column must not shove your input
-            down the page. No new cards while somebody holds the mic — the room
-            is reading, not writing. */}
-        {phaseAllowsComposer(phase) && presenterId === null ? (
-          <NoteComposer
-            columnId={column.id}
-            you={you}
-            notes={columnNotes}
-            gifsEnabled={gifsEnabled}
-          />
-        ) : null}
-        {/* In-progress work sits together at the top: your own composer, then
-            the colleagues writing in this column right now. For a viewer who is
-            NOT the writer, a ghost IS the card being written, so the same rule
-            — being written above, finished below — has to hold for them too. */}
-        {ghosts.map((ghost) => (
-          <div
-            key={ghost.id}
-            data-testid="ghost-card"
-            className="sb-card sb-card--item"
-          >
-            <p className="sb-card__meta flex items-center gap-1">
-              <Icon name="edit" size={16} />
-              {t("note.ghostWriting", { name: ghost.name })}
-            </p>
-          </div>
-        ))}
         {items.map((item, index) => {
           const targetId = item.kind === "note" ? item.note.id : item.groupId;
           return (
@@ -730,20 +725,29 @@ function BoardColumn({
         {items.length === 0 && ghosts.length === 0 && othersCardCount === 0 ? (
           <p className="sb-board__empty">{t("column.empty")}</p>
         ) : null}
-        {/* sebaro RB-3: the others' cards as hidden cards with a count, no
-            words of theirs. */}
+        {/* The others' cards as a count, no words of theirs. */}
         {othersCardCount > 0 ? (
-          <div
-            data-testid="team-cards"
-            className="sb-card sb-card--item sb-card--hidden"
-          >
-            <p className="sb-card__title">
-              <Icon name="eye-off" size={20} />
-              {t("rail.teamCards", { count: othersCardCount })}
-            </p>
-          </div>
+          <p data-testid="team-cards" className="sb-board__empty">
+            {t("rail.teamCards", { count: othersCardCount })}
+          </p>
         ) : null}
+        {ghosts.map((ghost) => (
+          <p key={ghost.id} data-testid="ghost-card" className="sb-card__meta">
+            <Icon name="pending" size={16} />
+            {t("note.ghostWriting", { name: ghost.name })}
+          </p>
+        ))}
       </div>
+      {/* No new cards while somebody holds the mic — the room is reading, not
+          writing. */}
+      {phaseAllowsComposer(phase) && presenterId === null ? (
+        <NoteComposer
+          column={column}
+          you={you}
+          notes={columnNotes}
+          gifsEnabled={gifsEnabled}
+        />
+      ) : null}
     </section>
   );
 }
@@ -935,7 +939,6 @@ export function TargetFrame({
   const { t } = useTranslation();
   const rank = deciding.topTargetIds.indexOf(targetId);
   const focused = deciding.focusId === targetId;
-  const dim = deciding.focusId !== null && !focused;
   const myCount = deciding.mine[targetId] ?? 0;
   const tally = deciding.talliesShown
     ? deciding.tallies?.[targetId]
@@ -967,9 +970,9 @@ export function TargetFrame({
       data-testid="vote-target"
       className={`${layout === "rows" ? "contents" : "sb-stack"} ${
         focused
-          ? "rounded-container outline-[3px] outline-offset-2 outline-(--sb-color-accent) outline-solid"
+          ? "rounded-container outline-2 outline-offset-2 outline-(--sb-color-place-fill) outline-solid"
           : ""
-      } ${dim ? "opacity-40" : ""}`}
+      }`}
     >
       {onFocus !== null ? (
         <div
@@ -1111,26 +1114,41 @@ function VoteControl({
   );
 }
 
+// Inline, as sebaro's own margin has no layer.
+const AT_THE_FOOT = { marginBlockStart: "auto" };
+
 function phaseAllowsComposer(phase: Phase): boolean {
   return phase === "write" || phase === "present";
 }
 
 function NoteComposer({
-  columnId,
+  column,
   you,
   notes,
   gifsEnabled,
 }: {
-  columnId: string;
+  column: Column;
   you: Participant;
   notes: Note[];
   gifsEnabled: boolean;
 }) {
+  const columnId = column.id;
   const { t } = useTranslation();
   const { send, mutate } = useConnection();
   const [text, setText] = useState("");
   const [gifUrl, setGifUrl] = useState<string | null>(null);
   const fieldId = useId();
+  // A key at the column's foot until someone writes here; the field then stays
+  // for the next note. Escape puts it away. Not the focus leaving it: the
+  // page would move under the key the person is just pressing.
+  const [open, setOpen] = useState(false);
+  const keyRef = useRef<HTMLButtonElement>(null);
+  const refocusKey = useRef(false);
+  useEffect(() => {
+    if (open || !refocusKey.current) return;
+    refocusKey.current = false;
+    keyRef.current?.focus();
+  }, [open]);
   function submit() {
     const trimmed = text.trim();
     if (trimmed === "") return;
@@ -1167,6 +1185,7 @@ function NoteComposer({
       // Refused (wrong phase, a board that moved on): hand the text back rather
       // than let the composer's own optimism destroy it.
       () => {
+        setOpen(true);
         setText((current) => (current === "" ? trimmed : current));
         setGifUrl((current) => current ?? gifUrl);
       },
@@ -1175,8 +1194,27 @@ function NoteComposer({
     setGifUrl(null);
   }
 
+  if (!open) {
+    return (
+      <button
+        ref={keyRef}
+        type="button"
+        data-compose
+        data-testid={`compose-${columnId}`}
+        aria-label={t("note.writeIn", { column: column.name })}
+        onClick={() => setOpen(true)}
+        className="sb-secondary-action sb-board__add"
+        style={AT_THE_FOOT}
+      >
+        <Icon name="plus" size={20} />
+        {t("note.write")}
+      </button>
+    );
+  }
+
   return (
     <form
+      data-composer
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -1184,6 +1222,7 @@ function NoteComposer({
       // A stack, not a 4 px margin: the field's focus ring reaches 4 px past
       // it and sat right on the buttons (owner, 2026-11-20).
       className="sb-stack"
+      style={AT_THE_FOOT}
     >
       <div className="sb-field">
         <label htmlFor={fieldId} className="sb-visually-hidden">
@@ -1202,8 +1241,12 @@ function NoteComposer({
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 submit();
+              } else if (event.key === "Escape" && text.trim() === "") {
+                refocusKey.current = true;
+                setOpen(false);
               }
             }}
+            autoFocus
             maxLength={NOTE_TEXT_MAX}
             aria-describedby={
               text.length >= NOTE_LENGTH_HINT_FROM

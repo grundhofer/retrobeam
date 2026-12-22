@@ -154,36 +154,64 @@ test("at a starved width the board swipes and says which column is in place", as
 // colleague's ghost — was inserted ABOVE the composer and pushed the textarea
 // (and the caret in it) one card height further down. The fix is a DOM-order
 // one, so the assertion has to be on DOM order.
-test("the composer and the in-progress ghosts stay above the finished cards", async () => {
+// One line says how many cards the others have, and who is writing here. Your
+// own cards read in the order you wrote them, the key for the next one under
+// them.
+test("while writing, the others are a count and your own cards read in order", async () => {
   const columnId = columns[0]!.id;
   const screen = await render(
     view({
       phase: "write",
-      notes: [note("1", columnId, 1), note("2", columnId, 2)],
+      notes: [note("2", columnId, 2), note("1", columnId, 1)],
       editing: { [ben.id]: columnId },
       columnCounts: { [columnId]: 5 },
     }),
   );
-
   const column = screen.getByTestId("board-column").first().element();
-  const rows = [...column.querySelectorAll("[data-testid]")].filter((el) => {
-    const id = el.getAttribute("data-testid") ?? "";
-    return (
-      id.startsWith("composer-") || id === "ghost-card" || id === "note-card"
+  const kinds = [...column.querySelectorAll("[data-testid]")]
+    .map((el) => el.getAttribute("data-testid") ?? "")
+    .filter((id) =>
+      ["team-cards", "ghost-card", "note-card", `compose-${columnId}`].includes(
+        id,
+      ),
     );
-  });
-  const kinds = rows.map((el) => {
-    const id = el.getAttribute("data-testid") ?? "";
-    return id.startsWith("composer-") ? "composer" : id;
-  });
-  expect(kinds[0]).toBe("composer");
-  expect(kinds[1]).toBe("ghost-card");
-  expect(kinds.slice(2).every((kind) => kind === "note-card")).toBe(true);
-
-  // Newest-first while writing: your last card sits directly under the box you
-  // are typing in, rather than drifting to the bottom of a growing column.
+  expect([...kinds].sort()).toEqual(
+    [
+      `compose-${columnId}`,
+      "ghost-card",
+      "note-card",
+      "note-card",
+      "team-cards",
+    ].sort(),
+  );
+  expect(kinds.at(-1)).toBe(`compose-${columnId}`);
+  await expect
+    .element(screen.getByTestId("team-cards").first())
+    .toHaveTextContent(/3/);
   const cards = screen.getByTestId("note-card").elements();
-  expect(cards[0]?.textContent).toContain("note 2");
+  expect(cards[0]?.textContent).toContain("note 1");
+});
+
+// The key opens the field with the cursor in it; the field stays for the next
+// note after Enter, and Escape closes it while it is empty.
+test("the column's key opens the field, and it stays for the next note", async () => {
+  const columnId = columns[0]!.id;
+  const mutated: [ClientCommand, ServerEvent | ServerEvent[]][] = [];
+  const screen = await render(view({ phase: "write" }, [], mutated));
+  await screen.getByTestId(`compose-${columnId}`).click();
+  const field = screen.getByTestId(`composer-${columnId}`);
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard("Deploys are slow{Enter}");
+  expect(mutated[0]?.[0]).toMatchObject({
+    type: "note.create",
+    columnId,
+    text: "Deploys are slow",
+  });
+  await expect.element(field).toHaveFocus();
+  await expect.element(field).toHaveValue("");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(field).not.toBeInTheDocument();
+  await expect.element(screen.getByTestId(`compose-${columnId}`)).toHaveFocus();
 });
 
 // The write-phase flip must not leak into a phase the room READS: presenting,
@@ -255,6 +283,7 @@ test("the reveal shows your own dots, and the voters when the board names them",
 test("the composer offers a GIF only once the note has text", async () => {
   const screen = await render(view({ phase: "write", gifsEnabled: true }));
   const columnId = columns[0]!.id;
+  await screen.getByTestId(`compose-${columnId}`).click();
 
   // A GIF illustrates a note; on an empty composer there is nothing to
   // illustrate, so the button waits — like the submit button next to it.
@@ -277,6 +306,7 @@ test("the composer offers a GIF only once the note has text", async () => {
 // at the column's end.
 test("the composer fills its column", async () => {
   const screen = await render(view({ phase: "write" }));
+  await screen.getByTestId(`compose-${columns[0]!.id}`).click();
   const field = screen
     .getByTestId(`composer-${columns[0]!.id}`)
     .element() as HTMLElement;
@@ -366,10 +396,9 @@ test("while writing, your own card moves but does not stack", async () => {
   expect(screen.getByTestId("note-stack-option").elements()).toHaveLength(0);
 });
 
-// The ⋯ panel sits inside the card, so a card stepped back behind the
-// presenter (opacity-70) faded the panel's labels to 2.8:1. Opening it
-// lifts the dim; closing it puts the dim back.
-test("an open move/stack panel is not faded with its dimmed card", async () => {
+// Fading the others' cards took their words below the contrast a text needs:
+// the presenter is named above the board and their cards have the ring.
+test("while one person presents, nobody's card is faded", async () => {
   const columnId = columns[0]!.id;
   const screen = await render(
     view({
@@ -379,13 +408,7 @@ test("an open move/stack panel is not faded with its dimmed card", async () => {
     }),
   );
   const card = screen.getByTestId("note-card").first();
-  const opacity = () => getComputedStyle(card.element()).opacity;
-  await expect.poll(opacity).toBe("0.7");
-  await card.getByTestId("note-arrange-toggle").click();
-  await expect.element(card.getByTestId("note-arrange")).toBeVisible();
-  await expect.poll(opacity).toBe("1");
-  await card.getByTestId("note-arrange-toggle").click();
-  await expect.poll(opacity).toBe("0.7");
+  await expect.poll(() => getComputedStyle(card.element()).opacity).toBe("1");
 });
 
 // A move or a stack remounts the card (another column, or inside a

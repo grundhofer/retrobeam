@@ -7,11 +7,13 @@ import { page } from "vitest/browser";
 import {
   DEFAULT_PHASE_PLAN,
   type ClientCommand,
+  type Participant,
   type ServerEvent,
 } from "@retrobeam/shared";
 import "../i18n.js";
 import "../index.css";
 import { ConnectionProvider } from "../lib/connection.js";
+import type { RoundProgress } from "../lib/roundProgress.js";
 import { PhaseStepper } from "./PhaseStepper.js";
 
 // A phase step is a round trip and the target is derived from the phase we
@@ -29,9 +31,19 @@ function harness() {
       _optimistic: ServerEvent | ServerEvent[],
     ) => sent.push(command),
   };
-  const view = (phase: "write" | "present" | "discuss" | "close" | "done") => (
+  const view = (
+    phase: "write" | "present" | "discuss" | "close" | "done",
+    progress: RoundProgress | null = null,
+    youId: string | null = null,
+  ) => (
     <ConnectionProvider value={connection}>
-      <PhaseStepper phase={phase} phasePlan={DEFAULT_PHASE_PLAN} isAdmin />
+      <PhaseStepper
+        phase={phase}
+        phasePlan={DEFAULT_PHASE_PLAN}
+        isAdmin
+        progress={progress}
+        youId={youId}
+      />
     </ConnectionProvider>
   );
   return { sent, view };
@@ -110,37 +122,69 @@ test("members get no phase controls at all", async () => {
   expect(screen.getByTestId("phase-back").elements()).toHaveLength(0);
 });
 
-// Below `sm` the old row of phase names was ~560px wide and made every board
-// page on a phone scroll sideways. sebaro's steps share the width instead: the
-// head says "Step 3 of 8 · Present", every phase keeps its bar, and the
-// current one is marked for screen readers as well.
-test("a phone gets the position and every step within its width", async () => {
+// On a phone there is no room for eight phases: sebaro's steps say
+// „Phase 3 von 8“ and the name instead, within the width.
+test("a phone gets the position and the phase's name within its width", async () => {
   const { view } = harness();
   await page.viewport(390, 844);
   const screen = await render(view("present"));
 
-  const head = screen.getByTestId("phase-compact");
-  await expect.element(head).toBeVisible();
-  await expect.element(head).toHaveTextContent(/(Step|Schritt) 3 (of|von) 8/);
-  const list = screen.getByRole("list");
-  await expect.element(list).toBeVisible();
-  expect(list.element().getBoundingClientRect().right).toBeLessThanOrEqual(390);
-  const steps = list.element().querySelectorAll("li");
-  expect(steps).toHaveLength(8);
+  const steps = screen.getByTestId("phase-steps");
+  await expect.element(steps).toBeVisible();
+  await expect.element(steps).toHaveTextContent(/Phase 3 (of|von) 8/);
+  expect(steps.element().getBoundingClientRect().right).toBeLessThanOrEqual(
+    390,
+  );
+  const items = steps.element().querySelectorAll("li");
+  expect(items).toHaveLength(8);
   expect(
-    list.element().querySelector('[aria-current="step"]')?.textContent,
+    steps.element().querySelector('[aria-current="step"]')?.textContent,
   ).toMatch(/present|vorstellen/i);
-  expect(
-    list.element().querySelectorAll('[data-sb-state="done"]'),
-  ).toHaveLength(2);
-  // sebaro's short form: the words are for screen readers only, so no word
-  // breaks inside a bar's narrow column.
-  const word = list
-    .element()
-    .querySelector('[aria-current="step"] .sb-progress__word');
-  expect(word?.getBoundingClientRect().width).toBeLessThanOrEqual(1);
   // The controls are not squeezed out by it.
   await expect.element(screen.getByTestId("phase-next")).toBeVisible();
+});
+
+// While others are still at it the light stays calm, and moving on asks first
+// (owner, 2026-12). Whoever moves on does not keep the room waiting.
+test("with people still open the light is calm and moving on asks first", async () => {
+  const { sent, view } = harness();
+  const person = (id: string): Participant => ({
+    id,
+    name: id,
+    tone: 1,
+    role: "member",
+    online: true,
+  });
+  const progress = (open: string[]): RoundProgress => ({
+    kind: "ready",
+    done: 3 - open.length,
+    total: 3,
+    open: open.map(person),
+  });
+  const screen = await render(view("write", progress(["Anna", "Ben"]), "Anna"));
+  const next = screen.getByTestId("phase-next");
+  await expect.element(next).toHaveAttribute("data-sb-light", "calm");
+
+  await next.click();
+  const dialog = screen.getByTestId("continue-dialog");
+  await expect.element(dialog).toHaveTextContent(/Ben/);
+  await expect.element(dialog).not.toHaveTextContent(/Anna/);
+  // No main action in a dialog.
+  expect(dialog.element().querySelector(".sb-primary-action")).toBeNull();
+  await screen.getByTestId("continue-wait").click();
+  expect(sent).toEqual([]);
+
+  await next.click();
+  await screen.getByTestId("continue-anyway").click();
+  expect(sent).toEqual([{ type: "admin.phase.set", phase: "present" }]);
+  await screen.unmount();
+
+  // Only the facilitator is open: ready, and no question.
+  const alone = await render(view("write", progress(["Anna"]), "Anna"));
+  const ready = alone.getByTestId("phase-next");
+  await expect.element(ready).not.toHaveAttribute("data-sb-light");
+  await ready.click();
+  expect(sent).toHaveLength(2);
 });
 
 // Finishing is the natural next step and can be taken back (owner,

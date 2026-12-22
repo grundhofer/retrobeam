@@ -33,12 +33,15 @@ import { UndoToast } from "./UndoToast.js";
 export function ActionZone({
   slotRef,
   status,
+  spur,
 }: {
   slotRef: (element: HTMLDivElement | null) => void;
   /** The view's state sentence (sebaro's sb-primary-action-bar__status):
    *  the phase's guide and the time box. A failure's sentence replaces it
    *  while it stands (sebaro's CSS). */
   status?: ReactNode;
+  /** „1 von 3 fertig“ with the view's one Spur, beside the main action */
+  spur?: ReactNode;
 }) {
   const { t } = useTranslation();
   const notice = useBoardStore((store) => store.notices.at(-1) ?? null);
@@ -75,7 +78,9 @@ export function ActionZone({
               data-status
               data-testid="zone-status"
               role="status"
-              className="sb-primary-action-bar__status"
+              className="sb-primary-action-bar__status min-w-0 sm:flex-1 sm:in-data-[sb-hand=left]:order-1"
+              // so the Spur stands beside the action, not in the middle
+              style={{ maxInlineSize: "none" }}
             >
               <span>{status}</span>
             </p>
@@ -90,6 +95,7 @@ export function ActionZone({
               <span>{t(notice.key)}</span>
             </p>
           ) : null}
+          {spur}
           <div ref={slotRef} className="contents" />
         </div>
       </div>

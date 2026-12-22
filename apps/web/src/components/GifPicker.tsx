@@ -207,7 +207,7 @@ export function GifPicker({ onPick }: { onPick: (url: string) => void }) {
               type="button"
               data-testid="gif-result"
               onClick={() => onPick(gif.url)}
-              className="overflow-hidden rounded-control border border-border hover:border-(--sb-color-accent)"
+              className="overflow-hidden rounded-control hover:outline-2 hover:outline-offset-2 hover:outline-(--sb-color-accent) hover:outline-solid"
             >
               <img
                 src={gif.previewUrl}
