@@ -28,7 +28,7 @@ type Props = {
 
 /**
  * A callout (sb-callout): a notice in the content, told apart by a filled glyph in the status colour plus the title
- * word, in a hairline frame; no fill and no coloured edge. „Ausblenden“ moves the focus, when it was in the callout,
+ * word, on a tile of its own; no line and no coloured edge. „Ausblenden“ moves the focus, when it was in the callout,
  * to the next control after it (else the one before it), never to the page's start.
  */
 export function Callout({ kind, title, lead, children, actions, hide, announce }: Props) {

@@ -80,7 +80,7 @@ code, kbd, samp, .sb-mono { font: var(--sb-type-code); letter-spacing: var(--sb-
 :not(pre) > code { padding: 0 var(--sb-space-1); border-radius: var(--sb-radius-small); background: var(--sb-color-surface-sunken); }
 .sb-num, time { font-variant-numeric: var(--sb-type-numeric-variant); }
 ::selection { background: var(--sb-color-selection); }
-:focus-visible, .is-focus { outline: var(--sb-focus-ring); outline-offset: var(--sb-focus-offset); }
+:focus-visible, .is-focus { outline: var(--sb-focus-ring); outline-offset: var(--sb-focus-offset); }   /* a filled place whose ring stands inside it draws it in on-place-fill */
 
 .sb-visually-hidden {
   position: absolute !important; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; border: 0;
@@ -214,7 +214,7 @@ body.sb-page { container: sb-page sb-content / inline-size; }
    (:target). The line stands 12 px before the text and the text does not move (the negative margin takes back the line
    and the padding); a list item's line stands 12 px before its list, so before the marker (1.5em is the list indent of
    the prose). A note of sb-notes has its own edge. A block with
-   its own start edge or indent (a quote's line, a callout's frame, a list's indent, the details' glyph column)
+   its own start edge or indent (a quote's line, a callout's tile, a list's indent, the details' glyph column)
    keeps it: its line is a ::before 12 px before the block's edge. A code block clips what stands outside it and gets
    no line (no link of the text leads into code; review of the editor lane, ED-R1) */
 .sb-prose > :target:not(.sb-notes, [data-sb-past], blockquote, ul, ol, .sb-callout, .sb-details, pre, .sb-code),
@@ -233,13 +233,8 @@ body.sb-page { container: sb-page sb-content / inline-size; }
   inset-inline-start: calc(-1 * (var(--sb-space-3) + var(--sb-border-width-strong)));
   border-inline-start: var(--sb-border-width-strong) solid var(--sb-color-accent);
 }
-/* inset counts from the padding edge: past the quote's line and the callout's frame, so the line stays 12 px before
-   the block's outer edge */
+/* inset counts from the padding edge: past the quote's line, so the line stays 12 px before the block's outer edge */
 .sb-prose > blockquote:is(:target:not([data-sb-past]), .is-target)::before { inset-inline-start: calc(-1 * (var(--sb-space-3) + var(--sb-border-width-strong) + var(--sb-border-width-strong))); }
-.sb-prose > .sb-callout:is(:target:not([data-sb-past]), .is-target)::before {
-  inset-block: calc(-1 * var(--sb-border-width-hairline));
-  inset-inline-start: calc(-1 * (var(--sb-space-3) + var(--sb-border-width-strong) + var(--sb-border-width-hairline)));
-}
 .sb-prose li:target:not(.sb-note, [data-sb-past]) { position: relative; }
 .sb-prose li:target:not(.sb-note, [data-sb-past])::before {
   content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(-1 * (1.5em + var(--sb-space-3) + var(--sb-border-width-strong)));
@@ -336,7 +331,7 @@ body.sb-page { container: sb-page sb-content / inline-size; }
   color: var(--sb-color-text); text-decoration: none;
 }
 .sb-toc a:hover, .sb-toc a.is-hover { text-decoration: underline; }
-.sb-toc a:is([aria-current="true"], [aria-current="location"], [aria-current="page"]) { background: var(--sb-color-control-fill); color: var(--sb-color-link); font-weight: var(--sb-type-body-strong-weight); }
+.sb-toc a:is([aria-current="true"], [aria-current="location"], [aria-current="page"]) { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight); }
 @media (min-width: 1024px) {
   .sb-toc summary { display: none; }
   .sb-toc__title { display: block; }
@@ -378,8 +373,8 @@ body.sb-page { container: sb-page sb-content / inline-size; }
 
 /* contents as an overlay over a reader (D102 (34)): nav.sb-toc.sb-toc--overlay[popover], opened by
    a button with popovertarget and aria-expanded. The rows of sb-toc on the surface of sb-menu: the overlay surface, 4 px above and below, 200-320 px (12.5em-20em at large text), rows of 48 in body, hover the
-   fill; in a window (data-sb-density="window") rows of 32 in label at body weight. The current entry keeps sb-toc's place
-   line, link colour and title weight (aria-current="location"). sb-controls.js places it under its button and moves the
+   fill; in a window (data-sb-density="window") rows of 32 in label at body weight. The current entry is filled as in
+   sb-toc (aria-current="location"). sb-controls.js places it under its button and moves the
    arrows; without the script the browser still opens and closes it (Escape, a press outside) */
 .sb-toc--overlay {
   min-inline-size: min(100%, max(200px, 12.5em)); max-inline-size: max(320px, 20em); margin: 0; padding: var(--sb-space-1) 0;
@@ -396,9 +391,9 @@ body.sb-page { container: sb-page sb-content / inline-size; }
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 .sb-toc--overlay ol ol a { padding-inline-start: calc(min(var(--sb-space-4), 16px) - var(--sb-border-width-strong) + var(--sb-space-4)); }   /* a heading 3 under its heading 2 */
-.sb-toc--overlay a:hover, .sb-toc--overlay a.is-hover { background: var(--sb-color-hover-fill); text-decoration: none; }
+.sb-toc--overlay a:is(:hover, .is-hover):not([aria-current]) { background: var(--sb-color-hover-fill); text-decoration: none; }
 .sb-toc--overlay a:focus-visible { outline-offset: calc(-1 * var(--sb-focus-width)); }
-.sb-toc--overlay a:is([aria-current="true"], [aria-current="location"], [aria-current="page"]) { font-weight: var(--sb-type-title-weight); }
+.sb-toc--overlay a:is([aria-current="true"], [aria-current="location"], [aria-current="page"]) { --sb-focus-ring: var(--sb-focus-width) solid var(--sb-color-on-place-fill); font-weight: var(--sb-type-title-weight); }
 :is(.sb-toc--overlay[data-sb-density="window"], [data-sb-density="window"] .sb-toc--overlay) { min-inline-size: min(100%, max(240px, 15em)); }
 :is(.sb-toc--overlay[data-sb-density="window"], [data-sb-density="window"] .sb-toc--overlay) a {
   min-block-size: var(--sb-size-control-sm); padding-inline: calc(min(var(--sb-space-3), 12px) - var(--sb-border-width-strong)) min(var(--sb-space-3), 12px);
@@ -482,6 +477,20 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   :root[data-sb-hand="left"] .sb-bottom-block:has(.sb-primary-action--add) > .sb-bottom-nav { margin-inline: var(--sb-space-2) var(--sb-space-3); }
 }
 .sb-primary-action-bar .sb-primary-action { inline-size: 100%; }
+/* where the text is large for the width (below 19em) a block with a sentence or a Spur would cover half of a phone: the
+   action alone stays at the foot, what stands above it runs with the content. A failure and a toast hold the whole block */
+@container sb-view (width < 19em) {
+  .sb-bottom-block:has(> .sb-primary-action-bar .sb-primary-action):not(:has(> .sb-bottom-nav, > .sb-toast:not([hidden]), .sb-primary-action-bar__message:not(:empty))) {
+    display: contents;
+    &::before { content: none; }
+    & > .sb-primary-action-bar, & > .sb-primary-action-bar > :has(> .sb-primary-action) { display: contents; }
+    & > .sb-primary-action-bar > :not(.sb-primary-action, :has(> .sb-primary-action)) { margin-inline: var(--sb-space-3); }
+    & .sb-primary-action {
+      position: sticky; inset-block-end: max(var(--sb-space-1), env(safe-area-inset-bottom)); z-index: var(--sb-layer-sticky);
+      box-sizing: border-box; inline-size: auto; margin: var(--sb-space-3);
+    }
+  }
+}
 /* narrow columns at large text (D102 lane narrow, OR-22): the full-width action keeps 12 px sides
    instead of 24 (the centred label does not move while it fits) at every text size; its words wrap beside the icon
    between words, and like every action with an icon it puts the icon above them only once a word would break beside
@@ -573,9 +582,9 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
    cut (D102 lane webapps); where the name fits nothing changes */
 .sb-lockup { min-inline-size: 0; max-inline-size: 100%; }
 .sb-lockup > .sb-wordmark { min-inline-size: 0; overflow-wrap: anywhere; hyphens: manual; -webkit-hyphens: manual; }
-/* below 640 px row 2 holds the four words and DE / EN: 5 px beside each word, 4 px between the groups and no gap inside
+/* below 640 px row 2 holds the four words and DE / EN: 5 px beside each word, 4 px between the groups and 2 px inside
    the language switch (each link keeps its 48 px target) keep it on one line at 390 px in both modes with German and
-   with four short English words: at most 353 of 358 px for „Apps Projects About Contact“ in dark, whose type is wider
+   with four short English words: at most 356 of 358 px for „Apps Projects About Contact“ in dark, whose type is wider
    (body weight 430 and +0.01 em, D40), measured with the current word in body-strong (D83 (4)) */
 .sb-site-header > .sb-theme-button { order: 1; flex: 0 1 auto; }   /* the flex row's order; the grid of 640 px and more places by area */
 .sb-site-header__links { grid-area: links; order: 2; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sb-space-1); }
@@ -587,10 +596,12 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   border-radius: var(--sb-radius-control);
   font: var(--sb-type-body); letter-spacing: var(--sb-type-body-tracking);
 }
-.sb-site-nav a { padding-inline: 5px; }   /* the words of row 2 below 640 px; 8 px from 640 px on (below) */
+.sb-site-nav a { padding-inline: var(--sb-space-1); }   /* the words of row 2 below 640 px; 8 px from 640 px on (below) */
 .sb-site-nav a:hover, .sb-language-switch a:hover, .sb-site-nav a.is-hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
-.sb-site-nav a[aria-current="page"], .sb-language-switch a[aria-current="true"] { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight); }
-.sb-language-switch { display: inline-flex; align-items: center; gap: 0; color: var(--sb-color-text-muted); }
+/* the fill keeps 4 px to the target's top and bottom, so two filled words in two rows never touch */
+.sb-site-nav a[aria-current="page"], .sb-language-switch a[aria-current="true"], .sb-language-switch__option > input:checked + span { border-block: var(--sb-space-1) solid transparent; background-clip: padding-box; }
+.sb-site-nav a[aria-current="page"], .sb-language-switch a[aria-current="true"] { background-color: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight); }
+.sb-language-switch { display: inline-flex; align-items: center; gap: 2px; color: var(--sb-color-text-muted); }
 .sb-theme-button {
   grid-area: theme; display: inline-flex; align-items: center; justify-content: center; flex: none;
   min-block-size: var(--sb-size-target-touch); padding: 0 var(--sb-space-4); box-sizing: border-box;
@@ -599,8 +610,8 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   font: var(--sb-type-body-strong); letter-spacing: var(--sb-type-body-strong-tracking);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
-.sb-theme-button:hover, .sb-theme-button.is-hover { background: var(--sb-color-hover-fill); }
-.sb-theme-button:active, .sb-theme-button.is-pressed { background: var(--sb-color-pressed-fill); }
+.sb-theme-button:hover, .sb-theme-button.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-theme-button:active, .sb-theme-button.is-pressed { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 18%); }
 /* the header follows the width of its page (NAV-07), so a header in a 390 px frame on a wide screen keeps its phone
    rows (D83 (4) measured at 390 px) */
 @supports not (container-type: inline-size) {
@@ -608,7 +619,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
     .sb-site-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "lockup . lang theme" "nav nav nav nav"; }
     .sb-site-header__links { display: contents; }
     .sb-site-nav { grid-area: nav; column-gap: var(--sb-space-1); }
-    .sb-site-header .sb-language-switch { grid-area: lang; gap: var(--sb-space-1); }
+    .sb-site-header .sb-language-switch { grid-area: lang; }
     .sb-site-nav a { padding: 0 var(--sb-space-2); }
   }
   @media (min-width: 1024px) {
@@ -620,7 +631,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   .sb-site-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "lockup . lang theme" "nav nav nav nav"; }
   .sb-site-header__links { display: contents; }
   .sb-site-nav { grid-area: nav; column-gap: var(--sb-space-1); }
-  .sb-site-header .sb-language-switch { grid-area: lang; gap: var(--sb-space-1); }   /* only in the header: the choice „DE / EN“ of a settings view keeps its place in that view's grid (D143 (7)) */
+  .sb-site-header .sb-language-switch { grid-area: lang; }   /* only in the header: the choice „DE / EN“ of a settings view keeps its place in that view's grid (D143 (7)) */
   .sb-site-nav a { padding: 0 var(--sb-space-2); }
 }
 @container sb-page (width >= 1024px) {
@@ -650,7 +661,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   font: var(--sb-type-body); letter-spacing: var(--sb-type-body-tracking); color: var(--sb-color-text);
 }
 .sb-language-switch__option:hover > input + span, .sb-language-switch__option.is-hover > input + span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
-.sb-language-switch__option > input:checked + span { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight); }
+.sb-language-switch__option > input:checked + span { background-color: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight); }
 .sb-language-switch__option > input:focus-visible + span, .sb-language-switch__option > input.is-focus + span { outline: var(--sb-focus-ring); outline-offset: var(--sb-focus-offset); }
 
 /* Website opening and sender (D143 (2), (5), (6), D144 (4), (5)). */
@@ -683,11 +694,9 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-site-footer {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sb-space-2) var(--sb-spacing-group);
   padding: var(--sb-space-6) var(--sb-spacing-gutter); box-sizing: border-box;
-  background: var(--sb-color-surface-sunken);
   font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); color: var(--sb-color-text-muted);
 }
 .sb-site-footer p { margin: 0; }
-:is(.sb-view, .sb-app-frame) .sb-site-footer { background: none; }   /* in an app it lies on the ground, the light of the action shines through */
 .sb-site-footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sb-space-4); margin: 0; padding: 0; list-style: none; }
 .sb-site-footer__links a { display: inline-flex; align-items: center; gap: var(--sb-space-1); min-block-size: var(--sb-size-target-touch); }
 @supports not (container-type: inline-size) {
@@ -753,6 +762,14 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 }
 :root[data-sb-light="off"] .sb-primary-action, .sb-primary-action[data-sb-light="off"] { box-shadow: none; }
 :root[data-sb-light="off"] :is(.sb-view, .sb-app-frame__pane) { --sb-ground-light-image: none; background-image: none; }
+/* the light lies behind what stands beside the action, never over it: in a row of actions every other child stands over
+   the action, however deep the action's own slot is; the row itself lies under the text above it. A key beside the action
+   anywhere else is lifted alone */
+:is(.sb-primary-action-bar, .sb-section__actions, .sb-form-grid__actions, .sb-opening__zone), .sb-bottom-block { isolation: isolate; }
+:where(.sb-primary-action-bar, .sb-section__actions, .sb-form-grid__actions, .sb-opening__zone) > :where(:not(.sb-primary-action, :has(.sb-primary-action))),
+:where(:has(> .sb-primary-action)) > :where(.sb-secondary-action, .sb-text-action, .sb-danger-action) { position: relative; z-index: 1; }
+:has(> :is(.sb-section__actions, .sb-form-grid__actions, .sb-opening__zone) .sb-primary-action) { isolation: isolate; }
+:is(.sb-section__actions, .sb-form-grid__actions, .sb-opening__zone):has(.sb-primary-action), .sb-bottom-block > .sb-primary-action-bar { position: relative; z-index: -1; }
 /* waiting: a pale key whose own words name what is missing. It stays pressable and leads there; no light */
 .sb-primary-action[data-sb-waiting], .sb-primary-action[data-sb-waiting]:is(:hover, :active, .is-hover, .is-pressed) {
   background: var(--sb-color-control-fill); color: var(--sb-color-text-muted); box-shadow: none;
@@ -787,7 +804,8 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 }
 @keyframes sb-sweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 
-/* every other key: a quiet blue-grey fill without an outline */
+/* every other key: a quiet blue-grey fill without an outline; on the ground beside the main action it is raised, so it
+   stands clear of the light */
 .sb-secondary-action {
   padding: 0 min(var(--sb-space-6), 24px);   /* 24 px sides at every text size */
   border: 0; border-radius: var(--sb-radius-control);
@@ -796,6 +814,10 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-secondary-action:visited { color: var(--sb-color-text); }
 .sb-secondary-action:hover, .sb-secondary-action.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
 .sb-secondary-action:active, .sb-secondary-action.is-pressed { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 18%); }
+:where(:is(.sb-primary-action-bar, .sb-section__actions, .sb-form-grid__actions):has(> .sb-primary-action):not(:is(.sb-card, .sb-list, .sb-dialog, .sb-sheet) *)) > .sb-secondary-action { background: var(--sb-color-surface-raised); }
+:is(.sb-primary-action-bar, .sb-section__actions, .sb-form-grid__actions):has(> .sb-primary-action):not(:is(.sb-card, .sb-list, .sb-dialog, .sb-sheet) *) > .sb-secondary-action {
+  min-block-size: var(--sb-x-sebaro-primary-action-height); border-radius: var(--sb-x-sebaro-primary-action-radius);
+}
 
 /* text action: the underlined word in the link style (D52) with a 48 px target ("Wie geprüft?"); the toast's action
    („Rückgängig“) is the same word as .sb-toast__action (D78) */
@@ -832,7 +854,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 }
 .sb-icon-button:hover, .sb-icon-button.is-hover { background: var(--sb-color-hover-fill); color: var(--sb-color-text); }
 .sb-icon-button:active, .sb-icon-button.is-pressed { background: var(--sb-color-pressed-fill); color: var(--sb-color-text); }
-.sb-icon-button[aria-pressed="true"] { color: var(--sb-color-link); }
+.sb-icon-button[aria-pressed="true"] { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); }
 /* a toggle whose icon has a filled form (D150 (2), Compose SbIconToggle): both icons in the button, the outline
    `__off` shows while off, the filled `__on` while on, so the state shows beyond colour; no script swaps them */
 .sb-icon-button[aria-pressed="true"] > .sb-icon-button__off,
@@ -840,7 +862,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 
 /* disabled icon button (STA-03, D80): the icon one grey step lighter than at rest (text-muted →
    text-subtle, the palette role for inactive controls, PALETTE-CONTRACT §5; 3.40:1 light / 4.22:1 dark on bg, against
-   5.05 / 6.76 at rest), no hover or pressed fill, cursor not-allowed; a disabled toggle loses its link colour too.
+   5.05 / 6.76 at rest), no hover or pressed fill, cursor not-allowed; a disabled toggle loses its fill too.
    Never opacity */
 .sb-icon-button:is(:disabled, [aria-disabled="true"]),
 .sb-icon-button:is(:disabled, [aria-disabled="true"]):is(:hover, :active, .is-hover, .is-pressed, [aria-pressed="true"]) {
@@ -859,7 +881,8 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 
 /* ===================================================================== 5 inputs */
 
-/* field: a quiet filled tile without a frame; error = a 2 px danger frame, the glyph and a message in text */
+/* field: the quiet fill with an edge in border-strong, so an empty field is found; error = a 2 px danger edge, the glyph
+   and a message in text */
 .sb-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sb-space-1); min-inline-size: 0; }
 .sb-field__label { font: var(--sb-type-label); letter-spacing: var(--sb-type-label-tracking); color: var(--sb-color-text); }
 /* a voluntary field (D99 (3)): „(optional)“ after the label's words, in the label (or legend) on the same line, grey and
@@ -868,7 +891,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-field__control {
   display: flex; align-items: center; gap: var(--sb-space-2);
   min-block-size: var(--sb-size-control-md); padding: 0 var(--sb-space-3); box-sizing: border-box;
-  background: var(--sb-color-control-fill); border: 0; border-radius: var(--sb-radius-control);
+  background: var(--sb-color-control-fill); border: var(--sb-border-width-control) solid var(--sb-color-border-strong); border-radius: var(--sb-radius-control);
 }
 .sb-field__control > input, .sb-field__control > textarea, .sb-field__control > select {
   flex: 1 1 0; inline-size: 100%; min-inline-size: 0; block-size: 46px; margin: 0; padding: 0; box-sizing: border-box;
@@ -888,7 +911,8 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-field__help .sb-num { flex: none; white-space: nowrap; }
 .sb-field__error { margin: 0; display: flex; align-items: flex-start; gap: var(--sb-space-1); font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); color: var(--sb-color-text); overflow-wrap: anywhere; }   /* a word wider than a narrow field (a dialog at 200 %) breaks instead of running out of it (D102 lane patterns) */
 .sb-field__error .sb-icon { margin-block-start: 2px; margin-block-start: calc((1lh - 16px) / 2); color: var(--sb-color-danger); }   /* centred on the first caption line: 2 px at 100 % */
-.sb-field__control:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 2px var(--sb-color-danger); }
+.sb-field__control:has([aria-invalid="true"]) { border-color: var(--sb-color-danger); box-shadow: inset 0 0 0 var(--sb-border-width-control) var(--sb-color-danger); }
+.sb-field__control:has(> :disabled) { border-color: var(--sb-color-border); }
 .sb-field:has(:disabled) .sb-field__label { color: var(--sb-color-text-muted); }
 .sb-field__control > :disabled { color: var(--sb-color-text-muted); cursor: not-allowed; }
 /* two fields in one row: wide + 132 px; at large text the short field goes under the wide one instead of hiding its
@@ -914,7 +938,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-select > select option { background: var(--sb-color-surface-raised); color: var(--sb-color-text); }
 .sb-select > .sb-icon { position: absolute; inset-inline-end: var(--sb-space-3); pointer-events: none; color: var(--sb-color-text-muted); }
 
-/* checkbox and radio: label row of 48 px; the chosen mark and its label weight carry the state, never a fill area */
+/* checkbox and radio: label row of 48 px; the filled mark and its label weight carry the state, the row is never filled */
 .sb-checkbox, .sb-radio {
   display: inline-flex; align-items: center; gap: var(--sb-space-3);
   min-block-size: var(--sb-size-target-touch); cursor: pointer;
@@ -930,17 +954,18 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   content: ""; inline-size: 5px; block-size: 10px; margin-block-start: -2px; box-sizing: border-box;
   border: solid transparent; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-.sb-checkbox > input:checked, .sb-checkbox > input:indeterminate { border-color: var(--sb-color-accent); }
-.sb-checkbox > input:checked::after { border-color: var(--sb-color-accent); }
-.sb-checkbox > input:indeterminate::after { inline-size: 10px; block-size: 0; margin: 0; border-width: 0 0 2px; border-color: var(--sb-color-accent); transform: none; }
+.sb-checkbox > input:checked, .sb-checkbox > input:indeterminate, .sb-radio > input:checked { border-color: var(--sb-color-place-fill); background: var(--sb-color-place-fill); }
+.sb-checkbox > input:checked::after { border-color: var(--sb-color-on-place-fill); }
+.sb-checkbox > input:indeterminate::after { inline-size: 10px; block-size: 0; margin: 0; border-width: 0 0 2px; border-color: var(--sb-color-on-place-fill); transform: none; }
 .sb-radio > input { border-radius: var(--sb-radius-pill); }
-.sb-radio > input::after { content: ""; inline-size: 10px; block-size: 10px; border-radius: var(--sb-radius-pill); background: transparent; }
-.sb-radio > input:checked { border-color: var(--sb-color-accent); }
-.sb-radio > input:checked::after { background: var(--sb-color-accent); }
+.sb-radio > input::after { content: ""; inline-size: 8px; block-size: 8px; border-radius: var(--sb-radius-pill); background: transparent; }
+.sb-radio > input:checked::after { background: var(--sb-color-on-place-fill); }
 .sb-checkbox > input:checked + span, .sb-radio > input:checked + span { font-weight: var(--sb-type-body-strong-weight); }
 .sb-checkbox > input:focus-visible, .sb-radio > input:focus-visible, .sb-checkbox > input.is-focus, .sb-radio > input.is-focus { outline: var(--sb-focus-ring); outline-offset: var(--sb-focus-offset); }
 .sb-checkbox:has(:disabled), .sb-radio:has(:disabled) { color: var(--sb-color-text-muted); cursor: not-allowed; }
-.sb-checkbox > input:disabled, .sb-radio > input:disabled { border-color: var(--sb-color-border); cursor: not-allowed; }
+.sb-checkbox > input:disabled, .sb-radio > input:disabled { border-color: var(--sb-color-border); background: transparent; cursor: not-allowed; }
+.sb-checkbox > input:disabled:is(:checked, :indeterminate)::after { border-color: var(--sb-color-text-muted); }
+.sb-radio > input:disabled:checked::after { background: var(--sb-color-text-muted); }
 .sb-choice-row { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .sb-choice-row > legend { padding: 0; font: var(--sb-type-label); letter-spacing: var(--sb-type-label-tracking); }
 .sb-choice-row__options { display: flex; flex-wrap: wrap; gap: 0 var(--sb-space-4); }
@@ -968,7 +993,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 }
 .sb-switch__track {
   position: absolute; inset-inline: 0; inset-block-start: 8px; block-size: 32px; box-sizing: border-box;
-  border: 2px solid var(--sb-color-border-strong); border-radius: var(--sb-radius-pill);
+  border: 2px solid var(--sb-color-border-strong); border-radius: var(--sb-radius-pill); background: var(--sb-color-control-fill);
 }
 .sb-switch__thumb {
   position: absolute; inset-block-start: 14px; inset-inline-start: 6px; display: grid; place-items: center;
@@ -1013,7 +1038,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 }
 .sb-segmented__face .sb-icon { display: none; flex: none; }
 .sb-segmented__option:hover .sb-segmented__face, .sb-segmented__option.is-hover .sb-segmented__face { background: var(--sb-color-hover-fill); }
-.sb-segmented__option > input:checked + .sb-segmented__face { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); }
+.sb-segmented__option > input:checked + .sb-segmented__face { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); --sb-focus-ring: var(--sb-focus-width) solid var(--sb-color-on-place-fill); }
 .sb-segmented__option > input:checked + .sb-segmented__face .sb-icon { display: block; }
 .sb-segmented__option > input:focus-visible + .sb-segmented__face, .sb-segmented__option > input.is-focus + .sb-segmented__face { outline: var(--sb-focus-ring); outline-offset: -4px; }
 
@@ -1029,8 +1054,8 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-segmented[data-sb-fit="select"] > .sb-segmented__options { display: none; }
 .sb-segmented[data-sb-fit="select"] > .sb-segmented__select { display: flex; }
 
-/* chips: filter (button aria-pressed) and input (label + remove button). 48 px target, 36 px drawn frame;
-   chosen = 3 px accent bottom edge + check + weight, never a filled chip */
+/* chips: filter (button aria-pressed) and input (label + remove button). 48 px target, 36 px drawn key;
+   chosen = filled + check + weight */
 .sb-chips { display: flex; flex-wrap: wrap; gap: 0 var(--sb-space-2); margin: 0; padding: 0; list-style: none; }
 .sb-chip {
   position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--sb-space-1);
@@ -1044,11 +1069,11 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 }
 .sb-chip::before {
   content: ""; position: absolute; inset: 6px 0; inset: 0.375rem 0; z-index: -1; pointer-events: none; box-sizing: border-box;
-  background: var(--sb-color-surface); border-radius: var(--sb-x-sebaro-shape-inner);
+  background: var(--sb-color-control-fill); border-radius: var(--sb-x-sebaro-shape-inner);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 .sb-chip > .sb-icon { display: none; }
-.sb-chip:hover::before, .sb-chip.is-hover::before { background: var(--sb-color-hover-fill); }
+.sb-chip:hover::before, .sb-chip.is-hover::before { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
 .sb-chip[aria-pressed="true"] { color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight); }
 .sb-chip[aria-pressed="true"]::before { background: var(--sb-color-place-fill); }
 .sb-chip[aria-pressed="true"] > .sb-icon { display: block; }
@@ -1213,10 +1238,10 @@ mark[aria-current="true"], .sb-mark[aria-current="true"] { border-block-end: var
 
 /* app list rows: tile at the start, name / one-liner / meta line, hairline above each row. The list follows the content
    column it sits in, not the screen: 928 px = 1024 − 2 × gutter-wide 48 */
-.sb-app-list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sb-spacing-group); margin: 0; padding: 0; list-style: none; }
+.sb-app-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sb-space-3); margin: 0; padding: 0; list-style: none; }
 .sb-app-row {
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sb-space-4); align-items: start;
-  padding-block: var(--sb-space-6) var(--sb-space-2); border-block-start: var(--sb-border-width-hairline) solid var(--sb-color-border);
+  padding: var(--sb-space-5) var(--sb-space-5) var(--sb-space-3); box-sizing: border-box; background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container);
 }
 .sb-app-row__name { margin: 0; font: var(--sb-type-title); letter-spacing: var(--sb-type-title-tracking); }
 /* narrow columns at large text (D102 lane narrow): below 64px + 10em of the content column the tile
@@ -1243,7 +1268,7 @@ mark[aria-current="true"], .sb-mark[aria-current="true"] { border-block-end: var
   display: block; inline-size: 100%; block-size: 100%; border-radius: 30%; print-color-adjust: exact;
   background: radial-gradient(120% 90% at 50% 112%, var(--sb-ground-light), var(--sb-ground-middle) 46%, var(--sb-ground-edge));
 }
-/* the inlined icons share the id of their gradient, which paints nothing once the first of them is hidden */
+/* an icon inlined twice shares the id of its gradient, which paints nothing once the first of them is hidden */
 .sb-sign-tile > svg > rect:first-of-type { fill: none; }
 
 /* numbers: big number ("5 / 8") and stat tiles ("Serie · 12 Tage") */
@@ -1513,7 +1538,7 @@ svg .sb-chart__value--current { font-weight: var(--sb-type-title-weight); }
    the value (a wrapping flex row, no script), as SbMetaList */
 .sb-meta-list > div {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sb-space-1) var(--sb-space-3);
-  min-block-size: var(--sb-size-target-touch);
+  min-block-size: var(--sb-size-target-touch); padding-block: var(--sb-space-2); box-sizing: border-box;   /* a value of two lines keeps 8 px to the tile's edge */
 }
 .sb-meta-list dt { color: var(--sb-color-text-muted); font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); }
 .sb-meta-list dt { flex: 2 1 0%; }
@@ -1531,12 +1556,15 @@ svg .sb-chart__value--current { font-weight: var(--sb-type-title-weight); }
    fit) */
 .sb-file-name { white-space: normal; overflow-wrap: break-word; -webkit-hyphens: none; hyphens: none; }
 
-/* table: hairline rows, tabular figures, numbers end-aligned; wrap in .sb-table-wrap to scroll on phones.
+/* table: one tile (.sb-table-wrap, which scrolls on phones), lines only between its rows, tabular figures, numbers
+   end-aligned. Inside another tile the wrap has no ground of its own.
    The same look for a bare <table> in .sb-prose (rendered Markdown) and for a grid of divs with ARIA roles
    (div.sb-table[role=table] > [role=rowgroup]? > [role=row] > [role=cell | columnheader | rowheader]; a virtualised
    table): the added selectors sit in :where(), so they weigh no more than .sb-table's own, and the div form
    gets table display at zero weight, which the product's own layout (grid, absolute rows) replaces */
-.sb-table-wrap { max-inline-size: 100%; overflow-x: auto; }
+.sb-table-wrap { box-sizing: border-box; max-inline-size: 100%; overflow-x: auto; padding: var(--sb-space-2) var(--sb-space-4); background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container); }
+:is(.sb-card, .sb-dialog, .sb-sheet, .sb-list, .sb-window__inspector, .sb-table-wrap) .sb-table-wrap { padding: 0; background: none; border-radius: 0; }
+.sb-table-wrap > :is(table, .sb-table) > :last-child > :last-child > :is(th, td, [role="cell"], [role="rowheader"]) { border-block-end: 0; }   /* the tile ends, no line under its last row */
 .sb-table { inline-size: 100%; border-collapse: collapse; font: var(--sb-type-body); letter-spacing: var(--sb-type-body-tracking); }
 .sb-prose :where(table:not([class])) { border-collapse: collapse; font: var(--sb-type-body); letter-spacing: var(--sb-type-body-tracking); }
 :where(div.sb-table[role="table"]) { display: table; }
@@ -1553,13 +1581,14 @@ svg .sb-chart__value--current { font-weight: var(--sb-type-title-weight); }
 .sb-table :where([role="row"] > :last-child) { padding-inline-end: 0; }
 .sb-table .sb-num { text-align: end; font-variant-numeric: var(--sb-type-numeric-variant); }
 
-/* code: block on surface-sunken (radius 16) with a copy button; inline code; keys. The one form is the wrapper
+/* code: a block on the quiet fill with a copy button; inline code; keys. The one form is the wrapper
    div.sb-code > .sb-code__bar + pre; a bare pre.sb-code (generated Markdown, no bar) gets the same
    padding and scroll so it is never broken, but it has no copy button */
 /* the margin resets of code and quote sit in :where(), so .sb-prose > * + * gives them the stack above */
 :where(.sb-code) { margin: 0; }
-.sb-code { border-radius: var(--sb-radius-container); background: var(--sb-color-surface-sunken); color: var(--sb-color-text); overflow: hidden; }
-.sb-code__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sb-space-2); padding: 0 var(--sb-space-1) 0 var(--sb-space-4); border-block-end: var(--sb-border-width-hairline) solid var(--sb-color-border); }
+.sb-code { border-radius: var(--sb-radius-container); background: var(--sb-color-control-fill); color: var(--sb-color-text); overflow: hidden; }
+.sb-code__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sb-space-2); padding: var(--sb-space-1) var(--sb-space-1) 0 var(--sb-space-4); }
+.sb-code__bar + pre { padding-block-start: var(--sb-space-1); }
 .sb-code__lang { font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); color: var(--sb-color-text-muted); }
 .sb-code__copy {
   display: inline-flex; align-items: center; gap: var(--sb-space-1); min-block-size: var(--sb-size-target-touch); padding: 0 var(--sb-space-3); margin: 0;
@@ -1568,7 +1597,7 @@ svg .sb-chart__value--current { font-weight: var(--sb-type-title-weight); }
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 .sb-code__copy .sb-icon { color: var(--sb-color-text-muted); }
-.sb-code__copy:hover, .sb-code__copy.is-hover { background: var(--sb-color-pressed-fill); }
+.sb-code__copy:hover, .sb-code__copy.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
 .sb-code__copy:focus-visible { outline-offset: calc(-1 * var(--sb-focus-width)); }   /* the ring inside the key: the block's overflow: hidden cut a ring outside it at its top and end */
 .sb-code pre, :where(pre.sb-code) { margin: 0; }
 .sb-code pre, pre.sb-code { box-sizing: border-box; max-inline-size: 100%; padding: var(--sb-space-4); overflow-x: auto; font: var(--sb-type-code); letter-spacing: var(--sb-type-code-tracking); tab-size: 4; }
@@ -1594,12 +1623,13 @@ kbd {
   color: var(--sb-color-text);
 }
 
-/* callout: glyph in the status colour + title + text inside a hairline frame; no fill, no coloured edge */
+/* callout: glyph in the status colour + title + text on a tile, inside a tile on the quiet fill; no tint, no coloured edge */
 .sb-callout {
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sb-space-3); align-items: start;
   margin: 0; padding: var(--sb-space-3) var(--sb-space-4); box-sizing: border-box;
-  border: var(--sb-border-width-hairline) solid var(--sb-color-border); border-radius: var(--sb-radius-container);
+  background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container);
 }
+:is(.sb-card, .sb-dialog, .sb-sheet, .sb-list, .sb-window__inspector, .sb-feedback) .sb-callout { background: var(--sb-color-control-fill); border-radius: var(--sb-radius-control); }
 .sb-callout > .sb-icon { margin-block-start: 2px; margin-block-start: calc((1lh - 20px) / 2); }   /* centred on the first line at every text size: 2 px at 100 % */
 .sb-callout__title { margin: 0; font: var(--sb-type-body-strong); letter-spacing: var(--sb-type-body-strong-tracking); }
 .sb-callout__text { margin: 0; grid-column: 2; }
@@ -1630,7 +1660,7 @@ kbd {
    inside; the system's scroll bar then stays hidden, the mark shows the place. Without the script the scroll bar is all.
    The ring of the area itself stands inside its edge, so no container clips it.
    --sb-callout-area-gutter (default 12 px, at least the mark and the ring: 5 px) lets a product pull the area out by its
-   gutter (margin-inline-end: calc(-1 * var(--sb-callout-area-gutter))), so the notices' frames line up with a notice
+   gutter (margin-inline-end: calc(-1 * var(--sb-callout-area-gutter))), so the notices' tiles line up with a notice
    outside it; the gutter is always kept, so the words never wrap anew when the area starts or stops scrolling. Both
    properties are declared on the area itself, so a product's own rule can read them (an undeclared var() without a
    fallback is invalid, and a margin made of it is 0); a product sets another value on the area, with a selector more
@@ -1748,18 +1778,18 @@ kbd {
 .sb-skeleton__line--short { inline-size: 55%; }
 .sb-skeleton__line--long { inline-size: 90%; }
 
-/* avatar: initials in a circle (the circle tells people from app signs, which are rounded squares) */
+/* avatar: initials on a small tile of the quiet fill */
 .sb-avatar {
   display: inline-grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; box-sizing: border-box;
-  border: var(--sb-border-width-control) solid var(--sb-color-border-strong); border-radius: var(--sb-radius-pill);
+  background: var(--sb-color-control-fill); border-radius: var(--sb-x-sebaro-shape-inner);
   color: var(--sb-color-text); font: var(--sb-type-label); letter-spacing: var(--sb-type-label-tracking);
 }
 .sb-avatar--32 { inline-size: 32px; block-size: 32px; font: var(--sb-type-mobile-label-small); letter-spacing: var(--sb-type-mobile-label-small-tracking); font-weight: var(--sb-type-label-weight); }
 /* person tone (FAR-16): data-sb-person="1" to "12" is the fixed tone the app gave a person, in the order it gives them
-   out (after the last it starts again). Only a ring: 2 px around the initials, or where no avatar fits .sb-person
+   out (after the last it starts again). Only an edge: 2 px around the initials, or where no avatar fits .sb-person
    around the name (a card's grey line, a vote, .sb-pointer__name), its small ring first; the name always stands there.
-   Never a fill, never text colour; an anonymous card has no ring. Without a tone the avatar keeps its 1 px ring */
-.sb-avatar[data-sb-person] { border-width: var(--sb-x-sebaro-person-ring-width); border-color: var(--sb-person-tone, var(--sb-color-border-strong)); }
+   Never a fill, never text colour; an anonymous card has no ring. Without a tone the avatar has no edge */
+.sb-avatar[data-sb-person] { border: var(--sb-x-sebaro-person-ring-width) solid var(--sb-person-tone, var(--sb-color-border-strong)); }
 .sb-person { display: inline-flex; align-items: center; gap: var(--sb-space-1); min-inline-size: 0; }
 .sb-person[data-sb-person]::before {
   content: ""; flex: none; box-sizing: border-box; inline-size: var(--sb-x-sebaro-person-ring-size); block-size: var(--sb-x-sebaro-person-ring-size);
@@ -1840,17 +1870,16 @@ kbd {
 .sb-breadcrumb [aria-current="page"] { color: var(--sb-color-text-muted); font-weight: var(--sb-type-caption-weight); }
 .sb-pager {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--sb-space-2);
-  min-block-size: var(--sb-space-16); padding: var(--sb-space-3) 0; box-sizing: border-box;
-  border-block-start: var(--sb-border-width-hairline) solid var(--sb-color-border);
+  min-block-size: var(--sb-space-16); padding: var(--sb-space-4) var(--sb-space-5); box-sizing: border-box;
+  background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container);
   color: var(--sb-color-text); text-decoration: none;
-}   /* no box: a hairline rule, the caption, the link and an arrow (fix stage AD26) */
+}   /* one tile: the caption, the link and an arrow */
 .sb-pager__label { grid-column: 1 / -1; font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); color: var(--sb-color-text-muted); }
 .sb-pager__title { grid-column: 2; grid-row: 2; font: var(--sb-type-body-strong); letter-spacing: var(--sb-type-body-strong-tracking); color: var(--sb-color-text); text-decoration: underline var(--sb-color-link) var(--sb-x-sebaro-link-underline-width); text-underline-offset: 0.2em; }
 .sb-pager > .sb-icon { grid-column: 1; grid-row: 2; color: var(--sb-color-text-muted); }
 .sb-pager:hover .sb-pager__title, .sb-pager.is-hover .sb-pager__title { color: var(--sb-color-link); }
-.sb-changelog { margin: 0; padding: 0; list-style: none; max-inline-size: var(--sb-size-measure-prose); }
-.sb-changelog li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--sb-space-3); padding-block: var(--sb-space-3); border-block-start: var(--sb-border-width-hairline) solid var(--sb-color-border); }
-.sb-changelog li:first-child { border-block-start: 0; }
+.sb-changelog { margin: 0; padding: var(--sb-space-2) var(--sb-space-4); box-sizing: border-box; list-style: none; max-inline-size: var(--sb-size-measure-prose); background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container); }
+.sb-changelog li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--sb-space-3); padding-block: var(--sb-space-3); }
 /* narrow columns at large text (D102 lane narrow, OR-24): the list is a container (sb-changelog); once the text would
    be narrower than about 10em beside the 7rem date, the date stands on its own line above it, as in the timeline */
 .sb-changelog { container: sb-changelog / inline-size; }
@@ -1944,7 +1973,7 @@ kbd {
    cards, "drop-into" on .sb-board__column gives the column a blue frame inside its edge (an empty column, or
    its end below the last card);
    no ghost, no shadow, no half opacity. The board's own script does not drag; a product's drag code sets the states */
-.sb-board .sb-card--item[data-sb-state="dragging"] { outline: var(--sb-border-width-strong) solid var(--sb-color-place-fill); outline-offset: calc(-1 * var(--sb-border-width-strong)); }
+.sb-board .sb-card--item[data-sb-state="dragging"] { outline: var(--sb-border-width-strong) solid var(--sb-color-border-strong); outline-offset: calc(-1 * var(--sb-border-width-strong)); }
 .sb-board .sb-card--item:is([data-sb-state="drop-before"], [data-sb-state="drop-after"])::after {
   content: ""; position: absolute; inset-inline: calc(-1 * var(--sb-border-width-hairline)); block-size: 0; pointer-events: none;
   border-block-start: var(--sb-border-width-strong) solid var(--sb-color-accent);
@@ -2050,14 +2079,15 @@ kbd {
 }
 
 /* timeline (D91 B4b): the form of sb-changelog. Date grey in a fixed column, the kind as a grey 16 px glyph (the
-   warning glyph only for an event that asks for something, always with its word), a hairline between entries, no
+   warning glyph only for an event that asks for something, always with its word), the entries in one tile, no
    vertical stroke. Newest first. 48 px for two lines; in windows one line is 32 px (48 under touch) */
 /* the list is a container (sb-timeline, width from its parent: not in a shrink-to-fit box without a width) */
-.sb-timeline { margin: 0; padding: 0; list-style: none; container: sb-timeline / inline-size; }
+.sb-timeline { margin: 0; padding: var(--sb-space-1) var(--sb-space-2); list-style: none; container: sb-timeline / inline-size; background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container); }
+:is(.sb-card, .sb-dialog, .sb-sheet, .sb-window__sidebar, .sb-window__inspector) .sb-timeline { padding: 0; background: none; border-radius: 0; }
 .sb-timeline__item {
   position: relative; display: grid; grid-template-columns: 7rem var(--sb-size-icon-sm) minmax(0, 1fr); column-gap: var(--sb-space-2);   /* the date column grows with the text (D99 (1)) */
   align-items: start; min-block-size: var(--sb-size-control-md); padding: var(--sb-space-1) var(--sb-space-2); box-sizing: border-box;
-  border-block-start: var(--sb-border-width-hairline) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-control);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 /* once the title's column would be narrower than the date's (7rem; large text on a phone), the date stands on its own
@@ -2070,7 +2100,6 @@ kbd {
 @supports not (container-type: inline-size) {
   .sb-timeline__item { grid-template-columns: minmax(0, min(7rem, 40%)) var(--sb-size-icon-sm) minmax(0, 1fr); }
 }
-.sb-timeline__item:first-child { border-block-start: 0; }
 .sb-timeline__date { font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); color: var(--sb-color-text-muted); font-variant-numeric: var(--sb-type-numeric-variant); }
 .sb-timeline__mark { display: flex; padding-block-start: var(--sb-space-0-5); color: var(--sb-color-text-muted); }
 .sb-timeline__mark--warning { color: var(--sb-color-warning); }
@@ -2218,14 +2247,16 @@ a.sb-pagination__page:hover, a.sb-pagination__page.is-hover { text-decoration: u
 @container sb-pagination (width < 18rem) {
   .sb-pagination__item--near { display: none; }
 }
-.sb-pagination + .sb-pager { margin-block-start: var(--sb-space-2); }
+.sb-pagination + .sb-pager { margin-block-start: var(--sb-space-3); }
 
 /* frequent questions (D91 W3a) */
 /* each question a native <details>: the summary is a row of at least 56 px with the question in body-strong and the
-   chevron at its end, hairlines between the rows. The chevron turns only when the reader opens or closes a row
+   chevron at its end; the rows share a tile, as a list's. The chevron turns only when the reader opens or closes a row
    (a transition, never on load; D80), and not at all with reduced motion (section 7) */
-.sb-faq { margin: 0; border-block-end: var(--sb-border-width-hairline) solid var(--sb-color-border); max-inline-size: var(--sb-size-measure-prose); }
-.sb-faq__item { border-block-start: var(--sb-border-width-hairline) solid var(--sb-color-border); }
+.sb-faq {
+  margin: 0; padding: var(--sb-space-1) var(--sb-space-4); box-sizing: border-box; max-inline-size: var(--sb-size-measure-prose);
+  background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container);
+}
 .sb-faq__question {
   display: flex; align-items: center; justify-content: space-between; gap: var(--sb-space-3);
   min-block-size: var(--sb-size-control-lg); padding-block: var(--sb-space-3); box-sizing: border-box;
@@ -2284,9 +2315,10 @@ a.sb-pagination__page:hover, a.sb-pagination__page.is-hover { text-decoration: u
 }
 button.sb-bottom-nav__item { margin: 0; border: 0; padding-inline: 0; background: transparent; cursor: pointer; }   /* „Menü“ opens the side menu */
 .sb-bottom-nav__item:visited { color: var(--sb-color-text); }
-.sb-bottom-nav__item:hover, .sb-bottom-nav__item.is-hover { background: var(--sb-color-hover-fill); }
+.sb-bottom-nav__item:hover, .sb-bottom-nav__item.is-hover { background: var(--sb-color-hover-fill); color: var(--sb-color-text); }
 .sb-bottom-nav__item[aria-current="page"], .sb-bottom-nav__item[aria-current="page"]:is(:visited, :hover, .is-hover) {
   background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight);
+  --sb-focus-ring: var(--sb-focus-width) solid var(--sb-color-on-place-fill);
 }
 .sb-bottom-nav__item:focus-visible { outline-offset: calc(-1 * var(--sb-focus-width)); }
 .sb-bottom-nav__label { overflow-wrap: anywhere; text-align: center; }   /* D99 (1): without sb-fit.js an overlong word breaks without a hyphen */
@@ -2311,7 +2343,7 @@ button.sb-bottom-nav__item { margin: 0; border: 0; padding-inline: 0; background
 }
 .sb-side-nav__item:visited { color: var(--sb-color-text-muted); }
 .sb-side-nav__item:hover, .sb-side-nav__item.is-hover { background: var(--sb-color-hover-fill); color: var(--sb-color-text); }
-.sb-side-nav__item[aria-current="page"] { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); }
+.sb-side-nav__item[aria-current="page"] { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); --sb-focus-ring: var(--sb-focus-width) solid var(--sb-color-on-place-fill); }
 .sb-side-nav__item:focus-visible { outline-offset: calc(-1 * var(--sb-focus-width)); }
 /* a place opened by a command is a button (D102 lane desktop): the full row, the word at the start, like a link */
 button.sb-side-nav__item:not([aria-current="page"], :hover, .is-hover) { background: transparent; }
@@ -2329,7 +2361,7 @@ button.sb-side-nav__item {
   font: var(--sb-type-label); letter-spacing: var(--sb-type-label-tracking);
 }
 .sb-tabs__tab:hover, .sb-tabs__tab.is-hover { color: var(--sb-color-text); }
-.sb-tabs__tab[aria-selected="true"], .sb-tabs__tab[aria-selected="true"]:is(:hover, .is-hover) { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); }
+.sb-tabs__tab[aria-selected="true"], .sb-tabs__tab[aria-selected="true"]:is(:hover, .is-hover) { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); --sb-focus-ring: var(--sb-focus-width) solid var(--sb-color-on-place-fill); }
 .sb-tabs__tab:focus-visible { outline-offset: calc(-1 * var(--sb-focus-width)); }
 
 /* disabled tab (D80): the word one grey step lighter than an unselected tab (text-muted → text-subtle),
@@ -2483,6 +2515,7 @@ html.sb-starting > body > .sb-start, .sb-starting > .sb-start {
 .sb-toast p { margin: 0; flex: 1 1 0; min-inline-size: auto; max-inline-size: 100%; }   /* the flex minimum (the widest word) clamped by the maximum */
 .sb-toast[hidden] { display: none; }
 .sb-toast__action { flex: none; margin-inline-start: auto; }
+.sb-toast:not(:has(> .sb-toast__action:not([hidden]))) { padding-inline-end: var(--sb-space-4); }   /* a sentence alone keeps the same space at both ends */
 
 /* tooltip: pointer only, never the only place of information */
 .sb-tooltip {
@@ -2619,7 +2652,7 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
 [data-sb-density="window"] .sb-list-row:has(.sb-list-row__meta) { min-block-size: var(--sb-size-control-md); }
 [data-sb-density="window"] .sb-list-row:has(.sb-list-row__text) { min-block-size: var(--sb-space-16); }
 [data-sb-density="window"] .sb-list-row.sb-list-row--done { min-block-size: var(--sb-size-control-sm); }
-[data-sb-density="window"] .sb-meta-list > div { min-block-size: var(--sb-size-control-sm); }
+[data-sb-density="window"] .sb-meta-list > div { min-block-size: var(--sb-size-control-sm); padding-block: var(--sb-space-1); }
 /* a dialog of a window (per D103 the denser form): the dialog carries data-sb-density="window"
    itself (it opens in the top layer, outside the window) or stands in the scope; its actions take the compact
    secondary action's 32 px and label type, the danger action too; 48 px again under touch */
@@ -2637,13 +2670,13 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
    One line 32, two lines 48 (__main with __name + __sub), three lines 64 (+ __text). The name is cut at the end and
    never wraps only where the row or an ancestor carries data-sb-truncate (a virtualised list, D102 (35); the
    documented ellipsis; the full name goes into the row's title); else it wraps (below); __meta (status glyph + word, numbers, dates)
-   and .sb-keys never shrink. Current place = the filled tile + title weight (aria-current or, in a
-   single-select tree or list, aria-selected) */
+   and .sb-keys never shrink. Current place = filled as every place, everything in it in on-place-fill, + title weight (aria-current
+   or, in a tree or list, aria-selected) */
 .sb-row {
   position: relative; display: flex; align-items: center; gap: var(--sb-space-2);
   box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--sb-size-control-sm); margin: 0;
   padding-block: 0; padding-inline: calc(var(--sb-space-4) - var(--sb-border-width-strong) + var(--sb-row-lead, 0px)) var(--sb-space-3);
-  border: 0; border-inline-start: var(--sb-border-width-strong) solid transparent; background: transparent;
+  border: 0; border-inline-start: var(--sb-border-width-strong) solid transparent; border-radius: var(--sb-x-sebaro-shape-inner); background: transparent;
   color: var(--sb-color-text); text-align: start; text-decoration: none;
   font: var(--sb-type-label); letter-spacing: var(--sb-type-label-tracking); font-weight: var(--sb-type-body-weight);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
@@ -2727,9 +2760,11 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
 .sb-row:is(a, button, [role="option"], [role="treeitem"]):active, .sb-row.is-pressed { background: var(--sb-color-pressed-fill); }
 .sb-row:focus-visible, .sb-row.is-focus { outline: var(--sb-focus-ring); outline-offset: calc(-1 * var(--sb-focus-width)); }
 .sb-row:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
-  background: var(--sb-color-control-fill); border-radius: var(--sb-x-sebaro-shape-inner); color: var(--sb-color-link); font-weight: var(--sb-type-body-strong-weight);
+  background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight);
+  --sb-focus-ring: var(--sb-focus-width) solid var(--sb-color-on-place-fill);
 }
-.sb-row:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) > .sb-row__icon { color: var(--sb-color-link); }
+.sb-row:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) :is(.sb-row__icon, .sb-row__check, .sb-row__sub, .sb-row__text, .sb-row__meta, .sb-tree__twist, .sb-keys, .sb-category, .sb-status, .sb-status > .sb-icon) { color: inherit; }
+.sb-row :is(mark, .sb-mark) { color: var(--sb-color-text); }   /* a hit keeps its own ground, also in a filled row */
 
 /* sb-tree (ARIA tree; sb-tree.js)
    ul.sb-tree[role=tree] > li[role=none] > .sb-row.sb-tree__row[role=treeitem][aria-level][aria-expanded][aria-owns]
@@ -2762,13 +2797,13 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
 
 /* sb-listbox: a window list with selection (sb-window.js)
    ul.sb-listbox[role=listbox] > li.sb-row[role=option][aria-selected]. Single select: the chosen row is the current
-   place. aria-multiselectable="true" and two or more chosen (D67 (8)): every chosen row keeps the quiet fill and shows
-   the check (__check) instead of its icon, in text colour; the current one (aria-current="true") keeps
+   place. aria-multiselectable="true" and two or more chosen (D67 (8)): every chosen row is filled and shows
+   the check (__check) instead of its icon; the current one (aria-current="true") keeps
    the title weight. The count („3 ausgewählt“) is the state sentence of the action zone (data-sb-selection-status) */
 .sb-listbox { margin: 0; padding: 0; list-style: none; }
 .sb-listbox .sb-row__check { display: none; inline-size: var(--sb-size-icon-md); }   /* as wide as the icon it replaces: names stay aligned */
 .sb-listbox[aria-multiselectable="true"]:has(.sb-row[aria-selected="true"] ~ .sb-row[aria-selected="true"]) .sb-row[aria-selected="true"] {
-  color: var(--sb-color-text); font-weight: var(--sb-type-body-weight);
+  font-weight: var(--sb-type-body-weight);
 }
 .sb-listbox[aria-multiselectable="true"]:has(.sb-row[aria-selected="true"] ~ .sb-row[aria-selected="true"]) .sb-row[aria-selected="true"][aria-current="true"] {
   font-weight: var(--sb-type-title-weight);
@@ -2820,8 +2855,8 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
 }
 .sb-secondary-action--compact > .sb-icon { inline-size: var(--sb-size-icon-md); block-size: var(--sb-size-icon-md); --sb-icon-stroke: var(--sb-icon-w20); }
 /* a compact switch with its word (D102 (2) „Vorschau“, (3) the sort choice): aria-pressed; on = filled,
-   as a chosen chip */
-:is(.sb-secondary-action--compact, .sb-text-action--compact)[aria-pressed="true"] { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); text-decoration: none; }
+   as a chosen chip, its icon too */
+:is(.sb-secondary-action--compact, .sb-text-action--compact)[aria-pressed="true"], :is(.sb-secondary-action--compact, .sb-text-action--compact)[aria-pressed="true"] > .sb-icon { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); text-decoration: none; }
 .sb-secondary-action--compact > .sb-icon--16 { inline-size: var(--sb-size-icon-sm); block-size: var(--sb-size-icon-sm); --sb-icon-stroke: var(--sb-icon-w16); }
 /* a compact action whose menu or popup is open: the hover ground stays while it is open, as
    on a menu item whose submenu is open, so the way to what is open stays visible; not the pressed state. Only with aria-haspopup: a pane toggle's aria-expanded says
@@ -2829,7 +2864,7 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
 /* the same for a compact toggle of a non-modal overlay that has no popup role to name (the contents over a reader):
    it carries no aria-haspopup (the simplest form, per D103), only popovertarget or aria-controls with aria-expanded;
    a pane toggle (data-sb-window-toggle) still keeps none */
-.sb-secondary-action--compact[aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]), [popovertarget], [aria-controls]:not([data-sb-window-toggle])) { background: var(--sb-color-hover-fill); }
+.sb-secondary-action--compact[aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]), [popovertarget], [aria-controls]:not([data-sb-window-toggle])) { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
 /* the sort choice over a tree or list (D102 (3)): two or three compact switches with their word; the chosen one is
    pressed and shows its direction as arrow-up--16 / arrow-down--16 plus the hidden word (sb-window.js) */
 .sb-sort-choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sb-space-1); margin: 0; padding: 0 var(--sb-space-3) var(--sb-space-1); }
@@ -2839,8 +2874,8 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
 
 /* sb-command-palette (D67 (4), D84; sb-window.js)
    <dialog> opened by ⌘K / Strg+K or [data-sb-palette-open]; the overlay surface, like a menu. Search row (combobox), listbox of group sections (head + role=group of .sb-row options: __check
-   slot, name, .sb-keys), the empty sentence (role=status), the key hints at the bottom. The active option carries the
-   quiet fill and the link colour (no weight change while the arrows move) */
+   slot, name, .sb-keys), the empty sentence (role=status), the key hints at the bottom. The active option is
+   filled (no weight change while the arrows move) */
 .sb-command-palette {
   box-sizing: border-box; inline-size: min(35rem, calc(100vw - 2 * var(--sb-spacing-gutter))); max-inline-size: 100%; padding: 0;   /* 35rem = 560 px at 100 %, wider with the text up to the window's width, as sb-dialog */
   border: var(--sb-elevation-overlay-border-width) solid var(--sb-elevation-overlay-border-color); border-radius: var(--sb-radius-container);
@@ -2867,8 +2902,8 @@ dialog.sb-command-palette { margin-inline: auto; margin-block: min(12vh, 96px) a
 }
 .sb-command-palette__search > input::placeholder { color: var(--sb-color-text-muted); opacity: 1; }
 .sb-command-palette__search > input:placeholder-shown { text-overflow: ellipsis; }   /* D111 (3), as in a field */
-.sb-command-palette__search:focus-within { outline: var(--sb-focus-ring); outline-offset: calc(-1 * var(--sb-focus-width)); }
-.sb-command-palette__list { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; margin: 0; padding: var(--sb-space-1) 0; }
+.sb-command-palette__search:focus-within { outline: var(--sb-focus-ring); outline-offset: calc(-1 * var(--sb-focus-width)); border-radius: calc(var(--sb-radius-container) - var(--sb-elevation-overlay-border-width)) calc(var(--sb-radius-container) - var(--sb-elevation-overlay-border-width)) 0 0; }
+.sb-command-palette__list { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; margin: 0; padding: var(--sb-space-1); }
 .sb-command-palette__list:has([role="option"]:not([hidden])) { min-block-size: calc(3 * max(var(--sb-size-control-sm), 1.25rem) + 2 * var(--sb-space-1)); }   /* a row is 32 px or its label line (1.25rem) */
 .sb-command-palette__section[hidden] { display: none; }
 .sb-command-palette__group {
@@ -2886,7 +2921,7 @@ dialog.sb-command-palette { margin-inline: auto; margin-block: min(12vh, 96px) a
 /* a file finder row names its place at the end in __meta (D102 (6)); it goes under the name like any row's __meta
    when the name needs the room; „„<Name>“ anlegen“ is the last option */
 .sb-command-palette__empty {
-  margin: 0; padding: var(--sb-space-3) var(--sb-space-4) var(--sb-space-3) var(--sb-command-palette-text-start);
+  margin: 0; padding: var(--sb-space-3) var(--sb-space-4) var(--sb-space-3) calc(var(--sb-command-palette-text-start) + var(--sb-space-1));
   font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); color: var(--sb-color-text-muted);
 }
 .sb-command-palette__empty:empty { display: none; }
@@ -2901,7 +2936,7 @@ dialog.sb-command-palette { margin-inline: auto; margin-block: min(12vh, 96px) a
    32 px (48 under touch), the active option as in the palette, the matched letters in body-strong (D102 (6)), long names wrap. The editor owns the keys and the place
    (aria-autocomplete="list", aria-controls, aria-activedescendant) */
 .sb-completion {
-  box-sizing: border-box; display: block; margin: 0; padding: var(--sb-space-1) 0;
+  box-sizing: border-box; display: block; margin: 0; padding: var(--sb-space-1);
   inline-size: max-content; min-inline-size: min(100%, max(240px, 15em)); max-inline-size: min(100%, max(400px, 25em));
   max-block-size: min(320px, 50vh); overflow-y: auto;
   border: var(--sb-elevation-overlay-border-width) solid var(--sb-elevation-overlay-border-color); border-radius: var(--sb-radius-container);
@@ -3219,7 +3254,7 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
    + span.sb-doc-tabs__close[aria-hidden] (the cross is a pointer shortcut: a button inside a tab list is not
    allowed by ARIA; Entf (fn+⌫ on a Mac keyboard) and ⌘W / Strg+W close by keyboard, ⌫ alone never, D104 (38);
    „Schließen“ in the menu „Datei“). 32 px high, label type;
-   the current tab like the system tabs (3 px accent bottom edge, link colour, title weight); long names are cut at
+   the current tab filled like the system tabs, no lines between them; long names are cut at
    the end of 15rem, a deliberate ellipsis marked data-sb-truncate (D67 (2); every tab carries its
    full name in its title); no tab shrinks below its name's width (D104 (39)), the row scrolls instead. The cross (16 px icon, 24 px target) always on the current tab, on the others
    while the pointer is on the tab or the tab has focus; under touch on every tab with a 48 px target. The row sits
@@ -3229,29 +3264,26 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
    (D102 (4), D105 (5)); a pinned tab (--pinned, D102 (5)) is always first, has no cross and is not dragged (no glyph); a dragged tab
    (data-sb-drag) shows the 3 px drop line at the edge where it lands. */
 .sb-doc-tabs {
-  display: flex; align-items: stretch; overflow-x: auto;
-  min-block-size: var(--sb-size-control-sm); margin: 0; padding: 0;
-  border-block-end: var(--sb-border-width-hairline) solid var(--sb-color-border);
+  display: flex; align-items: stretch; gap: var(--sb-space-1); overflow-x: auto;
+  min-block-size: var(--sb-size-control-sm); margin: 0; padding: var(--sb-space-1) 0;
 }
 .sb-doc-tabs[hidden] { display: none; }
 .sb-doc-tabs__item {
   position: relative; display: flex; align-items: center; flex: 0 0 auto; min-inline-size: 8rem; max-inline-size: 15rem;
-  border-inline-end: var(--sb-border-width-hairline) solid var(--sb-color-border);
 }
 /* D104 (39): every tab keeps the width of its name up to 15rem (flex-shrink 0), so names stay readable when
    many are open; only then the row scrolls, and sb-window.js scrolls the current tab into view (until D104 the others
    shrank to 8rem first and only the current tab kept its name, DSK-R2) */
 .sb-doc-tabs__tab {
-  display: block; flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--sb-size-control-sm); margin: 0 0 calc(-1 * var(--sb-border-width-hairline));
+  display: block; flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--sb-size-control-sm); margin: 0;
   padding: 0 calc(var(--sb-space-1) + var(--sb-size-target-pointer)) 0 var(--sb-space-3); box-sizing: border-box;
-  border: 0; background: transparent;
+  border: 0; border-radius: var(--sb-x-sebaro-shape-inner); background: transparent;
   color: var(--sb-color-text-muted); cursor: pointer; text-align: start;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: var(--sb-type-label); letter-spacing: var(--sb-type-label-tracking);
 }
 .sb-doc-tabs__tab:hover, .sb-doc-tabs__item.is-hover > .sb-doc-tabs__tab { color: var(--sb-color-text); }
-.sb-doc-tabs__item:has(> .sb-doc-tabs__tab[aria-selected="true"]) { background: var(--sb-color-surface); border-radius: var(--sb-x-sebaro-shape-inner) var(--sb-x-sebaro-shape-inner) 0 0; }
-.sb-doc-tabs__tab[aria-selected="true"] { color: var(--sb-color-text); }
+.sb-doc-tabs__tab[aria-selected="true"] { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); --sb-focus-ring: var(--sb-focus-width) solid var(--sb-color-on-place-fill); }
 .sb-doc-tabs__tab:focus-visible { outline-offset: calc(-1 * var(--sb-focus-width)); }
 .sb-doc-tabs__close {
   position: absolute; inset-inline-end: var(--sb-space-1); inset-block-start: 50%; translate: 0 -50%;
@@ -3263,18 +3295,20 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
 .sb-doc-tabs__close:active { background: var(--sb-color-pressed-fill); }
 .sb-doc-tabs__item:is(:hover, :focus-within, .is-hover) > .sb-doc-tabs__close,
 .sb-doc-tabs__tab[aria-selected="true"] + .sb-doc-tabs__close { visibility: visible; }
+.sb-doc-tabs__tab[aria-selected="true"] + .sb-doc-tabs__close { color: var(--sb-color-on-place-fill); }
+.sb-doc-tabs__tab[aria-selected="true"] + .sb-doc-tabs__close:is(:hover, :active) { background: color-mix(in oklab, var(--sb-color-place-fill), var(--sb-color-on-place-fill) 20%); }
 /* changed (D102 (4)): the dot changed--16 in text-muted before the name (chosen by the owner with D105 (5); until
    then the open ring pending--16, which keeps its one meaning „offen“), the word for screen readers in
    .sb-visually-hidden; no colour of its own */
 .sb-doc-tabs__mark { display: inline-block; vertical-align: -3px; margin-inline-end: var(--sb-space-1); color: var(--sb-color-text-muted); }
 /* an icon before a tab's name (NV-H, the file's kind): 16 px in text-muted, 4 px before the name,
-   after the „geändert“ mark; on the current tab in link, as the current row's icon */
+   after the „geändert“ mark; on the current tab in its words' colour, the mark too */
 .sb-doc-tabs__tab > .sb-icon:not(.sb-doc-tabs__mark) { display: inline-block; vertical-align: -3px; margin-inline-end: var(--sb-space-1); color: var(--sb-color-text-muted); }
-.sb-doc-tabs__tab[aria-selected="true"] > .sb-icon:not(.sb-doc-tabs__mark) { color: var(--sb-color-link); }
+.sb-doc-tabs__tab[aria-selected="true"] > .sb-icon { color: inherit; }
 /* pinned (D102 (5)): first, no cross, so the name keeps the cross's room too; no glyph (D104 (24), BA-4: the word
    and the fixed place at the front suffice; the set's `pin` is a place, D82) */
 .sb-doc-tabs__item--pinned { flex: none; min-inline-size: 0; }   /* as wide as its word: never squeezed by the others */
-/* when the row scrolls sideways, the pinned tab stays at its start with its ground and its hairline at the end, and
+/* when the row scrolls sideways, the pinned tab stays at its start with its ground, and
    the other tabs scroll under it (D108 (4)) */
 .sb-doc-tabs__item--pinned { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--sb-color-bg); }
 .sb-doc-tabs__item--pinned > .sb-doc-tabs__tab { padding-inline-end: var(--sb-space-3); }
@@ -3282,9 +3316,9 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
 /* backlinks and other lists in the inspector (D102 (13)): the rows reach the inspector's edges, so their words stand
    where the inspector's own words stand */
 .sb-window__inspector .sb-window__list { margin-inline: calc(-1 * var(--sb-space-4)); }
-/* reordering by dragging (D102 (5), the drop line standing upright): the dragged tab keeps the ink frame, the
+/* reordering by dragging (D102 (5), the drop line standing upright): the dragged tab keeps a frame in border-strong, the
    tab beside the landing place a 3 px accent line at that edge */
-.sb-doc-tabs__item[data-sb-state="dragging"] { outline: var(--sb-border-width-strong) solid var(--sb-color-place-fill); outline-offset: calc(-1 * var(--sb-border-width-strong)); }
+.sb-doc-tabs__item[data-sb-state="dragging"] { outline: var(--sb-border-width-strong) solid var(--sb-color-border-strong); outline-offset: calc(-1 * var(--sb-border-width-strong)); }
 .sb-doc-tabs__item:is([data-sb-state="drop-before"], [data-sb-state="drop-after"])::after {
   content: ""; position: absolute; inset-block: 0; inline-size: 0; pointer-events: none;
   border-inline-start: var(--sb-border-width-strong) solid var(--sb-color-accent);
@@ -3305,13 +3339,13 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
    with the margin it scrolls with the row and then stays at the very edge */
 .sb-window__content > .sb-doc-tabs > .sb-doc-tabs__item:first-child { margin-inline-start: var(--sb-space-4); }
 /* what focus scrolls into view in the panel stops under the sticky tab row, not behind it: the row's
-   32 px (48 px under touch) or its label line if that is taller, the hairline and 4 px for the focus ring */
+   32 px (48 px under touch) or its label line if that is taller, its 4 px above and below and 4 px for the focus ring */
 .sb-window__content > .sb-doc-tabs ~ *, .sb-window__content > .sb-doc-tabs ~ * * {
-  scroll-margin-block-start: calc(max(var(--sb-size-control-sm), var(--sb-type-label-size) * var(--sb-type-label-line-height)) + var(--sb-border-width-hairline) + var(--sb-space-1));
+  scroll-margin-block-start: calc(max(var(--sb-size-control-sm), var(--sb-type-label-size) * var(--sb-type-label-line-height)) + 3 * var(--sb-space-1));
 }
 @media (pointer: coarse) {
   .sb-window__content > .sb-doc-tabs ~ *, .sb-window__content > .sb-doc-tabs ~ * * {
-    scroll-margin-block-start: calc(var(--sb-size-target-touch) + var(--sb-border-width-hairline) + var(--sb-space-1));
+    scroll-margin-block-start: calc(var(--sb-size-target-touch) + 3 * var(--sb-space-1));
   }
 }
 /* flush content: no padding to undo, the row keeps its place */
@@ -3331,7 +3365,7 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
    no mark, the pointer shows „not allowed“ and the row's title says why. The frame sits inside the row, 2 px from the
    focus ring's place, so both can be seen. */
 [data-sb-drag] { -webkit-user-select: none; user-select: none; }
-.sb-row[data-sb-state="dragging"] { outline: var(--sb-border-width-strong) solid var(--sb-color-place-fill); outline-offset: calc(-1 * var(--sb-border-width-strong)); }
+.sb-row[data-sb-state="dragging"] { outline: var(--sb-border-width-strong) solid var(--sb-color-border-strong); outline-offset: calc(-1 * var(--sb-border-width-strong)); }
 .sb-row[data-sb-state="drop-into"] { outline: var(--sb-border-width-strong) solid var(--sb-color-accent); outline-offset: calc(-1 * var(--sb-border-width-strong)); }
 /* the free space under the rows takes a row into the tree's top level (the vault root): the
    whole tree gets the same frame. In a window's sidebar the last tree fills the room under it, so there is free
@@ -3572,37 +3606,33 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
 .sb-feedback__title { margin: 0; font: var(--sb-type-mobile-title); letter-spacing: var(--sb-type-mobile-title-tracking); }
 .sb-feedback__write { display: flex; flex-direction: column; gap: var(--sb-space-4); }
 .sb-feedback__back { align-self: flex-start; }
-/* the kind: three choices with the same icons everywhere, each in its circle (bug on danger-subtle, bulb on
-   success-subtle, question mark on accent-subtle); the radio stays in the markup for the keyboard and the reader */
+/* the kind: three choices with the same icons everywhere, each a quiet key, the chosen one filled; the radio stays in
+   the markup for the keyboard and the reader */
 .sb-feedback__kinds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sb-space-2); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .sb-feedback__legend { padding: 0; margin-block-end: var(--sb-space-2); font: var(--sb-type-label); letter-spacing: var(--sb-type-label-tracking); }
 .sb-feedback__optional { font-weight: var(--sb-type-body-weight); color: var(--sb-color-text-muted); }
 .sb-feedback__kind {
   position: relative; display: inline-flex; align-items: center; gap: var(--sb-space-2); box-sizing: border-box;
   max-inline-size: 100%; min-inline-size: 0; min-block-size: var(--sb-size-target-touch); padding: 0 var(--sb-space-3) 0 var(--sb-space-2); cursor: pointer;
-  border: var(--sb-border-width-control) solid var(--sb-color-border-strong); border-radius: var(--sb-radius-pill);
+  background: var(--sb-color-control-fill); border-radius: var(--sb-radius-control);
   font: var(--sb-type-body); letter-spacing: var(--sb-type-body-tracking);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 .sb-feedback__kind > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.sb-feedback__kind:hover, .sb-feedback__kind.is-hover { background: var(--sb-color-hover-fill); }
-.sb-feedback__kind:has(> input:checked) {
-  border-color: var(--sb-color-text); box-shadow: inset 0 0 0 1px var(--sb-color-text); font-weight: var(--sb-type-title-weight);
-}
+.sb-feedback__kind:hover, .sb-feedback__kind.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-feedback__kind:has(> input:checked) { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-title-weight); }
+.sb-feedback__kind:has(> input:checked) :is(.sb-feedback__kind-hint, .sb-feedback__kind-go) { color: inherit; }
 .sb-feedback__kind:has(> input:focus-visible), .sb-feedback__kind.is-focus { outline: var(--sb-focus-ring); outline-offset: var(--sb-focus-offset); }
 .sb-feedback__kind-icon {
-  display: inline-grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px; border-radius: var(--sb-radius-pill);
+  display: inline-grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px;
 }
-.sb-feedback__kind--fehler .sb-feedback__kind-icon { background: var(--sb-color-danger-subtle); color: var(--sb-color-text-on-danger-subtle); }
-.sb-feedback__kind--wunsch .sb-feedback__kind-icon { background: var(--sb-color-success-subtle); color: var(--sb-color-text-on-success-subtle); }
-.sb-feedback__kind--frage .sb-feedback__kind-icon { background: var(--sb-color-accent-subtle); color: var(--sb-color-text-on-accent-subtle); }
 .sb-feedback__kind-text { display: flex; flex-direction: column; min-inline-size: 0; }
 .sb-feedback__kind-hint { font: var(--sb-type-caption); letter-spacing: var(--sb-type-caption-tracking); color: var(--sb-color-text-muted); font-weight: var(--sb-type-body-weight); }
-/* phone, step 1: three rows of 72, the circle 40, a hint under the word and a chevron at the end */
+/* phone, step 1: three rows of 72, the icon's place 40, a hint under the word and a chevron at the end */
 @media (max-width: 39.99em) {
   .sb-feedback__kinds { flex-direction: column; align-items: stretch; }
   .sb-feedback__kind {
-    min-block-size: 72px; padding: var(--sb-space-3); gap: var(--sb-space-3); border-radius: var(--sb-radius-container);
+    min-block-size: 72px; padding: var(--sb-space-3); gap: var(--sb-space-3);
     font: var(--sb-type-body-strong); letter-spacing: var(--sb-type-body-strong-tracking);
   }
   .sb-feedback__kind .sb-feedback__kind-icon { inline-size: 40px; block-size: 40px; }
@@ -3678,23 +3708,31 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
 
 @media (forced-colors: active) {
   .sb-menu[popover], .sb-tooltip[popover], dialog.sb-sheet { border-color: CanvasText; }
-  .sb-row:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) { border-inline-start-color: CanvasText; }
   .sb-command-palette__search:focus-within { outline-color: Highlight; }
   .sb-icon-button[aria-disabled="true"], .sb-tabs__tab[aria-disabled="true"] { color: GrayText; }
-  .sb-primary-action { border-color: ButtonText; }
-  .sb-site-nav a[aria-current="page"], .sb-language-switch a[aria-current="true"], .sb-language-switch__option > input:checked + span, .sb-bottom-nav__item[aria-current="page"],
-  .sb-bottom-nav__item[aria-current="page"]::before,
-  .sb-side-nav__item[aria-current="page"], .sb-tabs__tab[aria-selected="true"], .sb-toc a[aria-current],
-  .sb-card--item[aria-current="true"],
-  .sb-segmented__option > input:checked + .sb-segmented__face, .sb-progress__step[aria-current="step"],
+  :is(.sb-primary-action, .sb-secondary-action, .sb-danger-action) { border: var(--sb-border-width-hairline) solid ButtonText; }   /* a key is a fill, which the system takes away */
+  :is(.sb-primary-action, .sb-secondary-action, .sb-danger-action):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
+  /* the current place, a chosen option and „on“ are fills, which the system takes away: they take its own chosen pair */
+  .sb-site-nav a[aria-current="page"], .sb-language-switch a[aria-current="true"], .sb-language-switch__option > input:checked + span,
+  .sb-bottom-nav__item[aria-current="page"], .sb-side-nav__item[aria-current="page"], .sb-toc a[aria-current],
+  .sb-tabs__tab[aria-selected="true"], .sb-doc-tabs__tab[aria-selected="true"], .sb-pagination__page[aria-current="page"],
+  .sb-row:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]), .sb-progress__step[aria-current="step"],
+  .sb-segmented__option > input:checked + .sb-segmented__face, .sb-feedback__kind:has(> input:checked), .sb-chip[aria-pressed="true"],
+  .sb-icon-button[aria-pressed="true"], :is(.sb-secondary-action--compact, .sb-text-action--compact)[aria-pressed="true"],
+  .sb-switch[aria-checked="true"] .sb-switch__track, :is(.sb-checkbox, .sb-radio) > input:is(:checked, :indeterminate) {
+    forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText;
+  }
+  .sb-chip[aria-pressed="true"]::before { background: Highlight; }
+  .sb-doc-tabs__tab[aria-selected="true"] + .sb-doc-tabs__close { forced-color-adjust: none; color: HighlightText; }
+  .sb-switch[aria-checked="true"] .sb-switch__thumb { forced-color-adjust: none; background: HighlightText; color: Highlight; }
+  .sb-checkbox > input:is(:checked, :indeterminate)::after { border-color: HighlightText; }
+  .sb-radio > input:checked::after { background: HighlightText; }
+  .sb-card--item[aria-current="true"] { outline: var(--sb-border-width-strong) solid Highlight; }   /* a shadow is not drawn */
   .sb-note:target, .sb-note.is-active { border-color: CanvasText; }
-  .sb-chip[aria-pressed="true"]::before { border-color: CanvasText; }
-  .sb-switch[aria-checked="true"] .sb-switch__thumb, .sb-radio > input:checked::after { background: CanvasText; }
   .sb-field__control { border: 1px solid CanvasText; }
   .sb-category::before { background: CanvasText; }
   :is(.sb-callout-area, .sb-dialog__body)[data-sb-more] { background-image: linear-gradient(CanvasText, CanvasText); mask-image: none; }   /* the mark in the system's text colour, no fade */
   mark, .sb-mark { background: Mark; color: MarkText; border-block-end-color: MarkText; }
-  .sb-pagination__page[aria-current="page"] { border-color: CanvasText; }
   .sb-row[data-sb-state="drop-into"] { outline-color: Highlight; }
   .sb-row:is([data-sb-state="drop-before"], [data-sb-state="drop-after"])::after { border-color: Highlight; }
   .sb-board__column[data-sb-state="drop-into"] { outline-color: Highlight; }
@@ -3719,9 +3757,8 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
 .sb-progress__steps[data-sb-long] > .sb-progress__step { counter-increment: sb-step; }
 .sb-progress__steps[data-sb-long][data-sb-fit="short"] > .sb-progress__step::after { content: counter(sb-step); }
 .sb-progress__steps[data-sb-long][data-sb-fit="short"] > :is([data-sb-state="done"], [data-state="done"])::after { content: none; } /* its svg check stands instead of the number */
-/* D132: no opacity change; the offline ring remains readable. */
 .sb-avatar { position: relative; }
-.sb-avatar[data-sb-presence="offline"] { border-style: dashed; color: var(--sb-color-text-muted); }
+.sb-avatar[data-sb-presence="offline"] { color: var(--sb-color-text-muted); }   /* never an opacity (D132) */
 .sb-avatar__role { position: absolute; inset-block-end: calc(var(--sb-size-icon-sm) / -3); inset-inline-end: calc(var(--sb-size-icon-sm) / -3); inline-size: var(--sb-size-icon-sm); block-size: var(--sb-size-icon-sm); color: var(--sb-color-text); background: var(--sb-color-bg); border-radius: var(--sb-radius-pill); }
 /* the shield stands a third past the corner: in sb-avatars its avatar keeps that room at the end, so the 4 px gap starts
    after the shield. Alone, as at the start of a list row, it keeps none: the names share an edge */

@@ -1,7 +1,7 @@
 /* generated — do not edit.
  * sebaroDesign token contract 2.1 · draft "sebaro" · palette "sebaro"
  * source: systems/sebaro/tokens/tokens.json (sha256 c1207b7c5c9d5e7d)
- *         palettes/sebaro.json (sha256 5065269893bac8ab)
+ *         palettes/sebaro.json (sha256 07a1472fdf0e9b1e)
  * builder: tools/build_tokens.py 2.2.0 · spec: shared/TOKEN-CONTRACT.md
  */
 
@@ -179,8 +179,8 @@
   --sb-color-on-place-fill: #FFFFFF;
   --sb-color-track: #C6D2F6;
   --sb-color-outline-hidden: #00000000;
-  --sb-color-hover-fill: #E6ECFD;
-  --sb-color-pressed-fill: #DCE4FC;
+  --sb-color-hover-fill: #D6DFFA;
+  --sb-color-pressed-fill: #CBD6F7;
   --sb-color-light-calm-core: #2F5BFF66;
   --sb-color-light-calm-halo: #4F7CFF4D;
   --sb-color-light-calm-reach: #7F9FFF4D;
@@ -395,8 +395,8 @@
     --sb-color-on-place-fill: #FFFFFF;
     --sb-color-track: #2C376B;
     --sb-color-outline-hidden: #00000000;
-    --sb-color-hover-fill: #1D254B;
-    --sb-color-pressed-fill: #232C57;
+    --sb-color-hover-fill: #232C57;
+    --sb-color-pressed-fill: #2A3466;
     --sb-color-light-calm-core: #5C7DFF99;
     --sb-color-light-calm-halo: #2B4CE666;
     --sb-color-light-calm-reach: #1F3FC466;
@@ -611,8 +611,8 @@
   --sb-color-on-place-fill: #FFFFFF;
   --sb-color-track: #2C376B;
   --sb-color-outline-hidden: #00000000;
-  --sb-color-hover-fill: #1D254B;
-  --sb-color-pressed-fill: #232C57;
+  --sb-color-hover-fill: #232C57;
+  --sb-color-pressed-fill: #2A3466;
   --sb-color-light-calm-core: #5C7DFF99;
   --sb-color-light-calm-halo: #2B4CE666;
   --sb-color-light-calm-reach: #1F3FC466;
@@ -937,8 +937,8 @@
     --sb-color-on-place-fill: #FFFFFF;
     --sb-color-track: #C6D2F6;
     --sb-color-outline-hidden: #00000000;
-    --sb-color-hover-fill: #E6ECFD;
-    --sb-color-pressed-fill: #DCE4FC;
+    --sb-color-hover-fill: #D6DFFA;
+    --sb-color-pressed-fill: #CBD6F7;
     --sb-color-light-calm-core: #2F5BFF66;
     --sb-color-light-calm-halo: #4F7CFF4D;
     --sb-color-light-calm-reach: #7F9FFF4D;

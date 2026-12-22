@@ -131,6 +131,13 @@ def sha256_bytes(b: bytes) -> str:
 
 # the one gradient of the kit: the lit ground of the tile and of the launcher canvas
 GROUND_PAINTS = {f"url(#{GEO.ground_id(a)})": a for a in (False, True)}
+_GROUND_KEY = re.compile(rf"\b({GEO.GROUND_ID})-(?!canvas\b)[a-z0-9-]+")
+
+
+def plain_ground(text: str) -> str:
+    """An inline tile's ground carries its product in the id (sign_geometry.ground_id); a file of its own has no need."""
+    return _GROUND_KEY.sub(r"\1", text)
+
 
 _NAMED = {"black": (0, 0, 0, 1.0), "white": (255, 255, 255, 1.0)}
 
@@ -403,7 +410,7 @@ def parse_svg_subset(text: str, label: str, *, allow_current: bool = False, prec
                      fragment: bool = False) -> tuple[tuple | None, Group, list[str]]:
     """Parse the documented subset into a tree. Returns (viewBox, root group, warnings).
     Raises SvgSubsetError listing every problem found (fail loud, not first-error-only)."""
-    root = parse_xml(text, label)
+    root = parse_xml(plain_ground(text), label)
     problems: list[str] = []
     warnings: list[str] = []
     try:
@@ -800,12 +807,13 @@ def favicon_svg(sign: GEO.SizedGlyphs, strokes: GEO.StrokeMasters, tile: Tile, p
     return f'<svg xmlns="{SVG_NS}" viewBox="0 0 72 72" width="16" height="16"><title>{esc(name)}</title>{body}</svg>\n'
 
 
-def tile_svg(sign: GEO.SizedGlyphs, tile: Tile, name: str, *, small: bool = False,
+def tile_svg(sign: GEO.SizedGlyphs, tile: Tile, pid: str, name: str, *, small: bool = False,
              strokes: GEO.StrokeMasters | None = None) -> str:
     """The tile as the launcher shows it, 72 x 72, for app lists and headers: the base form for 32 px and above, with
     small the form below 32 px (1.2.0), the drawing of the favicon and of Android's sb_sign_<id>_small: the small
-    sign (`glyphSmall` where the declaration has one) with the stroke master of 16 px, a little larger."""
-    body = GEO.sign_tile(sign, tile.ground, tile.ink, tile.accent, tile.radius, small=small, grammar=strokes)
+    sign (`glyphSmall` where the declaration has one) with the stroke master of 16 px, a little larger. It is inlined
+    into pages, so its gradient carries the product's id."""
+    body = GEO.sign_tile(sign, tile.ground, tile.ink, tile.accent, tile.radius, small=small, grammar=strokes, key=pid)
     return (f'<svg xmlns="{SVG_NS}" viewBox="0 0 72 72" width="72" height="72" role="img">'
             f'<title>{esc(name)}</title>{body}</svg>\n')
 
@@ -1373,8 +1381,8 @@ def outputs(p: Product, tiles: Tiles, stamp: Stamp = Stamp()) -> dict[str, bytes
     if "web" in p.outputs or "desktop" in p.outputs:
         files["sign/sign.svg"] = sign_svg(sign, strokes, p.name)
         files["sign/sign-small.svg"] = sign_svg(sign, strokes, p.name, small=True)
-        files["sign/tile.svg"] = tile_svg(sign, tile, p.name)
-        files["sign/tile-small.svg"] = tile_svg(sign, tile, p.name, small=True, strokes=strokes)
+        files["sign/tile.svg"] = tile_svg(sign, tile, p.id, p.name)
+        files["sign/tile-small.svg"] = tile_svg(sign, tile, p.id, p.name, small=True, strokes=strokes)
         files["sign/product.css"] = product_css(p, tiles, stamp)
     files.update(raster_sources(p, tiles))
     files[NOTICE_NAME] = notice_md(p, sorted(files), stamp)

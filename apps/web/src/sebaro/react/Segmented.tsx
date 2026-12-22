@@ -11,12 +11,12 @@ type Props<T extends string> = {
   /** the chosen option; null while none is chosen yet */
   value: T | null;
   onChange(value: T): void;
-  /** the whole control: frame, separators and legend grey, the choice stays visible */
+  /** the whole control: options and legend grey, the choice stays visible */
   disabled?: boolean;
 };
 
 /**
- * A segmented control (sb-segmented): two to four short options of which one is chosen, side by side in one frame.
+ * A segmented control (sb-segmented): two to four short options of which one is chosen, side by side on one track.
  * Radio buttons in one named group, so the browser carries the keys: the arrow keys move the choice and skip a
  * disabled option. At large text sb-fit.js (js/sb-fit.js of the copy, where the page loads it) shows a select with the
  * same words instead; the radios stay the value.

@@ -89,9 +89,9 @@ parts come with the copy; what a product changes in its own code:
 - **The bar** (`SbAppFrame`): two or three places and „Menü“. Pass `onMenu` and show `SbSideMenu` with what the bar does
   not hold: further places, settings, about. `selectedIndex = -1` while such a place is open. Four places or one stop
   the app with a message.
-- **The add action**: `SbPrimaryActionModel(add = true)` stands beside the bar as a symbol; in a wide window and at large
-  text it shows its words. An action that cannot run yet: `waiting = true`, with what is missing as its `text` („Erst
-  Betrag eingeben“). Its strength is `light`: `Calm` while nothing presses, `Ready` as the standard.
+- **The add action**: `SbPrimaryActionModel(add = true)` stands beside the bar as a symbol; in a wide window and at
+  large text it shows its words. An action that cannot run yet: `waiting = true`, with what is missing as its `text`
+  („Erst Betrag eingeben“). Its strength is `light`: `Calm` while nothing presses, `Ready` as the standard.
 - **After saving a new entry** go back where the person came from and give that place's add action
   `SbActionState.Done` for `x.primaryActionDoneDwell` ms: the „+“ becomes a check in the strongest light. A toast names
   what was saved. A form that starts with one value gives it the focus, and the field stands first.
@@ -108,7 +108,16 @@ parts come with the copy; what a product changes in its own code:
   stored tone no more; nothing else is needed.
 - **Settings gain two switches**: the light of the main action and the side for the left hand (`SbAppearance.light`,
   `.leftHand`).
-- `sbCurrentEdge` and the 45° edge are gone: what is current is filled (`placeFill`, `onPlaceFill`).
+- `sbCurrentEdge` and the 45° edge are gone: what is current is filled (`placeFill`, `onPlaceFill`). The same fill
+  says chosen and on: `SbIconToggle`, `SbSwitchRow`, `SbCheckRow`, the radio rows, `SbSlider`, `SbValueTile`,
+  `SbSideMenu`. An own icon or text colour inside such a part goes out. An own control takes its colours from
+  `SbControlColors`.
+- **`SbCallout`** stands on a tile of its own; inside a card, an `SbGroup` or a sheet pass `tile = false`.
+- **`SbTimelineEntry` and `SbTimeRow`** draw no line unless told (`hairline = false` is the standard now) and stand in
+  an `SbGroup`. `SbClaimRows` and `SbCheckList` bring their tile: take an own card around them out.
+- **A key beside the main action** (`secondaryAction` of `SbScreen`, „Abbrechen“ of a busy action) takes the action's
+  height and a lighter fill by itself: take an own colour or height out.
+- `SbTemplateHairline` of the sample templates is gone: an app that copied a template puts the rows in `SbGroup`.
 
 **What to do on the web**
 
@@ -119,8 +128,18 @@ parts come with the copy; what a product changes in its own code:
   children of the `sb-view`.
 - **The tone is gone**: `sb-tone.js`, `data-sb-tone` and its choice. Take the script and the attribute out.
 - `data-sb-light="off"` and `data-sb-hand="left"` on the root carry the two new choices.
-- A line between `sb-section`s, between the rows of `sb-list`, `sb-meta-list` and `sb-stats` is gone. In a card, a
+- A line between `sb-section`s, between the rows of `sb-list`, `sb-meta-list`, `sb-stats`, `sb-faq`, `sb-changelog`,
+  `sb-timeline` and `sb-app-list` is gone; each stands on a tile, in an app list every app on its own. In a card, a
   dialog, a sheet, a menu or a pane of a window the last two have no tile of their own.
+- **Chosen, current and on are filled** in `place-fill`: rows of a tree, a window and a palette, tabs, the table of
+  contents, `sb-icon-button` with `aria-pressed="true"`, checkbox, radio and switch. An own colour of an icon, a
+  number or a mark inside them becomes `on-place-fill`. The open entry of a list beside its detail keeps the quiet
+  `control-fill`.
+- **`sb-table-wrap`, `sb-pager`, `sb-callout`** stand on a tile of their own: take an own card, frame or line around
+  them out.
+- **At large text on a phone** (a `sb-view--wide` below 19em) the action alone stays at the foot; its sentence and the Spur
+  run with the content. Own CSS that made the bottom block lower there goes out. A failure and a toast hold the block.
+- **A key beside `sb-primary-action`** gets the action's height and a lighter fill from the copy.
 - An action that waits: `data-sb-waiting`; calm light: `data-sb-light="calm"`; done: `data-sb-light="done"`.
 
 **Tokens**
@@ -129,13 +148,16 @@ parts come with the copy; what a product changes in its own code:
   `--sb-product-track` and `--sb-tile-<group>-track`, `--sb-x-sebaro-{light,fade,number,shape,track,primary-action}-*`.
 - Gone: `layer-line`, `primary-action-outline`, `danger-bevel`, `--sb-product-tile`, `--sb-product-glyph`,
   `--sb-tile-<group>` and `--sb-tile-<group>-glyph`, `--sb-tile-foot-*`, the group `system`.
-- `chart.bar-current` is `place-fill`.
+- `chart.bar-current` is `place-fill`. `hover-fill` and `pressed-fill` are bluer, so they show on a tile and on the
+  ground.
 
 **The app's icon and product files**
 
 - Every icon is blue with one part in the colour of its group. In `sebaro.product.json` that part of the glyph carries
   `"part": "accent"`. Without it the kit draws an all white sign. Then run `product_kit.py build --render`; the store
   pictures follow from it.
+- The ground in an inline tile has an id per product, `sb-ground-<product id>`: two products on one page no longer share
+  one. A page that renamed the id itself takes that out.
 - An app without its own icon ground falls back to the family's.
 
 **The words**

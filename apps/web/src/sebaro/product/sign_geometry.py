@@ -663,28 +663,29 @@ def ground_box(adaptive: bool) -> tuple[float, float, float, float]:
     return o + g["cx"] * TILE, o + g["cy"] * TILE, g["rx"] * TILE, g["ry"] * TILE
 
 
-def ground_defs(ground: dict, *, adaptive: bool = False) -> str:
-    """The gradient's definition. The id says which of the two drawings it belongs to, so both can stand in one page."""
+def ground_defs(ground: dict, *, adaptive: bool = False, key: str = "") -> str:
+    """The gradient's definition. The id says which of the two drawings it belongs to and, in a tile that is inlined into a
+    page, whose (`key`), so several can stand in one page."""
     cx, cy, rx, ry = ground_box(adaptive)
     stops = zip((0, GROUND_LIGHT["middle"], 1), (ground[k] for k in GROUND_STOPS))
-    return (f'<defs><radialGradient id="{ground_id(adaptive)}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" '
+    return (f'<defs><radialGradient id="{ground_id(adaptive, key)}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" '
             f'gradientTransform="translate({fmt(cx)} {fmt(cy)}) scale({fmt(rx)} {fmt(ry)})">'
             + "".join(f'<stop offset="{fmt(o)}" stop-color="{c}"/>' for o, c in stops) + "</radialGradient></defs>")
 
 
-def ground_id(adaptive: bool) -> str:
-    return GROUND_ID + ("-canvas" if adaptive else "")
+def ground_id(adaptive: bool, key: str = "") -> str:
+    return GROUND_ID + ("-canvas" if adaptive else "") + (f"-{key}" if key else "")
 
 
-def ground_elements(ground: dict, *, adaptive: bool = False, radius: float = 0.0) -> str:
+def ground_elements(ground: dict, *, adaptive: bool = False, radius: float = 0.0, key: str = "") -> str:
     """The lit ground: full bleed on the launcher canvas, or the tile with its corners. The colour behind the url() is
-    for icons inlined in one page: they share the id, and a browser that finds the first one in a hidden subtree
-    paints none of them (Chromium, Firefox)."""
+    for an icon inlined twice in one page: both share the id, and a browser that finds the first one in a hidden
+    subtree paints neither (Chromium, Firefox)."""
     edge = CANVAS if adaptive else TILE
     corner = f' rx="{fmt(radius * TILE, 4)}"' if radius and not adaptive else ""
     fallback = ground["middle"]
-    return (ground_defs(ground, adaptive=adaptive)
-            + f'<rect width="{edge}" height="{edge}"{corner} fill="url(#{ground_id(adaptive)}) {fallback}"/>')
+    return (ground_defs(ground, adaptive=adaptive, key=key)
+            + f'<rect width="{edge}" height="{edge}"{corner} fill="url(#{ground_id(adaptive, key)}) {fallback}"/>')
 
 
 def sign_elements(p: SizedGlyphs | Glyph, colour: str, accent: str | None = None, *, small: bool = False,
@@ -698,7 +699,7 @@ def sign_elements(p: SizedGlyphs | Glyph, colour: str, accent: str | None = None
 
 
 def sign_tile(p: SizedGlyphs | Glyph, ground: dict, ink: str, accent: str | None, radius: float, *, small: bool = False,
-              grammar: StrokeMasters | None = None) -> str:
-    """The whole app icon as a 72-unit tile."""
-    return (ground_elements(ground, radius=radius)
+              grammar: StrokeMasters | None = None, key: str = "") -> str:
+    """The whole app icon as a 72-unit tile; `key` names the gradient of one that is inlined into a page."""
+    return (ground_elements(ground, radius=radius, key=key)
             + sign_elements(p, ink, accent, small=small, grammar=grammar))
