@@ -17,7 +17,7 @@ Das Aussehen von RetroBeam kommt aus dem Designsystem sebaro, Fassung v5 (seit 2
 - **Eine Hauptaktion je Ansicht**, unten rechts, am Handy über die Breite, nie in einem Dialog. Moderation: „Weiter: <nächste Phase>“. Teilnehmende: „Ich bin fertig“, am Handy beim Schreiben „Notiz schreiben“. Ergebnis: „Ergebnis sichern“.
 - **Das Licht** dahinter ist ruhig, solange noch jemand offen ist, sonst bereit, und nach einem Erfolg kurz „geschafft“. Wer trotzdem weitergeht, wird gefragt (`ContinueDialog`). Die eigene Person zählt dabei nicht als offen.
 - **Eine Spur je Ansicht:** „x von y fertig“, beim Vorstellen „x von y waren dran“ (`RoundSpur`). Nur dort und im Zeichen steht die Farbe der App. Auf anonymen Boards gibt es beim Vorstellen keine.
-- **Einzelnes löschen geht sofort**, mit „Rückgängig“ in einer Meldung, die mindestens 10 s steht. Der Server hält das Gelöschte 5 Minuten im Speicher und stellt es mit Stimmen, Reaktionen und Gruppe wieder her. Spalte und Board fragen vorher.
+- **Einzelnes löschen geht sofort**, mit „Rückgängig“ in einer Meldung, die mindestens 10 s steht. Der Server behält das Gelöschte höchstens 5 Minuten im Speicher des Boards (je Person die letzten 10), löscht es dann und stellt es mit Stimmen, Reaktionen und Gruppe wieder her. Spalte und Board fragen vorher.
 - **Einstellungen:** „Licht am Hauptknopf“, „Hauptknopf links“ und „Bewegung immer reduzieren“ gelten auf diesem Gerät (`lib/appearance.ts`).
 - **Wohin Daten gehen**, steht an einer Aktion nur, wenn sie das Gerät verlassen.
 
