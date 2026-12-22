@@ -488,6 +488,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
     & .sb-primary-action {
       position: sticky; inset-block-end: max(var(--sb-space-1), env(safe-area-inset-bottom)); z-index: var(--sb-layer-sticky);
       box-sizing: border-box; inline-size: auto; margin: var(--sb-space-3);
+      --sb-under-action: 0 12px 12px 6px var(--sb-color-bg);   /* the ground beside its round corners and under it: no words show through */
     }
   }
 }
@@ -723,7 +724,8 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   --sb-light-core: var(--sb-color-light-ready-core); --sb-light-halo: var(--sb-color-light-ready-halo);
   box-shadow:
     0 0 var(--sb-x-sebaro-light-ready-core-blur) var(--sb-x-sebaro-light-ready-core-spread) var(--sb-light-core),
-    0 0 var(--sb-x-sebaro-light-ready-halo-blur) var(--sb-x-sebaro-light-ready-halo-spread) var(--sb-light-halo);
+    0 0 var(--sb-x-sebaro-light-ready-halo-blur) var(--sb-x-sebaro-light-ready-halo-spread) var(--sb-light-halo),
+    var(--sb-under-action, 0 0 transparent);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard), box-shadow var(--sb-motion-duration-long) var(--sb-motion-easing-standard);
 }
 /* the light's three strengths: ready (the default), calm while nothing presses, done for a moment after a success.
@@ -731,12 +733,14 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-primary-action[data-sb-light="calm"] {
   box-shadow:
     0 0 var(--sb-x-sebaro-light-calm-core-blur) var(--sb-x-sebaro-light-calm-core-spread) var(--sb-color-light-calm-core),
-    0 0 var(--sb-x-sebaro-light-calm-halo-blur) var(--sb-x-sebaro-light-calm-halo-spread) var(--sb-color-light-calm-halo);
+    0 0 var(--sb-x-sebaro-light-calm-halo-blur) var(--sb-x-sebaro-light-calm-halo-spread) var(--sb-color-light-calm-halo),
+    var(--sb-under-action, 0 0 transparent);
 }
 .sb-primary-action:is([data-sb-light="done"], [data-sb-state="done"]) {
   box-shadow:
     0 0 var(--sb-x-sebaro-light-done-core-blur) var(--sb-x-sebaro-light-done-core-spread) var(--sb-color-light-done-core),
-    0 0 var(--sb-x-sebaro-light-done-halo-blur) var(--sb-x-sebaro-light-done-halo-spread) var(--sb-color-light-done-halo);
+    0 0 var(--sb-x-sebaro-light-done-halo-blur) var(--sb-x-sebaro-light-done-halo-spread) var(--sb-color-light-done-halo),
+    var(--sb-under-action, 0 0 transparent);
 }
 /* the wide light belongs to the ground of the view, so it can never lie over a tile. It stands under the action:
    in the middle on a phone, at the end of a wide view */
@@ -760,7 +764,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   :is(.sb-view, .sb-app-frame__pane):has(.sb-bottom-nav):has(.sb-primary-action--add) { --sb-light-x: calc(100% - var(--sb-space-3) - var(--sb-x-sebaro-primary-action-height) / 2); }
   :root[data-sb-hand="left"] :is(.sb-view, .sb-app-frame__pane):has(.sb-bottom-nav):has(.sb-primary-action--add) { --sb-light-x: calc(var(--sb-space-3) + var(--sb-x-sebaro-primary-action-height) / 2); }
 }
-:root[data-sb-light="off"] .sb-primary-action, .sb-primary-action[data-sb-light="off"] { box-shadow: none; }
+:root[data-sb-light="off"] .sb-primary-action, .sb-primary-action[data-sb-light="off"] { box-shadow: var(--sb-under-action, none); }
 :root[data-sb-light="off"] :is(.sb-view, .sb-app-frame__pane) { --sb-ground-light-image: none; background-image: none; }
 /* the light lies behind what stands beside the action, never over it: in a row of actions every other child stands over
    the action, however deep the action's own slot is; the row itself lies under the text above it. A key beside the action
@@ -772,13 +776,13 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 :is(.sb-section__actions, .sb-form-grid__actions, .sb-opening__zone):has(.sb-primary-action), .sb-bottom-block > .sb-primary-action-bar { position: relative; z-index: -1; }
 /* waiting: a pale key whose own words name what is missing. It stays pressable and leads there; no light */
 .sb-primary-action[data-sb-waiting], .sb-primary-action[data-sb-waiting]:is(:hover, :active, .is-hover, .is-pressed) {
-  background: var(--sb-color-control-fill); color: var(--sb-color-text-muted); box-shadow: none;
+  background: var(--sb-color-control-fill); color: var(--sb-color-text-muted); box-shadow: var(--sb-under-action, none);
 }
 .sb-primary-action:hover, .sb-primary-action.is-hover { background: var(--sb-color-primary-action-hover); }
 .sb-primary-action:active, .sb-primary-action.is-pressed { background: var(--sb-color-primary-action-pressed); }
-.sb-primary-action:visited { color: var(--sb-color-on-primary-action); }
+a.sb-primary-action { color: var(--sb-color-on-primary-action); }   /* as strong as a:hover above, so a link keeps its words in every state */
 .sb-primary-action:disabled, .sb-primary-action[aria-disabled="true"] {
-  background: var(--sb-color-control-fill); color: var(--sb-color-text-muted); box-shadow: none; cursor: not-allowed;
+  background: var(--sb-color-control-fill); color: var(--sb-color-text-muted); box-shadow: var(--sb-under-action, none); cursor: not-allowed;
 }
 .sb-primary-action[aria-busy="true"] { cursor: progress; }
 .sb-primary-action .sb-icon { inline-size: var(--sb-size-icon-lg); block-size: var(--sb-size-icon-lg); }
