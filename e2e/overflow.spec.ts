@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext } from "./helpers.js";
 
 // No page may scroll sideways — at a phone width, on a desktop, and at a
 // phone width with the text doubled, the way a reader with large text sees it
-// (sebaro D100 (5), docs/sebaro-umbau.md §4.2 gate G10). mobile.spec.ts walks
+// (sebaro D100 (5)). mobile.spec.ts walks
 // the board through every phase at 390 px; this checks the views at all three
-// sizes. A view that does not pass yet is listed in KNOWN with the stage that
-// rebuilds it, and runs as test.fixme until then.
+// sizes. A view that does not pass yet is listed in KNOWN with the reason
+// and runs as test.fixme until then.
 const SIZES = [
   { name: "390", width: 390, height: 844, fontSize: "100%" },
   { name: "1440", width: 1440, height: 900, fontSize: "100%" },
@@ -80,10 +80,8 @@ for (const size of SIZES) {
     await expect(page.getByTestId("roster-item").first()).toBeVisible();
     expect(await sideways(page, size.fontSize)).toBeLessThanOrEqual(0);
 
-    await page.getByTestId("phase-next").click();
-    await expect(page.getByTestId("phase-compact")).toContainText(
-      /write|schreiben/i,
-    );
+    await moveOn(page);
+    await expect(currentPhase(page)).toContainText(/write|schreiben/i);
     expect(await sideways(page, size.fontSize)).toBeLessThanOrEqual(0);
     await context.close();
   });

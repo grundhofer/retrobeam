@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext } from "./helpers.js";
 
 test("facilitator chooses optional phases before the retro starts", async ({
   browser,
@@ -33,19 +33,19 @@ test("facilitator chooses optional phases before the retro starts", async ({
 
   // Start, rewind once, and prove that the chosen agenda cannot be changed
   // after the retro has begun.
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await page.getByTestId("phase-back").click();
   await expect(page.getByTestId("phase-plan-vote")).toBeDisabled();
 
   // The configured sequence is lobby -> write -> present -> discuss -> done.
-  await page.getByTestId("phase-next").click();
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
+  await moveOn(page);
   await expect(page.getByTestId("phase-next")).toContainText(
     /discuss|diskutieren/i,
   );
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await expect(page.getByTestId("phase-next")).toContainText(/finish|beenden/i);
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await expect(page.getByTestId("phase-next")).toHaveCount(0);
 
   await context.close();
@@ -104,7 +104,7 @@ test("check-in icebreaker, agreements, and anonymous ROTI", async ({
   await expect(ben.getByText("Cameras on, phones away.")).toHaveCount(0);
 
   // First "next" presents the prepared check-in to everyone.
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByTestId("icebreaker-question")).toBeVisible();
   await expect(ben.getByTestId("icebreaker-question")).toBeVisible();
   const question = (
@@ -117,7 +117,7 @@ test("check-in icebreaker, agreements, and anonymous ROTI", async ({
 
   // Walk to the close phase (write → present → group → vote → discuss →
   // close).
-  for (let i = 0; i < 6; i++) await anna.getByTestId("phase-next").click();
+  for (let i = 0; i < 6; i++) await moveOn(anna);
   await expect(anna.getByTestId("roti-poll")).toBeVisible();
   await expect(ben.getByTestId("roti-poll")).toBeVisible();
 
@@ -138,7 +138,7 @@ test("check-in icebreaker, agreements, and anonymous ROTI", async ({
   await expect(ben.getByTestId("roti-5")).not.toBeChecked();
 
   // Closing the retro publishes the result once — (5 + 3 + 4) / 3 = 4.
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByTestId("roti-result")).toContainText("4");
   await expect(ben.getByTestId("roti-result")).toContainText("4");
 

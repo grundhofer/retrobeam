@@ -8,7 +8,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext, openComposer } from "./helpers.js";
 import { join } from "./visual-helpers.js";
 
 // The before/after picture report for UI changes (.github/workflows/visual.yml).
@@ -117,9 +117,7 @@ test("board through every phase", async ({ browser }) => {
     [ben, 2, "Flaky pipeline in the integration stage"],
     [ben, 2, "Keep the short stand-ups"],
   ] as const) {
-    const composer = page
-      .getByPlaceholder(/write a note|notiz schreiben/i)
-      .nth(column);
+    const composer = await openComposer(page, column);
     await composer.fill(text);
     await composer.press("Enter");
     await expect(page.getByText(text)).toBeVisible();
@@ -170,7 +168,7 @@ test("board through every phase", async ({ browser }) => {
   await step(anna, ben, /close|abschluss/i);
   await shoot(anna, "board-close");
 
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByTestId("results-header")).toBeVisible();
   await expect(ben.getByTestId("results-header")).toBeVisible();
   await shoot(anna, "board-results");
@@ -180,7 +178,7 @@ test("board through every phase", async ({ browser }) => {
 
 // One phase forward, and wait until BOTH screens show it (as in mobile.spec).
 async function step(anna: Page, ben: Page, phase: RegExp): Promise<void> {
-  await anna.getByTestId("phase-next").click();
-  await expect(anna.getByTestId("phase-compact")).toContainText(phase);
-  await expect(ben.getByTestId("phase-compact")).toContainText(phase);
+  await moveOn(anna);
+  await expect(currentPhase(anna)).toContainText(phase);
+  await expect(currentPhase(ben)).toContainText(phase);
 }

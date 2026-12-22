@@ -3,14 +3,13 @@
 
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { waivers } from "./a11y-waivers.js";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext } from "./helpers.js";
 
 // axe-core (WCAG 2.0/2.1/2.2 A and AA) on every view, light and dark, at a
-// phone and a desktop width (docs/sebaro-umbau.md §4.2, gate G9). The same
+// phone and a desktop width. The same
 // axe version and waiver fields as the sebaro guide's check, so one finding
 // reads the same in both places. A violation fails unless e2e/a11y-waivers.ts
-// names it with a reason: the state before the sebaro move, going away view
-// by view, or a trade-off decided under sebaro D103. Chromium only: axe's verdicts are the
+// names it with a reason: a trade-off decided under sebaro D103. Chromium only: axe's verdicts are the
 // engine's computed styles, and one engine keeps the waivers comparable.
 //
 // The script is loaded by path (relative to the repo root, where Playwright
@@ -29,14 +28,8 @@ test.skip(
   "axe runs in one engine",
 );
 
-// On the sebaro-umbau branch, from stage 2c on, sebaro.css styles every view
-// before the view itself has moved to sebaro: a button or link no longer
-// keeps Tailwind's colour and size, and in dark mode the not yet converted
-// zinc surfaces stay light under light text (docs/sebaro-umbau.md §5.3,
-// §5.4). Each view still waiting for its stage is listed here with that stage
-// and runs as test.fixme; the stage takes it out, and from then on axe must
-// pass there (owner decision of 2026-11-02). The waiver list is not used for
-// this, and the list must be empty before the final merge to main.
+// A view that does not pass yet is listed here with the reason and runs as
+// test.fixme; the list stays empty on main.
 const KNOWN: Record<string, string> = {};
 const known = (...names: string[]) =>
   names
@@ -196,10 +189,8 @@ test("axe: board lobby", async ({ browser }) => {
 test("axe: board write", async ({ browser }) => {
   test.fixme(known("board-write") !== "", known("board-write"));
   const { context, page } = await joinedBoard(browser);
-  await page.getByTestId("phase-next").click();
-  await expect(page.getByTestId("phase-compact")).toContainText(
-    /write|schreiben/i,
-  );
+  await moveOn(page);
+  await expect(currentPhase(page)).toContainText(/write|schreiben/i);
   expect(await audit(page, "board-write")).toEqual([]);
   await context.close();
 });
@@ -227,7 +218,7 @@ test("axe: canvas arrange panel", async ({ browser }) => {
   await page.getByRole("textbox").fill("Anna");
   await page.getByRole("button", { name: /^(join|beitreten)$/i }).click();
   await expect(page.getByTestId("roster-item").first()).toBeVisible();
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await page.getByTestId("canvas-add-note").click();
   await page.getByRole("menuitem").first().click();
   await page.getByTestId("canvas-composer").fill("Deploys are slow");

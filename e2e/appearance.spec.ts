@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext } from "./helpers.js";
 
 // sebaro's display choices, live from stage 6b (spec/03 §6.6, spec/09 §6):
 // „Hell oder Dunkel“ as the website header's button and, on the board (round
@@ -111,8 +111,8 @@ test("„Bewegung immer reduzieren“ stills the wheel as the system setting doe
 
   // Back on the board, two phases on, the wheel names the person at once.
   await page.getByTestId("settings-back").click();
-  await page.getByTestId("phase-next").click();
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
+  await moveOn(page);
   await page.getByTestId("spin-button").click();
   await expect(page.getByTestId("wheel-winner")).toBeVisible();
   await expect(page.getByTestId("wheel")).toHaveCount(0);

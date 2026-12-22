@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext, openComposer } from "./helpers.js";
 
 // Plan stage 5a: the board's action zone is sticky at the foot of the view,
 // so on a phone it must never sit over the field someone is typing in, and the
@@ -46,13 +46,13 @@ test("on a phone the focused field and the primary action stay in view", async (
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await page.getByRole("textbox").fill("Anna");
   await page.getByRole("button", { name: /^(join|beitreten)$/i }).click();
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
 
-  // The last column's composer, far down the page on a phone.
-  const composer = page
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .last();
-  await composer.focus();
+  // The last column's field, at the end of the swiped columns on a phone.
+  const composer = await openComposer(
+    page,
+    (await page.locator("[data-compose]").count()) - 1,
+  );
   await expect(composer).toBeFocused();
   await page.setViewportSize(WITH_KEYBOARD);
   // A phone brings the focused field into view as its keyboard comes up, and

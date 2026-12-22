@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext, openComposer } from "./helpers.js";
 
 // The group phase (owner, 2026-11-20, after a test retro): between presenting
 // and voting, everyone sorts the cards into topics, so the room votes on
@@ -33,28 +33,24 @@ test("everyone stacks cards into topics before the vote", async ({
   await ben.getByRole("button", { name: /^(join|beitreten)$/i }).click();
   await expect(anna.getByTestId("roster-item")).toHaveCount(2);
 
-  await anna.getByTestId("phase-next").click(); // write
+  await moveOn(anna); // write
   for (const [who, text] of [
     [anna, "Flaky CI"],
     [ben, "CI is red again"],
   ] as const) {
-    const composer = who.getByPlaceholder(/write a note|notiz schreiben/i);
-    await composer.first().fill(text);
-    await composer.first().press("Enter");
+    const composer = await openComposer(who);
+    await composer.fill(text);
+    await composer.press("Enter");
     await expect(who.getByText(text)).toBeVisible();
   }
-  await anna.getByTestId("phase-next").click(); // present
-  await anna.getByTestId("phase-next").click(); // group
-  await expect(ben.getByTestId("phase-compact")).toContainText(
-    /group|gruppieren/i,
-  );
+  await moveOn(anna); // present
+  await moveOn(anna); // group
+  await expect(currentPhase(ben)).toContainText(/group|gruppieren/i);
   await expect(ben.getByTestId("action-zone")).toContainText(
     /onto each other|aufeinander/i,
   );
   // Sorting, not writing.
-  await expect(
-    ben.getByPlaceholder(/write a note|notiz schreiben/i),
-  ).toHaveCount(0);
+  await expect(ben.locator("[data-compose]")).toHaveCount(0);
 
   const annasCard = ben
     .getByTestId("note-card")
@@ -72,10 +68,8 @@ test("everyone stacks cards into topics before the vote", async ({
   }
 
   // The vote: one topic to vote on, and nothing to rearrange any more.
-  await anna.getByTestId("phase-next").click();
-  await expect(ben.getByTestId("phase-compact")).toContainText(
-    /vote|abstimmen/i,
-  );
+  await moveOn(anna);
+  await expect(currentPhase(ben)).toContainText(/vote|abstimmen/i);
   await expect(ben.getByTestId("vote-plus")).toHaveCount(1);
   await expect(ben.getByTestId("note-arrange-toggle")).toHaveCount(0);
 

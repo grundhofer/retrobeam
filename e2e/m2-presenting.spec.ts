@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext, openComposer } from "./helpers.js";
 
 // M2 acceptance: the wheel picks the same person on every screen, rotates
 // without repeats until everyone presented, grouping syncs, handoff works.
@@ -27,20 +27,16 @@ test("wheel rotation, presenter focus, grouping and handoff", async ({
   await expect(anna.getByTestId("roster-item")).toHaveCount(2);
 
   // Write phase: each writes a duplicate-ish point.
-  await anna.getByTestId("phase-next").click();
-  const annaComposer = anna
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  await moveOn(anna);
+  const annaComposer = await openComposer(anna);
   await annaComposer.fill("Deploys are slow");
   await annaComposer.press("Enter");
-  const benComposer = ben
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  const benComposer = await openComposer(ben);
   await benComposer.fill("Deploys take forever");
   await benComposer.press("Enter");
 
   // Present phase: the wheel appears.
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByTestId("spin-button")).toBeVisible();
   await expect(ben.getByTestId("spin-button")).toHaveCount(0); // members don't spin
 
@@ -165,21 +161,17 @@ test("focus mode walks the presenter's cards on every screen", async ({
   await join(ben, "Ben");
 
   // Anna writes two cards; Ben writes one, so the rotation has two people.
-  await anna.getByTestId("phase-next").click();
-  const annaComposer = anna
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  await moveOn(anna);
+  const annaComposer = await openComposer(anna);
   await annaComposer.fill("First card");
   await annaComposer.press("Enter");
   await annaComposer.fill("Second card");
   await annaComposer.press("Enter");
-  const benComposer = ben
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  const benComposer = await openComposer(ben);
   await benComposer.fill("Ben's only card");
   await benComposer.press("Enter");
 
-  await anna.getByTestId("phase-next").click(); // present
+  await moveOn(anna); // present
   await anna.getByTestId("focus-mode-toggle").click();
   // Members see the state too — otherwise "where did the cards go?" has no
   // answer on screen.
@@ -249,22 +241,20 @@ test("focus mode holds a stage between people and the draw spoils nothing", asyn
   await cara.goto(boardUrl);
   await join(cara, "Cara");
 
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   const people = [
     [anna, "Anna's card"],
     [ben, "Ben's card"],
     [cara, "Cara's card"],
   ] as const;
   for (const [page, text] of people) {
-    const composer = page
-      .getByPlaceholder(/write a note|notiz schreiben/i)
-      .first();
+    const composer = await openComposer(page);
     await composer.fill(text);
     await composer.press("Enter");
     await composer.fill(`${text} two`);
     await composer.press("Enter");
   }
-  await anna.getByTestId("phase-next").click(); // present
+  await moveOn(anna); // present
   await anna.getByTestId("focus-mode-toggle").click();
 
   // Before the first draw: the stage, not the board.

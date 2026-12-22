@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext, openComposer } from "./helpers.js";
 
 // A board on a phone, walked through every phase as facilitator and member.
 // Every board page used to be ~588px wide at 390: the page scrolled sideways,
@@ -38,7 +38,7 @@ test("board fits a phone", async ({ browser }) => {
   await expect(anna.getByTestId("roster-item")).toHaveCount(2);
 
   // Lobby. The phone gets the compact step line instead of the phase row.
-  await expect(anna.getByTestId("phase-compact")).toBeVisible();
+  await expect(currentPhase(anna)).toBeVisible();
   await expectFits(anna, ben, "lobby");
 
   // The menu on screen, and every export option reachable in its dialog.
@@ -69,9 +69,7 @@ test("board fits a phone", async ({ browser }) => {
     [anna, "Deploys are slow on Fridays"],
     [ben, "Flaky pipeline in the integration stage"],
   ] as const) {
-    const composer = page
-      .getByPlaceholder(/write a note|notiz schreiben/i)
-      .first();
+    const composer = await openComposer(page);
     await composer.fill(text);
     await composer.press("Enter");
   }
@@ -135,9 +133,9 @@ test("board fits a phone", async ({ browser }) => {
 
   // Finishing is the bottom key, on the phone too.
   await expectOnScreen(anna.getByTestId("phase-next"));
-  await anna.getByTestId("phase-next").click();
-  await expect(anna.getByTestId("phase-compact")).toContainText(/done|fertig/i);
-  await expect(ben.getByTestId("phase-compact")).toContainText(/done|fertig/i);
+  await moveOn(anna);
+  await expect(currentPhase(anna)).toContainText(/done|fertig/i);
+  await expect(currentPhase(ben)).toContainText(/done|fertig/i);
   await expectFits(anna, ben, "done");
   // Nobody joins a finished retro to take part.
   await expect(anna.getByTestId("invite-button")).toHaveCount(0);
@@ -210,9 +208,9 @@ async function openPanel(page: Page, trigger: string, panel: string) {
 
 // One phase forward, and wait until BOTH screens show it.
 async function step(anna: Page, ben: Page, phase: RegExp) {
-  await anna.getByTestId("phase-next").click();
-  await expect(anna.getByTestId("phase-compact")).toContainText(phase);
-  await expect(ben.getByTestId("phase-compact")).toContainText(phase);
+  await moveOn(anna);
+  await expect(currentPhase(anna)).toContainText(phase);
+  await expect(currentPhase(ben)).toContainText(phase);
 }
 
 async function join(page: Page, name: string): Promise<void> {

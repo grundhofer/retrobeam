@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext } from "./helpers.js";
 
 // The board's columns in sebaro (plan stage 5g): each column's „Mehr“ with
 // its deletion asking first, and on a phone the swipe layout with its
@@ -18,10 +18,8 @@ async function board(page: Page): Promise<void> {
   await page.getByRole("textbox").fill("Anna");
   await page.getByRole("button", { name: /^(join|beitreten)$/i }).click();
   await expect(page.getByTestId("roster-item").first()).toBeVisible();
-  await page.getByTestId("phase-next").click();
-  await expect(page.getByTestId("phase-compact")).toContainText(
-    /write|schreiben/i,
-  );
+  await moveOn(page);
+  await expect(currentPhase(page)).toContainText(/write|schreiben/i);
 }
 
 test("a column is deleted only after asking", async ({ browser }) => {
@@ -72,10 +70,12 @@ test("on a phone the columns are swiped, with a bar that says where you are", as
 });
 
 // A member's one primary action is „Ich bin fertig“ (sebaro spec/03 §2, D39;
-// owner, 2026-11-07), at the bottom on a phone and on a desktop alike; the
-// facilitator keeps „Weiter: …“ there and their ready key in the rail.
+// owner, 2026-11-07), at the bottom; on a phone, while writing, it is „Notiz
+// schreiben“ (owner, 2026-12), and the ready key stands above the board. The
+// facilitator has „Weiter: …“ at the bottom at every width.
 for (const width of [390, 1280]) {
-  test(`a member's primary action is „I'm done“ at ${width} px`, async ({
+  const phone = width < 640;
+  test(`a member's primary action is „${phone ? "Write a note" : "I'm done"}“ at ${width} px`, async ({
     browser,
   }) => {
     const annaContext = await newContext(browser, {
@@ -100,9 +100,20 @@ for (const width of [390, 1280]) {
     await ben.getByRole("textbox").fill("Ben");
     await ben.getByRole("button", { name: /^(join|beitreten)$/i }).click();
     await expect(zone(ben)).toHaveCount(1);
-    const done = zone(ben);
+    const done = ben.getByTestId("ready-toggle");
     await expect(done).toHaveText(/^(I'm done|Ich bin fertig)$/);
-    await expect(done).toHaveAttribute("data-testid", "ready-toggle");
+    if (phone) {
+      await expect(done).toHaveClass(/sb-secondary-action/);
+      await expect(zone(ben)).toHaveText(/^(Write a note|Notiz schreiben)$/);
+      // It opens the field of the column in view and puts the cursor there.
+      await zone(ben).click();
+      await expect(ben.getByTestId(/^composer-/)).toBeFocused();
+      await ben.keyboard.type("Deploys are slow");
+      await ben.keyboard.press("Enter");
+      await expect(ben.getByTestId("note-card")).toHaveCount(1);
+    } else {
+      await expect(zone(ben)).toHaveAttribute("data-testid", "ready-toggle");
+    }
     await done.click();
     await expect(done).toHaveAttribute("aria-pressed", "true");
     await expect(anna.getByTestId("ready-count")).toContainText(/1 (of|von) 2/);

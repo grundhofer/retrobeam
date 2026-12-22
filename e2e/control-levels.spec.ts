@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext, openComposer } from "./helpers.js";
 import { join } from "./visual-helpers.js";
 
 // The three control levels (sebaro D143 (7), D144 (6), round 7): at most one
@@ -150,17 +150,17 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
     [/discuss|diskutieren/i, "discuss"],
     [/close|abschluss/i, "close"],
   ] as const) {
-    await anna.getByTestId("phase-next").click();
-    await expect(anna.getByTestId("phase-compact")).toContainText(phase);
-    await expect(ben.getByTestId("phase-compact")).toContainText(phase);
+    await moveOn(anna);
+    await expect(currentPhase(anna)).toContainText(phase);
+    await expect(currentPhase(ben)).toContainText(phase);
     if (name === "write") {
       for (const [who, text] of [
         [anna, "Deploys are slow on Fridays"],
         [ben, "Keep the short stand-ups"],
       ] as const) {
-        const composer = who.getByPlaceholder(/write a note|notiz schreiben/i);
-        await composer.first().fill(text);
-        await composer.first().press("Enter");
+        const composer = await openComposer(who);
+        await composer.fill(text);
+        await composer.press("Enter");
         await expect(who.getByText(text)).toBeVisible();
       }
     }
@@ -220,7 +220,7 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
     }
   }
 
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByTestId("results-header")).toBeVisible();
   await expect(ben.getByTestId("results-header")).toBeVisible();
   found.push(...(await levels(anna, "results")));
@@ -243,7 +243,7 @@ test("the canvas keeps one outlined action per area", async ({ browser }) => {
     .click();
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await join(page, "Anna");
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await expect(page.getByTestId("canvas-viewport")).toBeVisible();
   // The canvas is drawn from 640 px on; under it the zones are columns.
   const found = await levels(page, "canvas", async (width) => {

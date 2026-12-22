@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext, openComposer } from "./helpers.js";
 
 // Canvas mode: create a freeform board, add a note by double-clicking empty
 // space, then flip live to columns and confirm the note survives.
@@ -27,10 +27,10 @@ test("canvas layout: freeform zones, add-by-double-click, and the live switch", 
   await join(ben, "Ben");
 
   // Start the retro → the write phase renders the CANVAS (zones), not columns.
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   const zones = page.getByTestId(/^zone-/);
   await expect(zones.first()).toBeVisible();
-  await expect(page.getByTestId(/^composer-/)).toHaveCount(0);
+  await expect(page.locator("[data-compose]")).toHaveCount(0);
   // The canvas keeps only its zoom controls; auto-tidy was removed.
   await expect(page.getByTestId("canvas-tidy")).toHaveCount(0);
   await expect(page.getByTestId("canvas-viewport")).toBeVisible();
@@ -78,14 +78,14 @@ test("canvas layout: freeform zones, add-by-double-click, and the live switch", 
   await ben.keyboard.press("Escape");
   await expect(panel).toBeHidden();
 
-  // Flip live to columns in the settings view → back on the board the column
-  // composer returns and the note is still there (positions are ignored, not
+  // Flip live to columns in the settings view → back on the board the columns
+  // return and the note is still there (positions are ignored, not
   // lost). The view is a child route: the socket stays, nobody goes offline.
   await page.getByTestId("board-menu").click();
   await page.getByTestId("menu-settings").click();
   await page.getByTestId("layout-columns").click();
   await page.getByTestId("settings-back").click();
-  await expect(page.getByTestId(/^composer-/).first()).toBeVisible();
+  await expect(page.locator("[data-compose]").first()).toBeVisible();
   await expect(page.getByText("Freeform idea")).toBeVisible();
 
   await benContext.close();
@@ -106,7 +106,7 @@ test("canvas layout: a card moves by keyboard alone", async ({ browser }) => {
     .click();
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await join(page, "Anna");
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
 
   const zones = page.getByTestId(/^zone-/);
   await expect(zones.nth(1)).toBeVisible();
@@ -190,7 +190,7 @@ test("canvas layout: the facilitator moves and sizes a zone by keyboard alone", 
     .click();
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await join(page, "Anna");
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
 
   // The second zone's box, in world pixels, from its own style.
   const zone = page.locator("section").filter({
@@ -255,11 +255,11 @@ test("canvas layout: a phone shows the zones as columns", async ({
     .click();
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await join(page, "Anna");
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
 
   await expect(page.locator(".sb-board")).toBeVisible();
   await expect(page.getByTestId("canvas-viewport")).toHaveCount(0);
-  const composer = page.locator('[data-testid^="composer-"]').first();
+  const composer = await openComposer(page);
   await composer.fill("Written on a phone");
   await composer.press("Enter");
   await expect(page.getByTestId("note-card")).toContainText(
@@ -304,7 +304,7 @@ test("canvas layout: the others' pointers, and the sentence that counts them", a
     "true",
   );
   await anna.getByTestId("settings-back").click();
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
 
   const viewport = ben.getByTestId("canvas-viewport");
   await expect(viewport).toBeVisible();
@@ -347,7 +347,7 @@ test("canvas layout: a full zone grows the canvas and no card covers another", a
   const ben = await benContext.newPage();
   await ben.goto(anna.url());
   await join(ben, "Ben");
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
 
   const zone = anna.getByTestId(/^zone-/).first();
   await expect(zone).toBeVisible();
@@ -416,7 +416,7 @@ test("canvas layout: on a slow line, cards placed while the canvas grows still c
   const ben = await benContext.newPage();
   await ben.goto(anna.url());
   await join(ben, "Ben");
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   const zone = anna.getByTestId(/^zone-/).first();
   await expect(zone).toBeVisible();
   const columnId = (await zone.getAttribute("data-testid"))!.slice(5);

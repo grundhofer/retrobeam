@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext } from "./helpers.js";
 
 // The follow-up retro: finishing a board and preparing the next one carries
 // the open Action Items over — and only those, as text — so the next retro
@@ -23,7 +23,7 @@ test("a follow-up retro opens on last time's open Action Items", async ({
 
   // write → present → group → vote → discuss
   for (let step = 0; step < 5; step++) {
-    await anna.getByTestId("phase-next").click();
+    await moveOn(anna);
   }
   await expect(anna.getByTestId("action-input")).toBeVisible();
   await addAction(anna, "Quarantine the flaky tests");
@@ -35,8 +35,8 @@ test("a follow-up retro opens on last time's open Action Items", async ({
     .check();
 
   // close → done
-  await anna.getByTestId("phase-next").click();
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
+  await moveOn(anna);
 
   const followUp = anna.getByTestId("results-follow-up");
   await expect(followUp).toBeVisible();

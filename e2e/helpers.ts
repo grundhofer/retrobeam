@@ -5,6 +5,8 @@ import type {
   Browser,
   BrowserContext,
   BrowserContextOptions,
+  Locator,
+  Page,
 } from "@playwright/test";
 
 // Board creation is rate limited per client IP — ten a minute, burst ten — and
@@ -36,4 +38,26 @@ export async function newContext(
       ...(options.extraHTTPHeaders ?? {}),
     },
   });
+}
+
+/** The facilitator's „Weiter: …“. While others are still at it the board asks
+ *  first; the rooms in these tests move on all the same. */
+export async function moveOn(page: Page): Promise<void> {
+  await page.getByTestId("phase-next").click();
+  const anyway = page.getByTestId("continue-anyway");
+  if (await anyway.isVisible()) await anyway.click();
+}
+
+/** The current phase among the board's steps; its word is in the page at every
+ *  width, shown or for screen readers. */
+export function currentPhase(page: Page): Locator {
+  return page.getByTestId("phase-steps").locator('[aria-current="step"]');
+}
+
+/** Opens a column's field with its „Notiz schreiben“ key. */
+export async function openComposer(page: Page, column = 0): Promise<Locator> {
+  const key = page.locator("[data-compose]").nth(column);
+  const id = (await key.getAttribute("data-testid"))!.replace("compose-", "");
+  await key.click();
+  return page.getByTestId(`composer-${id}`);
 }
