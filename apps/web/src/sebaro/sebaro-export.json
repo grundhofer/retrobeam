@@ -41,7 +41,7 @@
     "share-images"
   ],
   "sebaroDesign": {
-    "commit": "2da984806331de825ad7a171f53bb3c3e59a864b",
+    "commit": "81bb5bbb82577b540b2bfc73c180af14aece8caf",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -118,9 +118,9 @@
     {
       "path": "css/sebaro.css",
       "source": "systems/sebaro/css/sebaro.css",
-      "sourceSha256": "e5594db98dad7374c1af593fcf7d33e75197e99b891b844b35df4319cf6d6b3e",
-      "sha256": "5fcf8c102a776885fa48bb40db7553a9669f610447a0fbda748c14046396a096",
-      "bytes": 344664,
+      "sourceSha256": "6db802f36f235b33acb58a45b87374e6bfb4bcce31e655a2c64a96e6d8a8ffc9",
+      "sha256": "c79ca76959e4ae4f94f3acdd556864394c13846609e437df6673e352c62aba4f",
+      "bytes": 344617,
       "transform": "the rules of the profile's core and of the copy's packs (the parts and stretches that export/profiles.json gives them) of css/sebaro.css, in their order there, without the marks"
     },
     {
@@ -819,7 +819,7 @@
       "path": "README.md",
       "source": null,
       "sourceSha256": null,
-      "sha256": "9284c4227f33e25a40437d793a9d8137ca60f4a53963537fa148898f486b77cc",
+      "sha256": "e0335cb09aeca916aa739d9aad52da1b9a42babfb4b59fce4799a6e843754ed4",
       "bytes": 68535,
       "transform": "generated"
     }
@@ -830,10 +830,10 @@
     "files": [
       {
         "path": "css/sebaro.css",
-        "bytes": 344664,
-        "gzipBytes": 79052,
-        "minifiedBytes": 209536,
-        "minifiedGzipBytes": 29932
+        "bytes": 344617,
+        "gzipBytes": 79022,
+        "minifiedBytes": 209491,
+        "minifiedGzipBytes": 29916
       },
       {
         "path": "tokens.css",

@@ -61,7 +61,7 @@ A copy holds the core of its profile and the packs named when it was written, no
 
 | Pack | What | Holds | Needs | CSS bytes, minified |
 |---|---|---|---|---|
-| `window` | the window part: density, rows, shortcut keys, tree, listbox, command palette, window frame; its menus take their check items and submenus from the pack menu | CSS window; `react/Listbox.tsx`, `react/Tree.tsx`, `react/Divider.tsx`, `react/panes.ts`, `react/DocTabs.tsx`, `react/Keys.tsx`, `react/chords.ts`, `react/Palette.tsx`, `react/reveal.ts`, `react/Tool.tsx` | `menu` | 44,278 |
+| `window` | the window part: density, rows, shortcut keys, tree, listbox, command palette, window frame; its menus take their check items and submenus from the pack menu | CSS window; `react/Listbox.tsx`, `react/Tree.tsx`, `react/Divider.tsx`, `react/panes.ts`, `react/DocTabs.tsx`, `react/Keys.tsx`, `react/chords.ts`, `react/Palette.tsx`, `react/reveal.ts`, `react/Tool.tsx` | `menu` | 44,233 |
 | `board` | board, its narrow layout and the collaboration patterns | CSS board; `js/sb-board.js` | — | 12,829 |
 | `charts` | charts | CSS charts | — | 16,634 |
 | `notes` | footnotes: the digits, the list of notes and the popover below 1024 px | CSS notes; `js/sb-notes.js` | — | 4,158 |
@@ -129,7 +129,7 @@ node <this folder>/checks/update-copy.mjs --packs <pack>,<pack>
 | `editor/` | packs `editor-shiki`, `editor-codemirror`: the code looks as files (section *Editor*) |
 | `CHANGES.md` | what changed for a product, release by release, and what to do after an update (section *Keep in sync*) |
 
-**Sizes, for a page budget**, in bytes as shipped and minified (without comments and white space; a bundler's minifier gets a little less): `tokens.css` 46,302 and 39,441; `css/sebaro.css` of the core alone 201,323 and 125,432, with every pack 350,940 and 213,694; the pack table has what each pack adds. `icons/sprite.svg`, inlined in every page: 60,571. The sizes of this copy's two files, also gzip'ed, are in `sebaro-export.json` under `cssSizes`.
+**Sizes, for a page budget**, in bytes as shipped and minified (without comments and white space; a bundler's minifier gets a little less): `tokens.css` 46,302 and 39,441; `css/sebaro.css` of the core alone 201,323 and 125,432, with every pack 350,893 and 213,649; the pack table has what each pack adds. `icons/sprite.svg`, inlined in every page: 60,571. The sizes of this copy's two files, also gzip'ed, are in `sebaro-export.json` under `cssSizes`.
 
 ## Plain HTML
 

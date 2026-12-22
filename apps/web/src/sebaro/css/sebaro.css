@@ -2868,7 +2868,7 @@ dialog.sb-side-menu::backdrop { background: var(--sb-color-scrim); }
 /* the same for a compact toggle of a non-modal overlay that has no popup role to name (the contents over a reader):
    it carries no aria-haspopup (the simplest form, per D103), only popovertarget or aria-controls with aria-expanded;
    a pane toggle (data-sb-window-toggle) still keeps none */
-.sb-secondary-action--compact[aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]), [popovertarget], [aria-controls]:not([data-sb-window-toggle])) { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-secondary-action--compact[aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]), [popovertarget], [aria-controls]:not([data-sb-window-toggle])) { background: var(--sb-color-pressed-fill); }
 /* the sort choice over a tree or list (D102 (3)): two or three compact switches with their word; the chosen one is
    pressed and shows its direction as arrow-up--16 / arrow-down--16 plus the hidden word (sb-window.js) */
 .sb-sort-choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sb-space-1); margin: 0; padding: 0 var(--sb-space-3) var(--sb-space-1); }
