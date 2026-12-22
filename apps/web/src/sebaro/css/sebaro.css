@@ -611,7 +611,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   font: var(--sb-type-body-strong); letter-spacing: var(--sb-type-body-strong-tracking);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
-.sb-theme-button:hover, .sb-theme-button.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-theme-button:hover, .sb-theme-button.is-hover { background: var(--sb-color-pressed-fill); }
 .sb-theme-button:active, .sb-theme-button.is-pressed { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 18%); }
 /* the header follows the width of its page (NAV-07), so a header in a 390 px frame on a wide screen keeps its phone
    rows (D83 (4) measured at 390 px) */
@@ -816,7 +816,7 @@ a.sb-primary-action { color: var(--sb-color-on-primary-action); }   /* as strong
   background: var(--sb-color-control-fill); color: var(--sb-color-text); text-decoration: none;
 }
 .sb-secondary-action:visited { color: var(--sb-color-text); }
-.sb-secondary-action:hover, .sb-secondary-action.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-secondary-action:hover, .sb-secondary-action.is-hover { background: var(--sb-color-pressed-fill); }
 .sb-secondary-action:active, .sb-secondary-action.is-pressed { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 18%); }
 :where(:is(.sb-primary-action-bar, .sb-section__actions, .sb-form-grid__actions):has(> .sb-primary-action):not(:is(.sb-card, .sb-list, .sb-dialog, .sb-sheet) *)) > .sb-secondary-action { background: var(--sb-color-surface-raised); }
 :is(.sb-primary-action-bar, .sb-section__actions, .sb-form-grid__actions):has(> .sb-primary-action):not(:is(.sb-card, .sb-list, .sb-dialog, .sb-sheet) *) > .sb-secondary-action {
@@ -1077,7 +1077,7 @@ a.sb-primary-action { color: var(--sb-color-on-primary-action); }   /* as strong
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 .sb-chip > .sb-icon { display: none; }
-.sb-chip:hover::before, .sb-chip.is-hover::before { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-chip:hover::before, .sb-chip.is-hover::before { background: var(--sb-color-pressed-fill); }
 .sb-chip[aria-pressed="true"] { color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-body-strong-weight); }
 .sb-chip[aria-pressed="true"]::before { background: var(--sb-color-place-fill); }
 .sb-chip[aria-pressed="true"] > .sb-icon { display: block; }
@@ -1601,7 +1601,7 @@ svg .sb-chart__value--current { font-weight: var(--sb-type-title-weight); }
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 .sb-code__copy .sb-icon { color: var(--sb-color-text-muted); }
-.sb-code__copy:hover, .sb-code__copy.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-code__copy:hover, .sb-code__copy.is-hover { background: var(--sb-color-pressed-fill); }
 .sb-code__copy:focus-visible { outline-offset: calc(-1 * var(--sb-focus-width)); }   /* the ring inside the key: the block's overflow: hidden cut a ring outside it at its top and end */
 .sb-code pre, :where(pre.sb-code) { margin: 0; }
 .sb-code pre, pre.sb-code { box-sizing: border-box; max-inline-size: 100%; padding: var(--sb-space-4); overflow-x: auto; font: var(--sb-type-code); letter-spacing: var(--sb-type-code-tracking); tab-size: 4; }
@@ -3623,7 +3623,7 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard);
 }
 .sb-feedback__kind > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.sb-feedback__kind:hover, .sb-feedback__kind.is-hover { background: color-mix(in oklab, var(--sb-color-control-fill), var(--sb-color-link) 10%); }
+.sb-feedback__kind:hover, .sb-feedback__kind.is-hover { background: var(--sb-color-pressed-fill); }
 .sb-feedback__kind:has(> input:checked) { background: var(--sb-color-place-fill); color: var(--sb-color-on-place-fill); font-weight: var(--sb-type-title-weight); }
 .sb-feedback__kind:has(> input:checked) :is(.sb-feedback__kind-hint, .sb-feedback__kind-go) { color: inherit; }
 .sb-feedback__kind:has(> input:focus-visible), .sb-feedback__kind.is-focus { outline: var(--sb-focus-ring); outline-offset: var(--sb-focus-offset); }

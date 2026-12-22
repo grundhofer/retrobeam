@@ -43,12 +43,12 @@
   "release": {
     "tag": "v5.0.0",
     "asset": "sebaro-webapp.tar.gz",
-    "sha256": "4e54214ff2c1fa916c739df5c5acc9d4883774421d207e8f3a464d65f3e4be39",
+    "sha256": "22e0823abad254bf4a768ee19c5c73344273486f1611e342984c97dbbc5de200",
     "updater": "update-copy.mjs 2.1.0",
     "from": "a local folder"
   },
   "sebaroDesign": {
-    "commit": "6f123c90b52ed35ca09ceef1c4204aa623436bac",
+    "commit": "5e46f1f77ca8271575fbb9c6e92b8d5930db04ee",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -125,9 +125,9 @@
     {
       "path": "css/sebaro.css",
       "source": "systems/sebaro/css/sebaro.css",
-      "sourceSha256": "6db802f36f235b33acb58a45b87374e6bfb4bcce31e655a2c64a96e6d8a8ffc9",
-      "sha256": "c79ca76959e4ae4f94f3acdd556864394c13846609e437df6673e352c62aba4f",
-      "bytes": 344617,
+      "sourceSha256": "5e1e76a9336b27bdbaac365cc83f9e5bec802d5857a8c04517a909ca196a579f",
+      "sha256": "892e5446506741d9aaf08019ca8e3a5edf52cf412e13dd9f5f1b342b1ea1adc5",
+      "bytes": 344382,
       "transform": "the rules of the profile's core and of the copy's packs (the parts and stretches that export/profiles.json gives them) of css/sebaro.css, in their order there, without the marks"
     },
     {
@@ -826,7 +826,7 @@
       "path": "README.md",
       "source": null,
       "sourceSha256": null,
-      "sha256": "e0335cb09aeca916aa739d9aad52da1b9a42babfb4b59fce4799a6e843754ed4",
+      "sha256": "26a1f37c56123fa71b872be8f343e74372b276cbe366dc66b614b5eac25e3dfc",
       "bytes": 68535,
       "transform": "generated"
     }
@@ -837,10 +837,10 @@
     "files": [
       {
         "path": "css/sebaro.css",
-        "bytes": 344617,
-        "gzipBytes": 78893,
-        "minifiedBytes": 209491,
-        "minifiedGzipBytes": 29952
+        "bytes": 344382,
+        "gzipBytes": 78869,
+        "minifiedBytes": 209266,
+        "minifiedGzipBytes": 29925
       },
       {
         "path": "tokens.css",
