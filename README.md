@@ -15,7 +15,7 @@ No accounts. No tracking. German and English. Boards stored in the EU.
 
 </div>
 
-![A RetroBeam board during the write phase: two participants are typing, their notes hidden behind ghost cards](docs/screenshots/write-phase.png)
+![A RetroBeam board during the write phase: two participants are typing, and the board says only how many notes the others have](docs/screenshots/write-phase.png)
 
 ## Why another retro tool
 
@@ -33,7 +33,7 @@ No accounts, no invites, no seat licences. Create a board, drop the URL into you
 
 ### 2. Everyone writes in private
 
-![The write phase, with ghost cards showing that colleagues are typing but not what](docs/screenshots/write-phase.png)
+![The write phase: you see that colleagues are typing, but not what](docs/screenshots/write-phase.png)
 
 Nobody reads anybody else's notes until the facilitator reveals them — and that is **enforced on the server**, not merely hidden in the browser. You still see _that_ your colleagues are writing and how many cards exist, just never what they say. On a canvas board you also see _where_ their cards sit, so you don't drop yours on top of one — as a blank placeholder with no author and no content.
 
