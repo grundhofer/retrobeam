@@ -168,7 +168,7 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
     found.push(...(await levels(ben, `${name} (member)`)));
     if (name === "write") {
       // A card's own controls: the arrange panel, the ⋯ menu, editing and
-      // the delete dialog.
+      // the message with „Rückgängig“.
       const card = anna
         .getByTestId("note-card")
         .filter({ hasText: "Deploys are slow on Fridays" });
@@ -191,10 +191,11 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
       await expect(card.locator("textarea")).toBeHidden();
       await card.getByTestId("note-menu").click();
       await anna.getByTestId("note-delete").click();
-      await expect(anna.getByTestId("note-delete-confirm")).toBeVisible();
-      found.push(...(await levels(anna, "card delete dialog")));
-      await anna.keyboard.press("Escape");
-      await expect(anna.getByTestId("note-delete-confirm")).toBeHidden();
+      const undo = anna.locator("#undo-toast button");
+      await expect(undo).toBeVisible();
+      found.push(...(await levels(anna, "card deleted, with its undo")));
+      await undo.click();
+      await expect(card).toBeVisible();
     }
     if (name === "present") {
       await anna.getByTestId("spin-button").click();

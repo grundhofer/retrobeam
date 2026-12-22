@@ -13,8 +13,8 @@ import {
   type Phase,
 } from "@retrobeam/shared";
 import { useConnection } from "../lib/connection.js";
+import { ENTRY, useDelete } from "../lib/useDelete.js";
 import { useBoardStore } from "../store/boardStore.js";
-import { Dialog } from "./Dialog.js";
 import { GifPickerButton } from "./GifPicker.js";
 import { Icon } from "./Icon.js";
 import { Menu, type MenuItem } from "./Menu.js";
@@ -171,6 +171,7 @@ export function NoteCard({
 }: NoteCardProps) {
   const { t } = useTranslation();
   const { mutate } = useConnection();
+  const remove = useDelete();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note.text);
   const [draftGif, setDraftGif] = useState(note.gifUrl);
@@ -275,13 +276,6 @@ export function NoteCard({
     setEditing(false);
   }
 
-  function remove() {
-    mutate(
-      { type: "note.delete", opId: generateHexId(), noteId: note.id },
-      { type: "note.deleted", seq: 0, noteId: note.id },
-    );
-  }
-
   function toggleReaction(emoji: string) {
     const current = note.reactions[emoji] ?? [];
     const on = !current.includes(you.id);
@@ -357,9 +351,8 @@ export function NoteCard({
   }
 
   // The card's „Mehr“ (sebaro's menu): take out of its stack, and delete
-  // last, which asks first. Editing is not in it: the pencil sits on the card
+  // last, at once and with „Rückgängig“. Editing is not in it: the pencil sits on the card
   // itself, where you look for it (owner, 2026-11-20).
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const cardMenu: MenuItem[] = [];
   if (note.groupId !== null && canCurate) {
     cardMenu.push({
@@ -373,12 +366,12 @@ export function NoteCard({
   if (canDelete) {
     cardMenu.push({
       key: "delete",
-      label: t("note.deleteOpen"),
+      label: t("note.delete"),
       icon: "trash",
       danger: true,
       separatorBefore: cardMenu.length > 0,
       testId: "note-delete",
-      onSelect: () => setConfirmingDelete(true),
+      onSelect: () => remove("note", note.id),
     });
   }
 
@@ -389,6 +382,7 @@ export function NoteCard({
       // Interactive cards only: the presenter reader can show the same note,
       // and refocusAfterArrange must not land in it.
       data-note-id={interactive ? note.id : undefined}
+      {...(canDelete ? { [ENTRY]: note.id } : {})}
       draggable={canDrag && !editing}
       onDragStart={(event) => {
         event.dataTransfer.setData(NOTE_DRAG_MIME, note.id);
@@ -644,41 +638,6 @@ export function NoteCard({
             </span>
           </div>
           {vote}
-          {canDelete ? (
-            <Dialog
-              open={confirmingDelete}
-              onClose={() => setConfirmingDelete(false)}
-              title={t("note.deleteTitle")}
-              testId="note-delete-dialog"
-              actions={
-                <>
-                  <button
-                    type="button"
-                    autoFocus
-                    onClick={() => setConfirmingDelete(false)}
-                    data-sb-dialog-cancel
-                    className="sb-secondary-action"
-                  >
-                    {t("note.cancel")}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="note-delete-confirm"
-                    onClick={() => {
-                      setConfirmingDelete(false);
-                      remove();
-                    }}
-                    className="sb-danger-action sb-danger-action--outlined"
-                  >
-                    <Icon name="trash" size={20} />
-                    {t("menu.deleteConfirm")}
-                  </button>
-                </>
-              }
-            >
-              <p className="sb-dialog__text">{t("note.deleteText")}</p>
-            </Dialog>
-          ) : null}
           {/* Inline, not a floating menu: a dimmed card (opacity) or a hidden
               column is its own stacking context, so a popover hung off the
               card would be drawn under the next one and faded with it. Being

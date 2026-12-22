@@ -13,6 +13,7 @@ import {
 import i18n from "../i18n.js";
 import "../index.css";
 import { ConnectionProvider } from "../lib/connection.js";
+import { useBoardStore } from "../store/boardStore.js";
 import { KudosWall } from "./KudosWall.js";
 
 // The kudos wall in sebaro (plan stage 5d): each kind is an icon and its word,
@@ -65,7 +66,7 @@ const kudo: Kudo = {
   gifUrl: null,
 };
 
-test("a card shows its kind as icon and word, and removing it asks first", async () => {
+test("a card shows its kind as icon and word, and is deleted at once, with „Rückgängig“", async () => {
   const sent: ClientCommand[] = [];
   const screen = await render(view([kudo], sent));
   const card = screen.getByTestId("kudo-card");
@@ -76,12 +77,11 @@ test("a card shows its kind as icon and word, and removing it asks first", async
   );
 
   await screen.getByRole("button", { name: i18n.t("kudos.remove") }).click();
-  await expect
-    .element(screen.getByRole("button", { name: i18n.t("note.cancel") }))
-    .toHaveFocus();
-  expect(sent).toEqual([]);
-  await screen.getByTestId("kudo-remove-confirm").click();
   expect(sent.map((command) => command.type)).toEqual(["kudo.delete"]);
+  const { deleted } = useBoardStore.getState();
+  expect(deleted?.text).toBe(i18n.t("undo.kudo"));
+  deleted?.undo();
+  expect(sent.at(-1)).toMatchObject({ type: "delete.undo", id: kudo.id });
 });
 
 test("sending: labelled fields, the primary action, and anonymous means no sender", async () => {

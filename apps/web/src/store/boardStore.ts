@@ -20,10 +20,20 @@ export interface Notice {
   tone: "error" | "warning";
 }
 
+/** The message „… gelöscht“ with „Rückgängig“ (UndoToast), or none. Like a
+ *  notice it belongs to this screen alone. */
+export interface Deleted {
+  text: string;
+  undo: () => void;
+  /** what „Rückgängig“ brings back, the newest deletion last */
+  ids: readonly string[];
+}
+
 interface BoardStore {
   state: ClientBoardState;
   status: ConnectionStatus;
   notices: Notice[];
+  deleted: Deleted | null;
   /** serverNow - clientNow, captured when sync/timer events arrive; the timer
    *  renders off the server clock. */
   clockOffsetMs: number;
@@ -34,6 +44,8 @@ interface BoardStore {
   dismiss: (id: number) => void;
   /** The room moved on (an ack, a phase change): what went wrong is past. */
   clearNotices: () => void;
+  showDeleted: (deleted: Deleted) => void;
+  hideDeleted: () => void;
   reset: () => void;
 }
 
@@ -45,6 +57,7 @@ export const useBoardStore = create<BoardStore>()((set) => ({
   state: initialBoardState,
   status: "connecting",
   notices: [],
+  deleted: null,
   clockOffsetMs: 0,
   dispatch: (event) =>
     set((store) => ({ state: applyServerEvent(store.state, event) })),
@@ -62,11 +75,14 @@ export const useBoardStore = create<BoardStore>()((set) => ({
     set((store) => ({ notices: store.notices.filter((n) => n.id !== id) })),
   clearNotices: () =>
     set((store) => (store.notices.length === 0 ? store : { notices: [] })),
+  showDeleted: (deleted) => set({ deleted }),
+  hideDeleted: () => set({ deleted: null }),
   reset: () =>
     set({
       state: initialBoardState,
       status: "connecting",
       notices: [],
+      deleted: null,
       clockOffsetMs: 0,
     }),
 }));

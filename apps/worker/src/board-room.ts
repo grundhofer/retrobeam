@@ -23,6 +23,7 @@ import {
   phaseSchema,
   pickerStyleSchema,
   PROTOCOL_VERSION,
+  UNDO_WINDOW_MS,
   pickerKnows,
   pickerStateSchema,
   planJoin,
@@ -176,6 +177,28 @@ interface NoteRow {
   pos_x: number | null;
   pos_y: number | null;
 }
+
+/** One deleted entry, kept as its own rows in board_meta, under
+ *  `undo:<participantId>:<id>`, until UNDO_WINDOW_MS is over. */
+interface DeletedEntry {
+  table: "notes" | "actions" | "kudos";
+  until: number;
+  /** empty once it is back: a resent „Rückgängig“ then only gets its ack */
+  row: Record<string, SqlStorageValue> | null;
+  /** a note's own rows and what it belonged to */
+  note?: {
+    reactions: Array<Record<string, SqlStorageValue>>;
+    /** its own votes; a stacked note has none, they belong to the stack */
+    votes: Array<Record<string, SqlStorageValue>>;
+    /** the other cards of its stack */
+    peers: string[];
+    focused: boolean;
+    canvasHeight: number;
+  };
+}
+const UNDO_KEY = "undo:";
+/** How many deletions of one person are kept at a time, the newest ones. */
+const UNDO_MAX = 10;
 
 export interface BoardCreation {
   boardId: string;
@@ -780,6 +803,9 @@ export class BoardRoom extends DurableObject<Env> {
       case "note.delete":
         this.handleNoteDelete(ws, participant, command);
         return;
+      case "delete.undo":
+        this.handleDeleteUndo(ws, participant, command);
+        return;
       case "note.react":
         this.handleNoteReact(ws, participant, command);
         return;
@@ -912,8 +938,8 @@ export class BoardRoom extends DurableObject<Env> {
     this.handleDisconnect(ws);
   }
 
-  // The DO has exactly ONE alarm slot, shared by the phase timer and the
-  // retention auto-delete — whichever deadline is nearest is armed. On fire we
+  // The DO has exactly ONE alarm slot, shared by the phase timer, the
+  // retention auto-delete and the erasure of deleted entries — whichever deadline is nearest is armed. On fire we
   // handle every deadline that is now due, then re-arm for whatever remains.
   override async alarm(): Promise<void> {
     const now = Date.now();
@@ -941,16 +967,23 @@ export class BoardRoom extends DurableObject<Env> {
       this.setMeta("timerEnded", "1");
     }
 
+    for (const { key, entry } of this.deletedEntries()) {
+      if (now >= entry.until - 250)
+        this.sql.exec("DELETE FROM board_meta WHERE key = ?", key);
+    }
+
     await this.rescheduleAlarm();
   }
 
-  // Arms the alarm for the nearest pending deadline (timer or retention).
+  // Arms the alarm for the nearest pending deadline (timer, retention, or the
+  // erasure of a deleted entry kept for „Rückgängig“).
   private async rescheduleAlarm(): Promise<void> {
     const timerDue =
       this.getMeta("timerEnded") === "1" ? null : this.getMeta("timerEndsAt");
     const deadlines = [timerDue, this.getMeta("retentionAt")]
       .filter((v): v is string => v !== null)
-      .map(Number);
+      .map(Number)
+      .concat(this.deletedEntries().map(({ entry }) => entry.until));
     if (deadlines.length === 0) {
       await this.ctx.storage.deleteAlarm();
       return;
@@ -1470,6 +1503,7 @@ export class BoardRoom extends DurableObject<Env> {
       return;
     }
     const note = this.noteById(cmd.noteId);
+    this.keepForUndo(participant, "notes", cmd.noteId);
     this.sql.exec("DELETE FROM reactions WHERE note_id = ?", cmd.noteId);
     // Only ungrouped notes own their vote bucket. A stack ANCHOR's id doubles
     // as the group's vote target — purging it here would destroy the whole
@@ -1512,6 +1546,194 @@ export class BoardRoom extends DurableObject<Env> {
     }
     // Deleting during write lowers the anonymized count members see.
     this.broadcastColumnCountsIfWriting();
+  }
+
+  // ---------------------------------------------------------------------
+  // „Rückgängig“ after a deletion
+  // ---------------------------------------------------------------------
+
+  private deletedEntries(
+    prefix = UNDO_KEY,
+  ): Array<{ key: string; entry: DeletedEntry }> {
+    return this.sql
+      .exec(
+        "SELECT key, value FROM board_meta WHERE key >= ? AND key < ?",
+        prefix,
+        `${prefix.slice(0, -1)};`, // „;“ follows „:“: the key's own range
+      )
+      .toArray()
+      .map((row) => ({
+        key: String(row.key),
+        entry: JSON.parse(String(row.value)) as DeletedEntry,
+      }));
+  }
+
+  /** Called right before the rows go. */
+  private keepForUndo(
+    participant: ParticipantRow,
+    table: DeletedEntry["table"],
+    id: string,
+  ): void {
+    const row = this.sql
+      .exec(`SELECT * FROM ${table} WHERE id = ?`, id)
+      .toArray()[0];
+    if (row === undefined) return;
+    const entry: DeletedEntry = {
+      table,
+      until: Date.now() + UNDO_WINDOW_MS,
+      row,
+    };
+    if (table === "notes") {
+      entry.note = {
+        reactions: this.sql
+          .exec("SELECT * FROM reactions WHERE note_id = ?", id)
+          .toArray(),
+        votes:
+          row.group_id === null
+            ? this.sql
+                .exec("SELECT * FROM votes WHERE target_id = ?", id)
+                .toArray()
+            : [],
+        peers:
+          row.group_id === null
+            ? []
+            : this.sql
+                .exec(
+                  "SELECT id FROM notes WHERE group_id = ? AND id <> ?",
+                  row.group_id,
+                  id,
+                )
+                .toArray()
+                .map((peer) => String(peer.id)),
+        focused: this.getMeta("discussFocus") === id,
+        canvasHeight: this.canvasHeight(),
+      };
+    }
+    const own = `${UNDO_KEY}${participant.id}:`;
+    const older = this.deletedEntries(own)
+      .toSorted((a, b) => b.entry.until - a.entry.until)
+      .slice(UNDO_MAX - 1);
+    for (const { key } of older)
+      this.sql.exec("DELETE FROM board_meta WHERE key = ?", key);
+    this.setMeta(own + id, JSON.stringify(entry));
+    detach("rescheduleAlarm(undo)", this.rescheduleAlarm());
+  }
+
+  private handleDeleteUndo(
+    ws: WebSocket,
+    participant: ParticipantRow,
+    cmd: Extract<ClientCommand, { type: "delete.undo" }>,
+  ): void {
+    const key = `${UNDO_KEY}${participant.id}:${cmd.id}`;
+    const raw = this.getMeta(key);
+    const entry = raw === null ? null : (JSON.parse(raw) as DeletedEntry);
+    if (entry === null || Date.now() > entry.until) {
+      this.reject(ws, cmd.opId, "NOT_FOUND", "Nothing to bring back");
+      return;
+    }
+    if (entry.row === null) {
+      this.ack(ws, cmd.opId); // idempotent retry
+      return;
+    }
+    // The gates of the deletion itself: what can no longer be deleted in this
+    // phase is frozen, so it cannot come back either.
+    const phase = this.phase();
+    const open =
+      entry.table === "notes"
+        ? phase !== "done"
+        : entry.table === "actions"
+          ? phase === "discuss" || phase === "close"
+          : phase === "close";
+    if (!open) {
+      this.reject(ws, cmd.opId, "PHASE_LOCKED", "This part is closed");
+      return;
+    }
+    if (entry.note !== undefined) {
+      const columnId = String(entry.row.column_id);
+      const column = this.sql
+        .exec("SELECT id FROM columns WHERE id = ?", columnId)
+        .toArray()[0];
+      if (column === undefined) {
+        this.reject(ws, cmd.opId, "NOT_FOUND", "Column does not exist");
+        return;
+      }
+      this.restoreNote(entry.row, entry.note);
+    } else {
+      this.insertRow(entry.table, entry.row);
+    }
+    this.setMeta(
+      key,
+      JSON.stringify({
+        table: entry.table,
+        until: entry.until,
+        row: null,
+      } satisfies DeletedEntry),
+    );
+    this.ack(ws, cmd.opId, this.nextSeq());
+    // Votes, tallies, the stack, the counts and the order all changed, each
+    // viewer's copy differently: a fresh snapshot, as when the canvas grows.
+    for (const socket of this.ctx.getWebSockets()) {
+      const viewer = this.participantForSocket(socket);
+      if (viewer !== null)
+        this.send(socket, this.buildSync(viewer, viewer.session_key));
+    }
+  }
+
+  private restoreNote(
+    row: Record<string, SqlStorageValue>,
+    kept: NonNullable<DeletedEntry["note"]>,
+  ): void {
+    const id = String(row.id);
+    // Back into its stack: the cards it lay with that are still in its column,
+    // in whatever stack they form now. The stack's votes stayed with them.
+    const peer = kept.peers
+      .map((peerId) => this.noteRowById(peerId))
+      .find((p) => p !== null && p.column_id === row.column_id);
+    const groupId = peer ? (peer.group_id ?? peer.id) : null;
+    if (peer && peer.group_id === null)
+      this.sql.exec(
+        "UPDATE notes SET group_id = ? WHERE id = ?",
+        groupId,
+        peer.id,
+      );
+    this.insertRow("notes", {
+      ...row,
+      group_id: groupId,
+      pos_y: this.placedY(
+        row.pos_y === null ? undefined : Number(row.pos_y),
+        kept.canvasHeight,
+      ),
+    });
+    for (const reaction of kept.reactions)
+      this.insertRow("reactions", reaction);
+    // Dots given elsewhere since the deletion stay where they are: a person
+    // gets back only what their budget still holds.
+    const { votesPerPerson, maxPerTarget } = this.config();
+    for (const vote of kept.votes) {
+      const spent = Object.values(
+        this.myVotes(String(vote.participant_id)),
+      ).reduce((sum, count) => sum + count, 0);
+      const count = Math.min(
+        Number(vote.count),
+        votesPerPerson - spent,
+        maxPerTarget ?? Infinity,
+      );
+      if (count > 0) this.insertRow("votes", { ...vote, count });
+    }
+    if (kept.focused && this.getMeta("discussFocus") === null)
+      this.setMeta("discussFocus", groupId ?? id);
+  }
+
+  /** Puts a row read with SELECT * back; its keys are the table's own columns. */
+  private insertRow(
+    table: DeletedEntry["table"] | "reactions" | "votes",
+    row: Record<string, SqlStorageValue>,
+  ): void {
+    const columns = Object.keys(row);
+    this.sql.exec(
+      `INSERT INTO ${table} (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`,
+      ...Object.values(row),
+    );
   }
 
   private handleNoteReact(
@@ -3302,6 +3524,7 @@ export class BoardRoom extends DurableObject<Env> {
         this.ack(ws, cmd.opId); // idempotent
         return;
       }
+      this.keepForUndo(participant, "actions", cmd.actionId);
       this.sql.exec("DELETE FROM actions WHERE id = ?", cmd.actionId);
       const seq = this.nextSeq();
       this.ack(ws, cmd.opId, seq);
@@ -3758,6 +3981,7 @@ export class BoardRoom extends DurableObject<Env> {
       );
       return;
     }
+    this.keepForUndo(participant, "kudos", cmd.kudoId);
     this.sql.exec("DELETE FROM kudos WHERE id = ?", cmd.kudoId);
     const seq = this.nextSeq();
     this.ack(ws, cmd.opId, seq);

@@ -8,6 +8,7 @@ import type { ClientCommand, Participant } from "@retrobeam/shared";
 import i18n from "../i18n.js";
 import "../index.css";
 import { ConnectionProvider } from "../lib/connection.js";
+import { useBoardStore } from "../store/boardStore.js";
 import { ActionsPanel } from "./ActionsPanel.js";
 
 const anna: Participant = {
@@ -140,10 +141,6 @@ test("an item is a list row by name, and removing it asks first", async () => {
   expect(row.element().querySelector("[style]")).toBeNull();
 
   await screen.getByRole("button", { name: i18n.t("action.delete") }).click();
-  await expect
-    .element(screen.getByRole("button", { name: i18n.t("note.cancel") }))
-    .toHaveFocus();
-  expect(sent).toEqual([]);
-  await screen.getByTestId("action-delete-confirm").click();
   expect(sent.map((command) => command.type)).toEqual(["action.delete"]);
+  expect(useBoardStore.getState().deleted?.text).toBe(i18n.t("undo.action"));
 });

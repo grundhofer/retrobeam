@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useBoardStore } from "../store/boardStore.js";
 import { Icon } from "./Icon.js";
+import { UndoToast } from "./UndoToast.js";
 
 // The board's action zone (sebaro spec/03 §2, spec/02 §4.17): the bottom
 // block, sticky at the foot of the view, with the facilitator's primary
@@ -65,8 +66,9 @@ export function ActionZone({
       <div
         ref={zoneRef}
         data-testid="action-zone"
-        className="sb-bottom-block hidden has-[.sb-primary-action,[data-notice],[data-status]]:block"
+        className="sb-bottom-block hidden has-[.sb-primary-action,[data-notice],[data-status],.sb-toast:not([hidden])]:block"
       >
+        <UndoToast />
         <div className="sb-primary-action-bar">
           {status ? (
             <p
