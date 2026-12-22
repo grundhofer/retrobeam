@@ -43,9 +43,7 @@ export function Steps({ words, current, stepOf, doneWord }: Props) {
             aria-current={i === current ? "step" : undefined}
           >
             {i < current && <Icon name="check--16" size={16} />}
-            {i < current && doneWord && (
-              <span className="sb-visually-hidden">{doneWord} </span>
-            )}
+            {i < current && doneWord && <span className="sb-visually-hidden">{doneWord} </span>}
             <span className="sb-progress__word">{word}</span>
           </li>
         ))}

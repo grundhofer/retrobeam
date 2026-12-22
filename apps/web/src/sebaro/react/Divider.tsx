@@ -21,17 +21,7 @@ type Props = {
 
 /** Dragging sets the width inside the limits; dragging well under the least width closes the pane. By keyboard: the
  *  arrows step, Home and End jump, Enter closes and opens. A double click gives back the start width. */
-export function Divider({
-  controls,
-  label,
-  valueText,
-  atEnd,
-  open,
-  width,
-  limits,
-  onWidth,
-  onOpen,
-}: Props) {
+export function Divider({ controls, label, valueText, atEnd, open, width, limits, onWidth, onOpen }: Props) {
   const drag = useRef<{ x: number; from: number } | null>(null);
   const grow = atEnd ? -1 : 1;
 
@@ -78,13 +68,7 @@ export function Divider({
       onKeyDown={(event) => {
         if (event.key === "Enter") onOpen(!open);
         else {
-          const next = keyWidth(
-            event.key,
-            event.shiftKey,
-            open ? width : limits.min,
-            limits,
-            grow,
-          );
+          const next = keyWidth(event.key, event.shiftKey, open ? width : limits.min, limits, grow);
           if (next === null) return;
           onOpen(true);
           onWidth(next);

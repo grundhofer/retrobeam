@@ -50,9 +50,7 @@ const EDGE = 8;
 const ITEMS = [":scope > li >", ":scope > li > .sb-menu__group > li >"]
   .map((at) => `${at} [role^='menuitem']:not([aria-disabled='true'])`)
   .join(", ");
-const items = (menu: HTMLElement) => [
-  ...menu.querySelectorAll<HTMLElement>(ITEMS),
-];
+const items = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>(ITEMS)];
 const px = (n: number) => `${Math.round(n)}px`;
 const within = (n: number, size: number, room: number) =>
   Math.min(Math.max(EDGE, n), Math.max(EDGE, room - size - EDGE));
@@ -60,10 +58,7 @@ const within = (n: number, size: number, room: number) =>
 /** The first item of a menu (after its back row), or the last. */
 function focusItem(menu: HTMLElement, which: "first" | "last") {
   const list = items(menu);
-  const first =
-    list.length > 1 && list[0]?.classList.contains("sb-menu__back")
-      ? list[1]
-      : list[0];
+  const first = list.length > 1 && list[0]?.classList.contains("sb-menu__back") ? list[1] : list[0];
   (which === "last" ? list[list.length - 1] : first)?.focus();
 }
 
@@ -79,48 +74,22 @@ function placeUnder(menu: HTMLElement, button: HTMLElement) {
   const from = button.getBoundingClientRect();
   const size = menu.getBoundingClientRect();
   const below = window.innerHeight - from.bottom - 4 - EDGE;
-  const top =
-    size.height <= below || below >= from.top
-      ? from.bottom + 4
-      : from.top - 4 - size.height;
+  const top = size.height <= below || below >= from.top ? from.bottom + 4 : from.top - 4 - size.height;
   menu.style.top = px(within(top, size.height, window.innerHeight));
-  menu.style.left = px(
-    within(
-      from.right - size.width,
-      size.width,
-      document.documentElement.clientWidth,
-    ),
-  );
+  menu.style.left = px(within(from.right - size.width, size.width, document.documentElement.clientWidth));
 }
 
 /** Beside its parent, the first item level with the item that opened it: on the side the parent went, else on the
  *  reading side, else on the other. Null when no side has room. */
-function placeBeside(
-  menu: HTMLElement,
-  item: HTMLElement,
-  parent: HTMLElement,
-  went?: Side,
-): Side | null {
-  const [beside, size, style] = [
-    parent.getBoundingClientRect(),
-    menu.getBoundingClientRect(),
-    getComputedStyle(menu),
-  ];
+function placeBeside(menu: HTMLElement, item: HTMLElement, parent: HTMLElement, went?: Side): Side | null {
+  const [beside, size, style] = [parent.getBoundingClientRect(), menu.getBoundingClientRect(), getComputedStyle(menu)];
   const line = parseFloat(style.borderLeftWidth);
-  const at = {
-    right: beside.right - line,
-    left: beside.left - size.width + line,
-  };
+  const at = { right: beside.right - line, left: beside.left - size.width + line };
   const room = document.documentElement.clientWidth;
   const sides: Side[] = went ? [went] : ["right", "left"];
-  const side = sides.find(
-    (one) => at[one] >= EDGE && at[one] + size.width <= room - EDGE,
-  );
+  const side = sides.find((one) => at[one] >= EDGE && at[one] + size.width <= room - EDGE);
   if (!side) return null;
-  const top =
-    item.getBoundingClientRect().top -
-    parseFloat(style.borderTopWidth) -
-    parseFloat(style.paddingTop);
+  const top = item.getBoundingClientRect().top - parseFloat(style.borderTopWidth) - parseFloat(style.paddingTop);
   menu.style.top = px(within(top, size.height, window.innerHeight));
   menu.style.left = px(at[side]);
   return side;
@@ -130,9 +99,7 @@ function placeBeside(
 function placeOver(menu: HTMLElement, parent: HTMLElement) {
   const over = parent.getBoundingClientRect();
   menu.style.inlineSize = px(over.width);
-  menu.style.top = px(
-    within(over.top, menu.getBoundingClientRect().height, window.innerHeight),
-  );
+  menu.style.top = px(within(over.top, menu.getBoundingClientRect().height, window.innerHeight));
   menu.style.left = px(over.left);
   parent.setAttribute("data-sb-replaced", "");
 }
@@ -153,64 +120,35 @@ function useMenuKeys(level: Level, onBack?: () => void) {
     else if (event.key === "ArrowUp") to(at - 1);
     else if (event.key === "Home") to(0);
     else if (event.key === "End") to(-1);
-    else if (
-      event.key === "ArrowRight" &&
-      list[at]?.getAttribute("aria-haspopup")
-    )
-      list[at].click();
+    else if (event.key === "ArrowRight" && list[at]?.getAttribute("aria-haspopup")) list[at].click();
     else if (event.key === "ArrowLeft" && onBack) onBack();
-    else if (
-      event.key.length === 1 &&
-      /\S/.test(event.key) &&
-      !event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey
-    ) {
+    else if (event.key.length === 1 && /\S/.test(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey) {
       // letters typed within 500 ms belong together; the same letter again goes on to the next item with it
       const now = Date.now();
-      const text =
-        (now - typed.current.at < 500 ? typed.current.text : "") +
-        event.key.toLowerCase();
+      const text = (now - typed.current.at < 500 ? typed.current.text : "") + event.key.toLowerCase();
       typed.current = { text, at: now };
       const again = [...text].every((letter) => letter === text[0]);
       const from = again ? at + 1 : at;
       const order = [...list.slice(from), ...list.slice(0, from)];
       const start = again ? text.slice(0, 1) : text;
-      order
-        .find((item) => item.textContent.trim().toLowerCase().startsWith(start))
-        ?.focus();
+      order.find((item) => item.textContent.trim().toLowerCase().startsWith(start))?.focus();
     } else return;
     event.preventDefault();
     event.stopPropagation();
   };
 }
 
-type EntriesProps = {
-  menu: string;
-  entries: MenuEntry[];
-  level: Level;
-  checks: boolean;
-  went?: Side | undefined;
-};
+type EntriesProps = { menu: string; entries: MenuEntry[]; level: Level; checks: boolean; went?: Side | undefined };
 
 /** The items of one menu. `menu`: its id, from which the headings of its groups take theirs. `checks`: the items
  *  leave room for a check before their word. `went`: the side this menu opened to, which its own submenus keep. */
 function Entries({ menu, entries, level, checks, went }: EntriesProps) {
   const item = (entry: MenuAction, at: number) => {
-    const role =
-      entry.checked === undefined
-        ? "menuitem"
-        : entry.radio
-          ? "menuitemradio"
-          : "menuitemcheckbox";
+    const role = entry.checked === undefined ? "menuitem" : entry.radio ? "menuitemradio" : "menuitemcheckbox";
     return (
       <li key={at} role="none">
         <button
-          className={
-            entry.danger
-              ? "sb-menu__item sb-menu__item--danger"
-              : "sb-menu__item"
-          }
+          className={entry.danger ? "sb-menu__item sb-menu__item--danger" : "sb-menu__item"}
           type="button"
           role={role}
           id={entry.id}
@@ -222,9 +160,7 @@ function Entries({ menu, entries, level, checks, went }: EntriesProps) {
         >
           {checks && (
             <span className="sb-menu__check" aria-hidden="true">
-              {entry.checked !== undefined && (
-                <Icon name="check--16" size={16} />
-              )}
+              {entry.checked !== undefined && <Icon name="check--16" size={16} />}
             </span>
           )}
           {entry.label}
@@ -234,33 +170,19 @@ function Entries({ menu, entries, level, checks, went }: EntriesProps) {
     );
   };
   return entries.map((entry, at) => {
-    if (entry === "separator")
-      return <li key={at} role="separator" className="sb-menu__sep" />;
+    if (entry === "separator") return <li key={at} role="separator" className="sb-menu__sep" />;
     if ("heading" in entry)
       return (
         <li key={at} role="none">
           <p className="sb-menu__heading" id={`${menu}-${at}`}>
             {entry.heading}
           </p>
-          <ul
-            className="sb-menu__group"
-            role="group"
-            aria-labelledby={`${menu}-${at}`}
-          >
+          <ul className="sb-menu__group" role="group" aria-labelledby={`${menu}-${at}`}>
             {entry.items.map(item)}
           </ul>
         </li>
       );
-    if ("items" in entry)
-      return (
-        <SubMenu
-          key={at}
-          entry={entry}
-          level={level}
-          checks={checks}
-          went={went}
-        />
-      );
+    if ("items" in entry) return <SubMenu key={at} entry={entry} level={level} checks={checks} went={went} />;
     return item(entry, at);
   });
 }
@@ -302,8 +224,7 @@ function SubMenu({ entry, level, checks, went }: SubProps) {
   };
   const onToggle = (event: ToggleEvent<HTMLUListElement>) => {
     // React hands the event of a submenu up to its parent menus too: only this menu's own closing counts
-    if (event.target !== event.currentTarget || event.newState !== "closed")
-      return;
+    if (event.target !== event.currentTarget || event.newState !== "closed") return;
     setOpen(false);
     parent()?.removeAttribute("data-sb-replaced");
     event.currentTarget.style.inlineSize = "";
@@ -361,13 +282,7 @@ function SubMenu({ entry, level, checks, went }: SubProps) {
             </button>
           </li>
         )}
-        <Entries
-          menu={entry.id}
-          entries={entry.items}
-          level={level}
-          checks
-          went={side ?? undefined}
-        />
+        <Entries menu={entry.id} entries={entry.items} level={level} checks went={side ?? undefined} />
       </ul>
     </li>
   );
@@ -437,10 +352,7 @@ export function MenuButton({
   useEffect(() => {
     if (!open) return;
     const onScroll = (event: Event) => {
-      if (!(
-        event.target instanceof Element && event.target.closest(".sb-menu")
-      ))
-        close();
+      if (!(event.target instanceof Element && event.target.closest(".sb-menu"))) close();
     };
     window.addEventListener("resize", close);
     window.addEventListener("scroll", onScroll, true);
@@ -456,13 +368,7 @@ export function MenuButton({
       if (event.key !== "F10" || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       if (menu.current?.matches(":popover-open")) close();
-      else
-        show(
-          "first",
-          document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null,
-        );
+      else show("first", document.activeElement instanceof HTMLElement ? document.activeElement : null);
     };
     window.addEventListener("keydown", onF10);
     return () => window.removeEventListener("keydown", onF10);
@@ -502,16 +408,9 @@ export function MenuButton({
         data-sb-density={windowMenu ? "window" : undefined}
         onToggle={(event) => {
           // React hands the event of a submenu up to this menu too: only its own closing counts
-          if (
-            event.target !== event.currentTarget ||
-            event.newState !== "closed"
-          )
-            return;
+          if (event.target !== event.currentTarget || event.newState !== "closed") return;
           setOpen(false);
-          giveFocusBack(
-            event.currentTarget,
-            cameFrom.current ?? button.current,
-          );
+          giveFocusBack(event.currentTarget, cameFrom.current ?? button.current);
         }}
         onKeyDown={onKeyDown}
       >

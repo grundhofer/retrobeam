@@ -19,23 +19,11 @@ type Props<T extends string> = {
  * labels read like sentences. The browser carries the keys: the arrow keys move the choice and skip a disabled option.
  * Error and help stand under the options, as in a field.
  */
-export function Choice<T extends string>({
-  legend,
-  options,
-  value,
-  onChange,
-  help,
-  error,
-}: Props<T>) {
+export function Choice<T extends string>({ legend, options, value, onChange, help, error }: Props<T>) {
   const id = useId();
-  const described = [error && `${id}-error`, help && `${id}-help`]
-    .filter(Boolean)
-    .join(" ");
+  const described = [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ");
   return (
-    <fieldset
-      className="sb-choice-row"
-      aria-describedby={described || undefined}
-    >
+    <fieldset className="sb-choice-row" aria-describedby={described || undefined}>
       <legend>{legend}</legend>
       <div className="sb-choice-row__options">
         {options.map((option) => (

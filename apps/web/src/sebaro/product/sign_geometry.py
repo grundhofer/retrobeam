@@ -2,9 +2,8 @@
 
 What tools/signs.py (the registry, its measures and the screening; Pillow and fontTools) and tools/product_kit.py (a
 product's outputs from its own declaration; standard library, shipped with a copy later as product/sign_geometry.py)
-share: SVG path data, a sign as stroked and filled paths on the 24-unit grid with its stroke masters, and the tile
-with the fixed foot (D143/D144). The code was moved out of signs.py, which imports every name back, so
-`signs.Glyph`, `signs.flatten`, `signs.foot_tile` and the others are what they were. No command line: this is a module.
+share: SVG path data, a sign as stroked and filled paths on the 24-unit grid with its stroke masters, and the lit
+tile. signs.py imports every name back (`signs.Glyph`, `signs.flatten`, …). No command line: this is a module.
 
 Path data is read by `path_events`, a port of fontTools 4.55.3 `svgLib/path/parser.py` (MIT; after svg.path by
 Lennart Regebro, MIT): the same events, floats and error texts as fontTools. Arcs are sebaro's own code (`_arc_cubics`,

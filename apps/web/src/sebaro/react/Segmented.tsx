@@ -21,20 +21,11 @@ type Props<T extends string> = {
  * disabled option. At large text sb-fit.js (js/sb-fit.js of the copy, where the page loads it) shows a select with the
  * same words instead; the radios stay the value.
  */
-export function Segmented<T extends string>({
-  legend,
-  legendHidden,
-  options,
-  value,
-  onChange,
-  disabled,
-}: Props<T>) {
+export function Segmented<T extends string>({ legend, legendHidden, options, value, onChange, disabled }: Props<T>) {
   const name = useId();
   return (
     <fieldset className="sb-segmented" disabled={disabled}>
-      <legend className={legendHidden ? "sb-visually-hidden" : undefined}>
-        {legend}
-      </legend>
+      <legend className={legendHidden ? "sb-visually-hidden" : undefined}>{legend}</legend>
       <div className="sb-segmented__options">
         {options.map((option) => (
           <label key={option.value} className="sb-segmented__option">

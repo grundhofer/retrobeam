@@ -2,11 +2,7 @@ import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 
 /** What the control of a field carries: its id, and what says it is wrong and describes it. */
-export type ControlProps = {
-  id: string;
-  "aria-invalid": true | undefined;
-  "aria-describedby": string | undefined;
-};
+export type ControlProps = { id: string; "aria-invalid": true | undefined; "aria-describedby": string | undefined };
 
 type Props = {
   id: string;
@@ -24,19 +20,8 @@ type Props = {
 };
 
 /** A field: the label above, the control, then the error (a red line, a glyph and a sentence) and the help. */
-export function Field({
-  id,
-  label,
-  optional,
-  help,
-  error,
-  frame,
-  after,
-  children,
-}: Props) {
-  const described = [error && `${id}-error`, help && `${id}-help`]
-    .filter(Boolean)
-    .join(" ");
+export function Field({ id, label, optional, help, error, frame, after, children }: Props) {
+  const described = [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ");
   return (
     <div className="sb-field">
       <label className="sb-field__label" htmlFor={id}>
@@ -48,14 +33,8 @@ export function Field({
           </>
         )}
       </label>
-      <div
-        className={frame ? `sb-field__control ${frame}` : "sb-field__control"}
-      >
-        {children({
-          id,
-          "aria-invalid": error ? true : undefined,
-          "aria-describedby": described || undefined,
-        })}
+      <div className={frame ? `sb-field__control ${frame}` : "sb-field__control"}>
+        {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": described || undefined })}
       </div>
       {error && (
         <p className="sb-field__error" id={`${id}-error`}>

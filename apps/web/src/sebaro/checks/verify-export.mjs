@@ -24,8 +24,7 @@ import crypto from "node:crypto";
 const MANIFEST_NAME = "sebaro-export.json";
 const FORMAT_VERSION = "1.0"; // the record format this checker reads (export_system.py FORMAT_VERSION)
 
-const USAGE =
-  "usage: node verify-export.mjs [DIR] [--strict]\n" +
+const USAGE = "usage: node verify-export.mjs [DIR] [--strict]\n" +
   "  DIR       the export folder (default: the folder one level above this script)\n" +
   "  --strict  a file in DIR that sebaro-export.json does not name is an error, not a warning";
 
@@ -39,15 +38,12 @@ function parseArgs(argv) {
     else if (arg === "-h" || arg === "--help") {
       console.log(USAGE);
       process.exit(0);
-    } else if (arg.startsWith("-"))
-      throw new UsageError(`unknown option ${arg}`);
-    else if (dir !== null)
-      throw new UsageError(`more than one folder given (${dir}, ${arg})`);
+    } else if (arg.startsWith("-")) throw new UsageError(`unknown option ${arg}`);
+    else if (dir !== null) throw new UsageError(`more than one folder given (${dir}, ${arg})`);
     else dir = arg;
   }
   // import.meta.dirname needs Node 20.11; older Node 20 resolves the script's folder from its URL
-  const here =
-    import.meta.dirname ?? fs.realpathSync(new URL(".", import.meta.url));
+  const here = import.meta.dirname ?? fs.realpathSync(new URL(".", import.meta.url));
   return { dir: path.resolve(dir ?? path.join(here, "..")), strict };
 }
 
@@ -64,9 +60,7 @@ function readRecord(dir) {
   try {
     text = fs.readFileSync(file, "utf8");
   } catch (e) {
-    throw new UsageError(
-      `${dir} has no readable ${MANIFEST_NAME} (${e.code ?? e.message}): not an export`,
-    );
+    throw new UsageError(`${dir} has no readable ${MANIFEST_NAME} (${e.code ?? e.message}): not an export`);
   }
   let rec;
   try {
@@ -78,21 +72,12 @@ function readRecord(dir) {
     throw new UsageError(`${file} is not an export record (no files list)`);
   }
   if (rec.format !== FORMAT_VERSION) {
-    throw new UsageError(
-      `${MANIFEST_NAME} format ${JSON.stringify(rec.format)} is not "${FORMAT_VERSION}"; ` +
-        "re-export, or use the checker of the export that wrote it",
-    );
+    throw new UsageError(`${MANIFEST_NAME} format ${JSON.stringify(rec.format)} is not "${FORMAT_VERSION}"; ` +
+      "re-export, or use the checker of the export that wrote it");
   }
   for (const f of rec.files) {
-    if (
-      f === null ||
-      typeof f !== "object" ||
-      typeof f.path !== "string" ||
-      typeof f.sha256 !== "string"
-    ) {
-      throw new UsageError(
-        `${file}: a files entry without a path or sha256: ${JSON.stringify(f)}`,
-      );
+    if (f === null || typeof f !== "object" || typeof f.path !== "string" || typeof f.sha256 !== "string") {
+      throw new UsageError(`${file}: a files entry without a path or sha256: ${JSON.stringify(f)}`);
     }
   }
   return rec;
@@ -123,10 +108,7 @@ function visibleFiles(dir) {
 }
 
 function sha256(file) {
-  return crypto
-    .createHash("sha256")
-    .update(fs.readFileSync(file))
-    .digest("hex");
+  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 
 function check(dir, rec, strict) {
@@ -147,8 +129,7 @@ function check(dir, rec, strict) {
       // missing
     }
     if (!isFile) errors.push(`missing in target: ${p}`);
-    else if (sha256(abs) !== recorded.get(p).sha256)
-      errors.push(`edited in target: ${p}`);
+    else if (sha256(abs) !== recorded.get(p).sha256) errors.push(`edited in target: ${p}`);
   }
   for (const rel of visibleFiles(dir)) {
     if (rel === MANIFEST_NAME || recorded.has(rel)) continue;
@@ -170,30 +151,20 @@ function main() {
   const { errors, warnings, files } = check(args.dir, rec, args.strict);
   for (const w of warnings) console.log(`WARN  ${w}`);
   for (const e of errors) console.log(`FAIL  ${e}`);
-  const kind =
-    typeof rec.profile === "string"
-      ? `profile ${rec.profile}`
-      : (rec.target ?? "?");
-  const what =
-    `${rec.system?.slug ?? "?"} for ${kind}` +
-    (rec.product ? `, product ${rec.product}` : "") +
+  const kind = typeof rec.profile === "string" ? `profile ${rec.profile}` : rec.target ?? "?";
+  const what = `${rec.system?.slug ?? "?"} for ${kind}` + (rec.product ? `, product ${rec.product}` : "") +
     ` (exported ${rec.date ?? "?"} by ${rec.tool ?? "?"})`;
   const mode = args.strict ? ", strict" : "";
   // a profile copy is kept current by its updater; a --target export is compared with its sources by the maintainers
-  const tail =
-    typeof rec.profile === "string"
-      ? " · a newer release is not looked for (checks/update-copy.mjs --check)"
-      : " · source drift and gates NOT checked (export_system.py --verify in a checkout of sebaro-foundry)";
+  const tail = typeof rec.profile === "string"
+    ? " · a newer release is not looked for (checks/update-copy.mjs --check)"
+    : " · source drift and gates NOT checked (export_system.py --verify in a checkout of sebaro-foundry)";
   if (errors.length) {
-    console.log(
-      `result: drift, ${errors.length} error(s), ${warnings.length} warning(s) (exit 1)${mode} · ` +
-        `${args.dir}: ${what}${tail}`,
-    );
+    console.log(`result: drift, ${errors.length} error(s), ${warnings.length} warning(s) (exit 1)${mode} · ` +
+      `${args.dir}: ${what}${tail}`);
     return 1;
   }
-  console.log(
-    `result: up to date, ${files} files, ${warnings.length} warning(s)${mode} · ${args.dir}: ${what}${tail}`,
-  );
+  console.log(`result: up to date, ${files} files, ${warnings.length} warning(s)${mode} · ${args.dir}: ${what}${tail}`);
   return 0;
 }
 

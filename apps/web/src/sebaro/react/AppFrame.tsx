@@ -20,15 +20,7 @@ type Props = {
 
 /** The app frame. Below 840 px of its own width: one pane and the navigation at the bottom. From 840 px: the same
  *  navigation as a rail at the edge and one pane, or two. The place around the frame gives it its height. */
-export function AppFrame({
-  name,
-  split,
-  sub,
-  navLabel,
-  tile,
-  places,
-  children,
-}: Props) {
+export function AppFrame({ name, split, sub, navLabel, tile, places, children }: Props) {
   return (
     <div
       className={split ? "sb-app-frame sb-app-frame--split" : "sb-app-frame"}

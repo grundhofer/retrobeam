@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  type ButtonHTMLAttributes,
-  type ReactNode,
-} from "react";
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon } from "./Icon";
 
 const DELAY_MS = 400;
@@ -46,9 +40,7 @@ export function Tool({ icon, label, keys, ...button }: Props) {
     shown.current = true;
     const size = bubble.getBoundingClientRect();
     const below = from.bottom + 8;
-    const fits =
-      below + size.height <= window.innerHeight - 8 ||
-      from.top - 8 - size.height < 8;
+    const fits = below + size.height <= window.innerHeight - 8 || from.top - 8 - size.height < 8;
     const left = from.left + from.width / 2 - size.width / 2;
     bubble.style.top = `${Math.round(fits ? below : from.top - 8 - size.height)}px`;
     bubble.style.left = `${Math.round(Math.max(8, Math.min(left, document.documentElement.clientWidth - size.width - 8)))}px`;
@@ -64,14 +56,10 @@ export function Tool({ icon, label, keys, ...button }: Props) {
         aria-label={label}
         aria-describedby={id}
         {...button}
-        onPointerEnter={(event) =>
-          event.pointerType !== "touch" && soon(show, DELAY_MS)
-        }
+        onPointerEnter={(event) => event.pointerType !== "touch" && soon(show, DELAY_MS)}
         onPointerLeave={() => soon(hide, GRACE_MS)}
         onPointerDown={hide}
-        onFocus={(event) =>
-          event.currentTarget.matches(":focus-visible") && soon(show, DELAY_MS)
-        }
+        onFocus={(event) => event.currentTarget.matches(":focus-visible") && soon(show, DELAY_MS)}
         onBlur={hide}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !shown.current) return;

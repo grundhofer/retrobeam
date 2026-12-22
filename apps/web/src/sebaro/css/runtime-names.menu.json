@@ -5,8 +5,14 @@
   "pack": "menu",
   "scripts": {
     "js/sb-menu.js": {
-      "classes": ["sb-menu", "sb-menu__back-mark", "sb-menu__item"],
-      "asked": ["sb-menu__sub"],
+      "classes": [
+        "sb-menu",
+        "sb-menu__back-mark",
+        "sb-menu__item"
+      ],
+      "asked": [
+        "sb-menu__sub"
+      ],
       "attributes": [
         "aria-controls",
         "aria-disabled",
@@ -20,12 +26,22 @@
         "tabindex",
         "type"
       ],
-      "tags": ["button", "li", "span"],
+      "tags": [
+        "button",
+        "li",
+        "span"
+      ],
       "properties": [],
-      "icons": ["menu"]
+      "icons": [
+        "menu"
+      ]
     }
   },
   "states": {
-    "attributes": ["aria-checked", "aria-expanded", "aria-haspopup"]
+    "attributes": [
+      "aria-checked",
+      "aria-expanded",
+      "aria-haspopup"
+    ]
   }
 }

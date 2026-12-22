@@ -74,25 +74,16 @@ export function PasswordField({
             className="sb-checkbox sb-field__reveal"
             // a press leaves the focus where it is: in the field, the keyboard stays open
             onMouseDown={(event) => {
-              if (document.activeElement === input.current)
-                event.preventDefault();
+              if (document.activeElement === input.current) event.preventDefault();
             }}
             onClick={(event) => {
               // the label would move the focus to its checkbox: the press on its words toggles it in place
-              if (
-                document.activeElement !== input.current ||
-                (event.target as HTMLElement).tagName === "INPUT"
-              )
-                return;
+              if (document.activeElement !== input.current || (event.target as HTMLElement).tagName === "INPUT") return;
               event.preventDefault();
               toggle(!shown);
             }}
           >
-            <input
-              type="checkbox"
-              checked={shown}
-              onChange={(event) => toggle(event.target.checked)}
-            />
+            <input type="checkbox" checked={shown} onChange={(event) => toggle(event.target.checked)} />
             <span>{revealWord}</span>
           </label>
         )

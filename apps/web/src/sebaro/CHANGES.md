@@ -223,7 +223,7 @@ or removed token, class, attribute, message key or signature.
 - A dialog without a field whose failure your product writes into `.sb-dialog__message`: the filled glyph
   `error--filled-16` (was `error--16`), then one `<span>` with `<strong>Fehler:</strong>` / `<strong>Error:</strong>`
   and the reason, as in the action zone: `<svg class="sb-icon sb-icon--16" aria-hidden="true" focusable="false"><use
-href="#error--filled-16"/></svg><span><strong>Fehler:</strong> Export hat nicht geklappt. …</span>`, its „Details“
+  href="#error--filled-16"/></svg><span><strong>Fehler:</strong> Export hat nicht geklappt. …</span>`, its „Details“
   after the span as before. The stylesheet draws the word in the body-strong weight. A test that reads the sentence by
   exact text matches a part or the new whole. The React `Dialog` writes no failure; nothing changes there.
 
@@ -397,7 +397,7 @@ default; no renamed or removed token, class or signature. Android only: the web 
   word is `SbMessages.calloutError`.
 - `SbClaimRows`: the check summary counts checks, not claims: „4 Prüfungen bestanden“, „1 Prüfung offen“ / „4 checks
   passed“, „1 check open“ (was „4 bestanden“ under ten claims). New word `SbMessages.checkCount(count, formatted,
-state)`, with a default, so an own table built with the constructor still compiles.
+  state)`, with a default, so an own table built with the constructor still compiles.
 - `SbMessages.En` writes US English dates, month before day, in every form: `shortDate` „Sep 28“ (was „28 Sep“),
   `dayDate` „Wednesday, Oct 21“ (was „Wednesday, 21 Oct“), `dayDateWithYear` „Saturday, November 21, 2026“ (was
   „Saturday, 21 November 2026“), with it `weekFrom` „from Sep 28“; month and day stay joined by U+00A0. `sbPlainDate`
@@ -457,7 +457,7 @@ names its own. The web scripts have no retry word of their own any more: a page 
 - A retry label with its thing is longer: look at your large-font pictures, at 1.3 it may take two lines.
 - Web: every form with `data-sb-result` (`sb-form.js`) carries `data-sb-retry` on its submit button, verb plus thing
   in the page's language: `<button class="sb-primary-action" type="submit" data-sb-retry="Nachricht noch mal
-senden">`. Without it `sb-form.js` writes a console.error when it starts and on a failure, and the button keeps its
+  senden">`. Without it `sb-form.js` writes a console.error when it starts and on a failure, and the button keeps its
   own label. A key `retry` in `window.sbMessages["sb-form"]` or `["sb-controls"]` is no longer read: move the words
   to `data-sb-retry`.
 - Web: a retry of your own (an error view, a callout, a dialog) names its thing too: „Seite noch mal laden“ / „Load
@@ -676,7 +676,7 @@ No renamed or removed token, class or signature.
 
 - The password input carries `data-sb-private` beside `type="password"`, so it stays black in a feedback picture also
   while „Passwort zeigen“ shows its value: `<input id="pw" type="password" data-sb-private
-autocomplete="current-password" autocapitalize="off" spellcheck="false">`. Add it where the page writes its own
+  autocomplete="current-password" autocapitalize="off" spellcheck="false">`. Add it where the page writes its own
   markup.
 - `sb-feedback.js` (pack `feedback`) also blacks out every password field without the attribute: an input of type
   `password`, or with `autocomplete` `current-password` or `new-password`, which a shown field keeps. A field shown
@@ -709,7 +709,7 @@ a backup password always has it. Before, a password field had no key that shows 
 **Every web app and desktop app with React**
 
 - New `react/PasswordField.tsx` (core of both profiles): `PasswordField({ id, label, help, error, value, onChange,
-autoComplete, revealWord, reveal })`, a `Field` with `type="password"`, no corrections, and the check row under
+  autoComplete, revealWord, reveal })`, a `Field` with `type="password"`, no corrections, and the check row under
   it; `revealWord` is the product's word („Passwort zeigen“ / „Show password“). Same behaviour as on Android; sending
   its form masks the value again. `Field` takes an optional `after` that stands under the error and the help.
 - A product with its own password field on `Field` and its own „Passwort zeigen“ (a checkbox under the fields) can
@@ -809,12 +809,12 @@ blocks name what an app takes from the starter.
 **What to do**
 
 - Run the kit once: `python3 <copy>/product/product_kit.py build sebaro.product.json --copy <copy> --out <folder>
---render` (without `--render` where the product keeps no raster file), then `check`, and commit the folder. Until
+  --render` (without `--render` where the product keeps no raster file), then `check`, and commit the folder. Until
   then `check` names the folder stale.
 - An Android app uploads the new `android/play-store-512.png` and `android/play-feature-1024x500.png` to Google Play
   with its next release.
 - A desktop app writes its icons anew: `cargo tauri icon <folder>/desktop/icon-1024.png -o
-apps/desktop/src-tauri/icons`, and commits the five files `tauri.conf.json` names.
+  apps/desktop/src-tauri/icons`, and commits the five files `tauri.conf.json` names.
 - A website or web app with share images renders them anew (`node <copy>/product/render.mjs share …`); the tile in
   them has the new foot.
 - Look once, in light and dark, at a screen with tags and an open menu. A screenshot test of a menu, a tag or a
@@ -866,13 +866,13 @@ apps/desktop/src-tauri/icons`, and commits the five files `tauri.conf.json` name
 
 A minor release: new parts (`SbSlider`, `Range.tsx`, the filter „Verbessert“, the backup of the Android starter),
 no renamed or removed token, class or signature. One thing can stop a build all the same: an exhaustive `when` over
-`SbPhotoFilter` needs a branch for `Enhanced` (under _Every Android app with the camera pack_).
+`SbPhotoFilter` needs a branch for `Enhanced` (under *Every Android app with the camera pack*).
 
 **Every Android app with the camera pack** (D167)
 
 - The filter choice has a fourth filter, „Verbessert“ / „Enhanced“ (`SbPhotoFilter.Enhanced`, word
   `sbMessages().filterEnhanced`), shown only where the app passes it: `SbFilterChoice(…, filters =
-SbPhotoFilter.WithEnhanced)` (Original, Verbessert, Graustufen, Schwarzweiß). The default of `filters` is now
+  SbPhotoFilter.WithEnhanced)` (Original, Verbessert, Graustufen, Schwarzweiß). The default of `filters` is now
   `SbPhotoFilter.Basic`, the three filters as before, so an app that passes none sees no change. The computation stays
   the app's: white paper, shadows and fall-off evened out, the colours of stamps and highlighter kept.
 - `SbPhotoFilter.entries` holds four values now: an app that passes `entries` gets the fourth chip, and an exhaustive
@@ -914,7 +914,7 @@ SbPhotoFilter.WithEnhanced)` (Original, Verbessert, Graustufen, Schwarzweiß). T
 - Only an app with the person's content keeps it (Blueprint TEC-15, decided): what the person creates or records
   over time and could not recreate in a few minutes after a loss. A tool that keeps only settings or presets (a dice
   set, a mix, an interval plan) removes `:core:backup`, WorkManager, Hilt's worker factory, the four permissions,
-  the settings row and the restore action: `templates/android-compose/BACKUP.md`, section _Leaving it out_. Its
+  the settings row and the restore action: `templates/android-compose/BACKUP.md`, section *Leaving it out*. Its
   `release-permissions.txt` then lists no permission, and `sh gradle/verification-metadata.sh` has to run.
 
 **Every Android app with fields in a scrolling screen**
@@ -978,7 +978,7 @@ SbPhotoFilter.WithEnhanced)` (Original, Verbessert, Graustufen, Schwarzweiß). T
   `rememberSbFeedbackCapture()` (or `sbCaptureWindow(view)`) before the sheet opens; every `Modifier.sbPrivate()` is
   black in it, and a FLAG_SECURE window gives none. A picture goes along only after a look in the editor, as a new
   PNG. `SbFeedback` hands the report to `onSend`: an app with INTERNET sends it with `SbFeedbackClient(endpoint,
-product).send(report)`; an app without INTERNET opens the service's form in the browser instead
+  product).send(report)`; an app without INTERNET opens the service's form in the browser instead
   (`sbOpenFeedbackForm(context, sbFeedbackFormUri(endpoint, product, rememberSbFeedbackContext(view, version)))`),
   without a picture and without the sheet. `SbShakeToFeedback(enabled, onShake)` only behind the person's own switch,
   off by default.
@@ -1138,7 +1138,7 @@ product).send(report)`; an app without INTERNET opens the service's form in the 
   an error state, never a silent deletion; a test proves that no plaintext is stored. A product that stores nothing
   sensitive says so in one sentence. Check what the product stores today and move a sensitive item that lies
   elsewhere into the encrypted store, with a migration that keeps the data.
-- Each starter's plan has a section _Data and encryption_.
+- Each starter's plan has a section *Data and encryption*.
 - Every starter brings `AGENTS.md` (with the section of the Blueprint's skill, its paths filled in), `CLAUDE.md` and
   `docs/ansichten.md`, the list of the views with type and primary action. A product that has none may copy them.
 
@@ -1235,7 +1235,7 @@ Texts alone; no part, token or script changed.
 - Nothing to do. The notes of v3.0.0 below say more exactly what a product does when it moves: the fetch command
   with its tag, the product kit, the workflows and Dependabot of an Android app, the licence view. They are what the
   first product that moved had to find out.
-- The copy's README, _Product facts_, says where the contract and the checker are (it said „not in this copy yet“
+- The copy's README, *Product facts*, says where the contract and the checker are (it said „not in this copy yet“
   beside the pack that holds them).
 
 **A new Android app**
@@ -1246,7 +1246,7 @@ Texts alone; no part, token or script changed.
 
 Releases now come from the private repository `grundhofer/sebaro-foundry` and are read with a token. The release
 number no longer follows the token contract, which stays 2.0: no token changed. Two Compose signatures did
-(under _An Android app_).
+(under *An Android app*).
 
 **Every product**
 
@@ -1259,12 +1259,11 @@ number no longer follows the token contract, which stays 2.0: no token changed. 
   ```
 
   Then delete the downloaded file: the copy holds it as `checks/update-copy.mjs` (updater 2.0.0).
-
 - The updater needs a token that can read that repository: the first of `SEBARO_FOUNDRY_TOKEN`, `GH_TOKEN`,
   `GITHUB_TOKEN` and the output of `gh auth token`. On your machine `gh auth login` is enough. In CI, add the secret
   `SEBARO_FOUNDRY_TOKEN` (the family's read-only token for that repository; the owner has it) to the product's
   repository and pass it to the step that runs `checks/update-copy.mjs
---check`: `env:` with `SEBARO_FOUNDRY_TOKEN: ${{ secrets.SEBARO_FOUNDRY_TOKEN }}`. Without a token the updater says
+  --check`: `env:` with `SEBARO_FOUNDRY_TOKEN: ${{ secrets.SEBARO_FOUNDRY_TOKEN }}`. Without a token the updater says
   what is missing and ends with exit 6.
 - `--from` takes a folder with a release's files, no URL; the variable `SEBARO_COPIES` is gone.
 - The product kit's files changed in their comments and texts alone: `product/product_kit.py check` says whether the
@@ -1283,7 +1282,7 @@ number no longer follows the token contract, which stays 2.0: no token changed. 
 **A web app or a desktop app**
 
 - The copy holds `react/`: the React form of the parts as TypeScript source (24 parts and 5 helpers with every pack), each file in
-  the core or in the pack whose rules it needs; the README's section _React parts_ lists them. They import `react`,
+  the core or in the pack whose rules it needs; the README's section *React parts* lists them. They import `react`,
   `react-dom` and each other, and every word comes in as a prop. Where your `tsconfig.json` includes the copy, the
   type check reads them; keep the copy out of lint and formatter as before. Nothing to change unless you want to
   replace your own wrappers with them.
@@ -1297,14 +1296,14 @@ number no longer follows the token contract, which stays 2.0: no token changed. 
 **An Android app**
 
 - The copy holds `build-logic/`: the build setup (the convention plugins `sebaro.android.*`, the licence list, the
-  detekt rules in `build-logic/config/detekt/detekt.yml`; the README's section _The build setup_). A fix of the build
+  detekt rules in `build-logic/config/detekt/detekt.yml`; the README's section *The build setup*). A fix of the build
   setup now comes with the updater. Do once, after the update:
   1. In `settings.gradle.kts`, write `includeBuild("sebaro/build-logic")` where `includeBuild("build-logic")` stands.
   2. Delete the app's own `build-logic/` and `config/detekt/` (and `sebaro-build-export.json`, the record of the
      former build export, where the app has it). In `.github/dependabot.yml`, drop the directory `/build-logic`.
   3. Keep `.editorconfig` and the workflows under `.github/workflows/`: they are the app's own files now. Delete
      their first line „Aus sebaro-android-build exportiert … nie von Hand ändern“. In `sebaro-update.yml`, give the
-     step that runs `update-copy.mjs --check` the token (`env:` as under _Every product_). Comments and the app's
+     step that runs `update-copy.mjs --check` the token (`env:` as under *Every product*). Comments and the app's
      README that name `build-logic/README.md`, `export_build.py` or `sebaro-android-build` now mean
      `sebaro/build-logic/README.md` and the updater. For the rest, compare the files by hand with the starter of this
      release (`sebaro-template-android-compose.tar.gz`) once now, and later when a release's notes name them.
@@ -1321,7 +1320,6 @@ number no longer follows the token contract, which stays 2.0: no token changed. 
   writes the licence list of the app into its assets (`licenses/index.tsv` and the licence texts, from the
   dependencies' POMs), and `sebaro.android.library`, `.product` and `.rendertests` exist for an app with modules
   (`build-logic/README.md`).
-
 - The Kotlin files carry no generated head any more (three or four comment lines fewer per file), and their
   comments no longer cite the specification. No signature changed besides the two below; four `require(…)` messages
   read differently.
@@ -1333,7 +1331,7 @@ number no longer follows the token contract, which stays 2.0: no token changed. 
   (`./gradlew :build-logic:test`).
 - **Breaking:** `SbFlashSwitch` is gone. Use `SbFlashMenu(mode, onModeChange)`; for a camera with two ways,
   `SbFlashMenu(if (on) SbFlashMode.On else SbFlashMode.Off, { onChange(it == SbFlashMode.On) }, modifier, modes =
-listOf(SbFlashMode.On, SbFlashMode.Off))`.
+  listOf(SbFlashMode.On, SbFlashMode.Off))`.
 - **Breaking:** `SbIntroStep` requires `spot`: each step of an introduction passes its own picture.
 - Templates: `SbEntryTemplate` draws no product area and needs `SbViewTemplateData.spot`; the sample string
   `sb_tpl_entry_headline` is gone. `SbDetailTemplate` shows `words.danger` as a danger action at the end of the
@@ -1427,7 +1425,7 @@ itself. The token contract stays 2.0. In short:
   keeps a copy on its major version. Without `--release` it no longer writes a release of a newer major than the
   copy's (exit 5, nothing changed, the command named); `--check` still exits 1 and says so. To take a new major, read
   its section here, then `node sebaro/checks/update-copy.mjs --release <tag>`.
-- The README's _Keep in sync_ says what the updater trusts: the index over HTTPS from the guide's releases, sizes and
+- The README's *Keep in sync* says what the updater trusts: the index over HTTPS from the guide's releases, sizes and
   sha256 from the index, no signature. Keep the copy in git and read each update as a diff.
 - `LICENSE.md` names the scripts a copy ships (the product kit's `product_kit.py`, `sign_geometry.py` and `render.mjs`,
   `brand/og/render.mjs`, the scripts in `checks/`) as MIT and where `sign_geometry.py`'s third-party code comes from.
@@ -1449,12 +1447,12 @@ itself. The token contract stays 2.0. In short:
   its product area. Nothing to do for a product that already names one of the eight purpose groups.
 - **`product/product_kit.py` 1.4.0** (PRODUCT-CONTRACT 1.4) takes `"tile": "placeholder"` and draws it like any
   group; `build` and `check` then print `warning: tile "placeholder" is the starters' placeholder, not a purpose
-group: set "tile" in sebaro.product.json to the product's own group (…) before its first release, then run build
-again`. The warning does not change the exit code. A product started from a starter sets `tile` to its own
+  group: set "tile" in sebaro.product.json to the product's own group (…) before its first release, then run build
+  again`. The warning does not change the exit code. A product started from a starter sets `tile` to its own
   group before its first release.
 - **Every product runs the kit's `build` once after taking this copy** (with `--render` where it keeps raster files):
   `product/tiles.json` has a ninth group, so `check` reports the folder as stale (`product/tiles.json of the copy
-changed since the build`) although no output of an existing group changes.
+  changed since the build`) although no output of an existing group changes.
 - `checks/sb-colour-count.js` counts the placeholder's tile colours as the product area's own, like the other
   groups'.
 - New icon `wifi` (WLAN, „WLAN verbinden“): three signal arcs over a base dot, the arcs of the `offline` spot at 24 px.
@@ -1550,8 +1548,8 @@ In short:
 - The kit is 1.3.0 and its `product/tiles.json` 1.2 (it brings the font of the Play feature graphic's name, below),
   so the kit's check (`product/product_kit.py check`) names the product's folder stale after the update: run `build`
   once, render the raster files the product keeps, commit the folder, and check again, as after every update.
-- `checks/update-copy.mjs --check` belongs to a scheduled job once a week, no longer to every build (README, _In
-  the product's CI_): move it there, so a release does not turn the product's next build red.
+- `checks/update-copy.mjs --check` belongs to a scheduled job once a week, no longer to every build (README, *In
+  the product's CI*): move it there, so a release does not turn the product's next build red.
 - Keep this folder and the product's folder out of the product's formatter, linter and commit hooks: a reformatted
   file fails the checks (README, the same section).
 - The token contract is 2.0: the first lines of `tokens.css` and `tokens.tailwind.css`, `meta.contract` of
@@ -1576,7 +1574,7 @@ In short:
   language: `site.lang` is a language tag, and a language other than `de` and `en` gives the words its pages need in
   `site.words` (page list 1.1). Its message for a missing tile now says that the tile comes from the product's folder
   through `product/render.mjs share`.
-- The scripts' words for a further language: the README (section _Scripts_) says how a product gives them in
+- The scripts' words for a further language: the README (section *Scripts*) says how a product gives them in
   `window.sbMessages`, without touching the copy.
 - Below 640 px the four words of the site header have 5 px beside each word instead of 6 px, so four short English
   words and „DE / EN“ stay on one row at 390 px in dark mode too, whose type is wider. Nothing to do; the header
@@ -1592,7 +1590,7 @@ In short:
   the copy can. `src-tauri/build.rs` reads the tile colour of the product's group (`signTiles.<group>.tile` of
   `tokens.json`, the group from `sebaro.product.json`) where it reads the four grounds, the window is created with it
   as its ground, and when the start is over (`sb-start-done`) the window takes the stored light or dark ground. The
-  README (section _Moving a product here_, item 1) says where the colour comes from; the guide's desktop starter
+  README (section *Moving a product here*, item 1) says where the colour comes from; the guide's desktop starter
   (`templates/desktop-tauri`) has the code (its command `start_ended`). Until now the window stood briefly in the
   neutral ground before the start.
 - `tokens.json` has no `products` key and no `products` list under `signTiles.<group>` (both were empty in a copy).
@@ -1610,7 +1608,7 @@ In short:
 - The kit draws the Play feature graphic: `android/play-feature-1024x500.png` (1024 × 500, a 24-bit PNG without
   alpha) beside the Play icon, in the look the owner accepted for the hand-made ones: the tile colour of the group,
   the line and the band of the Play icon at the bottom, the sign and the app's `name` in sebaro Sans 600 at 92 px, no
-  other text. Draw it with the renderer, as the Play icon (README, _Product files_), again whenever the sign or the
+  other text. Draw it with the renderer, as the Play icon (README, *Product files*), again whenever the sign or the
   name changes (`check` names it stale), upload it as the listing's feature graphic and stop making it by hand. A
   name too long for the row is set smaller, down to 64 px; still too long, or with a character sebaro Sans does not
   draw, the renderer refuses the file and says why.
@@ -1618,7 +1616,7 @@ In short:
   call now. A product that copied the step can drop it.
 - A missing start symbol now names the file in its message: `sb_symbol_<id>`, which the kit writes.
 - The head comment of `res/values*/sebaro_colors.xml` and `sebaro_theme.xml` names the updater instead of a file of
-  the workshop; the README's _Not exported_ no longer lists the launcher, sign and start files, which the kit writes.
+  the workshop; the README's *Not exported* no longer lists the launcher, sign and start files, which the kit writes.
 - `SbHeatmap`: the column of the week heads is as wide as the widest head as it is drawn, at the current font
   scale, and never narrower than before (72 dp × the text scale), so an English head („from 14 Sep“) stays on one
   line; German heads keep the width they had. Nothing to do.
@@ -1628,7 +1626,7 @@ In short:
 The first release as public copies: one copy per kind of product (`website`, `webapp`, `desktop`, `android`), fetched
 and kept current by `checks/update-copy.mjs`, with packs to choose. A new product starts with the copy's `README.md`.
 A product that used an older copy (a `--target` export, the npm or the Maven package) moves once; the README of the
-new copy has the steps and the markup under _Moving a product here_ (web and desktop) and _Moving an app here_
+new copy has the steps and the markup under *Moving a product here* (web and desktop) and *Moving an app here*
 (Android). A copy of a probe release (`v1.14.0-probe`) is updated by the probe's own updater, which does not print
 these notes and records the size of the stylesheet with every pack; run the updater once more with the same packs
 (`checks/update-copy.mjs --packs <the packs of the copy>`) and the record is right. In short:
@@ -1640,7 +1638,7 @@ these notes and records the size of the stylesheet with every pack; run the upda
   the start of an Android app. The files an older copy brought for one product (`brand/site-root/`,
   `brand/inline/sign-<id>.svg`, `launcher/<id>/`, `tauri/icon-1024.png`) come from that folder now.
 - CI runs the copy's own checks: `checks/verify-export.mjs --strict`, `checks/update-copy.mjs --check`, the lint
-  script, and `product/product_kit.py check` (Python 3.10 or newer). The README's table _What needs what_ names what
+  script, and `product/product_kit.py check` (Python 3.10 or newer). The README's table *What needs what* names what
   each needs.
 - The sign tile has two forms: the whole tile for 32 px and above, a small form below. A product shows the small one
   where the tile is smaller than 32 px.
@@ -1653,8 +1651,8 @@ these notes and records the size of the stylesheet with every pack; run the upda
   `<div class="sb-start" data-sb-product="<id>">`, inline `sign/sign.svg` of the product's folder in
   `.sb-start__tile`, and load the product's `product.css` after `tokens.css`. With the old markup the start is
   transparent.
-- A page budget: the stylesheet is larger than 90 KB before any pack. The README's section _Cut the stylesheet to
-  what the pages use_ has a build step that cuts it and the icon sprite to the pages; the copy lists what exists only
+- A page budget: the stylesheet is larger than 90 KB before any pack. The README's section *Cut the stylesheet to
+  what the pages use* has a build step that cuts it and the icon sprite to the pages; the copy lists what exists only
   at run time, so a site's own safelist of sebaro names is not needed. A purge script of the product's own gives way
   to that step.
 - `checks/lint-web.sh` takes every CSS source file of the product and then the folder of its pages, searches that

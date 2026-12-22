@@ -38,9 +38,27 @@
         "open",
         "type"
       ],
-      "tags": ["canvas", "div", "img", "input", "p", "span", "strong", "svg"],
-      "properties": ["--sb-color-warning"],
-      "icons": ["close", "error", "error--filled-16", "file", "image", "link"]
+      "tags": [
+        "canvas",
+        "div",
+        "img",
+        "input",
+        "p",
+        "span",
+        "strong",
+        "svg"
+      ],
+      "properties": [
+        "--sb-color-warning"
+      ],
+      "icons": [
+        "close",
+        "error",
+        "error--filled-16",
+        "file",
+        "image",
+        "link"
+      ]
     }
   },
   "states": {

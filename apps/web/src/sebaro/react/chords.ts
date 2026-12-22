@@ -27,15 +27,7 @@ const OTHER_FORM: Record<string, string> = {
   "Mod+Left": "Alt+Left",
   "Mod+Right": "Alt+Right",
 };
-const SIGNS: Record<string, string> = {
-  Up: "↑",
-  Down: "↓",
-  Left: "←",
-  Right: "→",
-  Comma: ",",
-  Plus: "+",
-  Minus: "-",
-};
+const SIGNS: Record<string, string> = { Up: "↑", Down: "↓", Left: "←", Right: "→", Comma: ",", Plus: "+", Minus: "-" };
 const MAC_SIGNS: Record<string, string> = {
   ...SIGNS,
   Mod: "⌘",
@@ -54,21 +46,14 @@ const MAC_SIGNS: Record<string, string> = {
 export function chord(spec: string, on: Platform): string[] {
   const mac = on === "mac";
   let parts = (mac ? spec : (OTHER_FORM[spec] ?? spec)).split("+");
-  if (!mac && parts.includes("Mod"))
-    parts = parts.map((part) => (part === "Ctrl" ? "Alt" : part));
+  if (!mac && parts.includes("Mod")) parts = parts.map((part) => (part === "Ctrl" ? "Alt" : part));
   const order = mac ? MODS : OTHER_ORDER;
-  const mods = parts
-    .filter((part) => MODS.includes(part))
-    .sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const mods = parts.filter((part) => MODS.includes(part)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
   return [...mods, ...parts.filter((part) => !MODS.includes(part))];
 }
 
 /** What a person sees and what a screen reader says for a chord, or for keys side by side ("Up Down"). */
-export function keyText(
-  spec: string,
-  on: Platform,
-  words: KeyWords,
-): { shown: string; said: string } {
+export function keyText(spec: string, on: Platform, words: KeyWords): { shown: string; said: string } {
   const mac = on === "mac";
   const chords = spec.split(" ").map((one) => chord(one, on));
   const letter = (key: string) => (key.length === 1 ? key.toUpperCase() : key);
@@ -76,25 +61,12 @@ export function keyText(
     shown: chords
       .map((keys) =>
         keys
-          .map(
-            (key) =>
-              (mac ? MAC_SIGNS[key] : (SIGNS[key] ?? words.shown[key])) ??
-              letter(key),
-          )
+          .map((key) => (mac ? MAC_SIGNS[key] : (SIGNS[key] ?? words.shown[key])) ?? letter(key))
           .join(mac ? "" : "+"),
       )
       .join(""),
     said: chords
-      .map((keys) =>
-        keys
-          .map(
-            (key) =>
-              (!mac && words.spokenOther[key]) ||
-              words.spoken[key] ||
-              letter(key),
-          )
-          .join(" "),
-      )
+      .map((keys) => keys.map((key) => (!mac && words.spokenOther[key]) || words.spoken[key] || letter(key)).join(" "))
       .join(", "),
   };
 }

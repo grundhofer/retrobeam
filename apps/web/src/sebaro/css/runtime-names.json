@@ -19,27 +19,52 @@
     },
     "js/theme-button.js": {
       "classes": [],
-      "asked": ["sb-theme-button"],
-      "attributes": ["data-theme"],
+      "asked": [
+        "sb-theme-button"
+      ],
+      "attributes": [
+        "data-theme"
+      ],
       "tags": [],
       "properties": [],
       "icons": []
     },
     "js/sb-start.js": {
-      "classes": ["sb-enter", "sb-starting"],
-      "asked": ["sb-start"],
-      "attributes": ["data-sb-motion"],
+      "classes": [
+        "sb-enter",
+        "sb-starting"
+      ],
+      "asked": [
+        "sb-start"
+      ],
+      "attributes": [
+        "data-sb-motion"
+      ],
       "tags": [],
-      "properties": ["--sb-x-sebaro-enter-fade-duration"],
-      "icons": ["error"]
+      "properties": [
+        "--sb-x-sebaro-enter-fade-duration"
+      ],
+      "icons": [
+        "error"
+      ]
     },
     "js/sb-sheet.js": {
       "classes": [],
-      "asked": ["sb-sheet", "sb-side-menu"],
-      "attributes": ["hidden", "href", "tabindex", "type"],
+      "asked": [
+        "sb-sheet",
+        "sb-side-menu"
+      ],
+      "attributes": [
+        "hidden",
+        "href",
+        "tabindex",
+        "type"
+      ],
       "tags": [],
       "properties": [],
-      "icons": ["close"]
+      "icons": [
+        "close"
+      ]
     },
     "js/sb-fit.js": {
       "classes": [
@@ -108,7 +133,14 @@
         "role",
         "type"
       ],
-      "tags": ["div", "option", "p", "select", "span", "svg"],
+      "tags": [
+        "div",
+        "option",
+        "p",
+        "select",
+        "span",
+        "svg"
+      ],
       "properties": [
         "--sb-size-icon-sm",
         "--sb-size-target-touch",
@@ -117,7 +149,10 @@
         "--sb-type-mobile-title-weight",
         "--sb-type-title-weight"
       ],
-      "icons": ["chevron-down", "code"]
+      "icons": [
+        "chevron-down",
+        "code"
+      ]
     }
   },
   "states": {

@@ -53,10 +53,8 @@ export function Toast({ id, message, undoWord, onHide }: Props) {
     if (!message) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing) return;
-      const inside =
-        event.target instanceof Node && ref.current?.contains(event.target);
-      if (inside || !document.querySelector("dialog:modal, :popover-open"))
-        hide();
+      const inside = event.target instanceof Node && ref.current?.contains(event.target);
+      if (inside || !document.querySelector("dialog:modal, :popover-open")) hide();
     };
     // in the capture phase and never consumed: a field or an editor gets its Escape as before
     document.addEventListener("keydown", onKey, true);

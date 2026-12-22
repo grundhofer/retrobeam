@@ -76,20 +76,11 @@ declare global {
 /** Opens the feedback dialog `id` (the menu item „Rückmeldung geben“), the focus returns to `opener` when it closes. */
 export function openFeedback(id: string, opener?: Element | null) {
   const dialog = document.getElementById(id);
-  if (dialog instanceof HTMLDialogElement)
-    window.sbFeedback?.open(dialog, opener ?? document.activeElement);
+  if (dialog instanceof HTMLDialogElement) window.sbFeedback?.open(dialog, opener ?? document.activeElement);
 }
 
 /** The feedback dialog and, once per page, its picture editor. */
-export function Feedback({
-  id,
-  product,
-  endpoint,
-  version,
-  commit,
-  pictures = true,
-  words,
-}: Props) {
+export function Feedback({ id, product, endpoint, version, commit, pictures = true, words }: Props) {
   return (
     <>
       <dialog
@@ -114,45 +105,30 @@ export function Feedback({
                 {words.title}
               </h2>
             </div>
-            <button
-              className="sb-icon-button"
-              type="button"
-              aria-label={words.close}
-              data-sb-feedback-close=""
-            >
+            <button className="sb-icon-button" type="button" aria-label={words.close} data-sb-feedback-close="">
               <Icon name="close" />
             </button>
           </div>
           <fieldset className="sb-feedback__kinds">
             <legend className="sb-feedback__legend">
-              {words.kindLegend}{" "}
-              <span className="sb-feedback__optional">{words.optional}</span>
+              {words.kindLegend} <span className="sb-feedback__optional">{words.optional}</span>
             </legend>
             {KINDS.map(([kind, icon]) => (
-              <label
-                key={kind}
-                className={`sb-feedback__kind sb-feedback__kind--${kind}`}
-              >
+              <label key={kind} className={`sb-feedback__kind sb-feedback__kind--${kind}`}>
                 <input type="radio" name="kind" value={kind} />
                 <span className="sb-feedback__kind-icon">
                   <Icon name={icon} size={20} />
                 </span>
                 <span className="sb-feedback__kind-text">
                   <span>{words.kinds[kind]}</span>
-                  <span className="sb-feedback__kind-hint">
-                    {words.kindHints[kind]}
-                  </span>
+                  <span className="sb-feedback__kind-hint">{words.kindHints[kind]}</span>
                 </span>
                 <Icon name="chevron-right" className="sb-feedback__kind-go" />
               </label>
             ))}
           </fieldset>
           <div className="sb-feedback__write">
-            <button
-              className="sb-text-action sb-feedback__back"
-              type="button"
-              data-sb-feedback-back=""
-            >
+            <button className="sb-text-action sb-feedback__back" type="button" data-sb-feedback-back="">
               <Icon name="arrow-left" />
               {words.back}
             </button>
@@ -180,25 +156,13 @@ export function Feedback({
                 <figure className="sb-feedback__picture">
                   <img alt={words.pictureName} />
                   <figcaption>
-                    <span data-sb-feedback-says-unseen="">
-                      {words.pictureUnseen}
-                    </span>
-                    <span data-sb-feedback-says-seen="">
-                      {words.pictureSeen}
-                    </span>
+                    <span data-sb-feedback-says-unseen="">{words.pictureUnseen}</span>
+                    <span data-sb-feedback-says-seen="">{words.pictureSeen}</span>
                     <span className="sb-feedback__picture-actions">
-                      <button
-                        className="sb-text-action"
-                        type="button"
-                        data-sb-feedback-edit=""
-                      >
+                      <button className="sb-text-action" type="button" data-sb-feedback-edit="">
                         {words.look}
                       </button>
-                      <button
-                        className="sb-text-action"
-                        type="button"
-                        data-sb-feedback-drop=""
-                      >
+                      <button className="sb-text-action" type="button" data-sb-feedback-drop="">
                         {words.drop}
                       </button>
                     </span>
@@ -206,11 +170,7 @@ export function Feedback({
                 </figure>
               </li>
             </template>
-            <button
-              className="sb-text-action sb-feedback__add"
-              type="button"
-              data-sb-feedback-add=""
-            >
+            <button className="sb-text-action sb-feedback__add" type="button" data-sb-feedback-add="">
               <Icon name="image" />
               {words.add}
             </button>
@@ -251,11 +211,7 @@ export function Feedback({
             {words.doneAfter}
           </p>
           <div className="sb-feedback__actions">
-            <button
-              className="sb-text-action"
-              type="button"
-              data-sb-feedback-close=""
-            >
+            <button className="sb-text-action" type="button" data-sb-feedback-close="">
               {words.close}
             </button>
           </div>
@@ -275,33 +231,14 @@ export function Feedback({
               {words.editorHint}
             </p>
           </div>
-          <div
-            className="sb-feedback-editor__tools"
-            role="toolbar"
-            aria-label={words.tools}
-          >
-            <button
-              className="sb-chip"
-              type="button"
-              aria-pressed="true"
-              data-sb-feedback-tool="redact"
-            >
+          <div className="sb-feedback-editor__tools" role="toolbar" aria-label={words.tools}>
+            <button className="sb-chip" type="button" aria-pressed="true" data-sb-feedback-tool="redact">
               {words.redact}
             </button>
-            <button
-              className="sb-chip"
-              type="button"
-              aria-pressed="false"
-              data-sb-feedback-tool="mark"
-            >
+            <button className="sb-chip" type="button" aria-pressed="false" data-sb-feedback-tool="mark">
               {words.mark}
             </button>
-            <button
-              className="sb-icon-button"
-              type="button"
-              aria-label={words.undo}
-              data-sb-feedback-undo=""
-            >
+            <button className="sb-icon-button" type="button" aria-label={words.undo} data-sb-feedback-undo="">
               <Icon name="undo" />
             </button>
           </div>
@@ -310,18 +247,10 @@ export function Feedback({
           <canvas role="img" aria-label={words.pictureName} />
         </div>
         <div className="sb-feedback-editor__actions">
-          <button
-            className="sb-text-action"
-            type="button"
-            data-sb-feedback-drop=""
-          >
+          <button className="sb-text-action" type="button" data-sb-feedback-drop="">
             {words.drop}
           </button>
-          <button
-            className="sb-primary-action"
-            type="button"
-            data-sb-feedback-apply=""
-          >
+          <button className="sb-primary-action" type="button" data-sb-feedback-apply="">
             <span className="sb-primary-action__label">{words.apply}</span>
           </button>
         </div>

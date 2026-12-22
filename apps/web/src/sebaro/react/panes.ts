@@ -12,13 +12,7 @@ export function clamp(width: number, { min, max }: Limits): number {
 
 /** The width a key asks for: the arrows step by 8 px (32 px with ⇧), Home and End jump to the limits. `grow` is the
  *  direction in which Arrow right widens the pane: 1 for a pane at the start, -1 for one at the end. */
-export function keyWidth(
-  key: string,
-  shift: boolean,
-  width: number,
-  limits: Limits,
-  grow: 1 | -1,
-): number | null {
+export function keyWidth(key: string, shift: boolean, width: number, limits: Limits, grow: 1 | -1): number | null {
   const step = (shift ? 32 : 8) * grow;
   if (key === "ArrowRight") return clamp(width + step, limits);
   if (key === "ArrowLeft") return clamp(width - step, limits);
