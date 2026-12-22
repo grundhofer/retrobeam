@@ -1,7 +1,7 @@
 # Licences of files that cannot carry an SPDX header. RetroBeam's own source
 # files keep their headers (CONTRIBUTING.md); this file covers the sebaro
 # design-system export, which is written by sebaroDesign's export tool and
-# never edited here (docs/sebaro-umbau.md, owner decision F11). When several
+# never edited here (docs/sebaro.md). When several
 # annotations match a path, the last one wins, so the general rule for the
 # export comes first and the fonts and marks narrow it.
 version = 1

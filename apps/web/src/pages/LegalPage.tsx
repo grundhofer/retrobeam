@@ -20,7 +20,7 @@ export interface LegalPageProps {
   children: ReactNode;
 }
 
-// The legal pages have one path per language (F18 in docs/sebaro-umbau.md), and
+// The legal pages have one path per language, and
 // the path decides: /privacy is English for a reader whose UI is German. The
 // whole page follows it, header and footer included, through a clone of the
 // app's i18n instance fixed to that language. A clone shares the translations

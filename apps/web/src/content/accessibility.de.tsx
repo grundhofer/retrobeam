@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { OperatorBlock, PlaceholderField } from "./OperatorBlock.js";
 import { ACCESSIBILITY_DATE, AUTHORITY_CHECKED } from "./operator.js";
 
-// German accessibility statement (F17 in docs/sebaro-umbau.md), after the
+// German accessibility statement, after the
 // template in sebaroDesign's shared/ACCESSIBILITY-STATEMENT.md. It names WCAG
 // 2.2 AA as the target, not as a result, and lists every deliberate deviation
 // under sebaro D103 with its reason (D116 (2)). It claims no conformance:

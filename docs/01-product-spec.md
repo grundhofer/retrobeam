@@ -105,9 +105,9 @@ German + English from day one. All strings externalized; language auto-detected,
 
 ## 12. UI/UX principles
 
-1. **One primary action per screen per role.** The facilitator's is the big "next phase" button; the participant's is the phase's core verb (write / vote / present). Everything else recedes.
+1. **One primary action per screen per role.** The facilitator's is „Weiter: <next phase>“; the participant's is „Ich bin fertig“, on a phone „Notiz schreiben“ while writing. It floats at the bottom with its light. Everything else recedes.
 2. **A phase stepper is always visible** — everyone knows where in the retro they are and what comes next. This is the single biggest complaint-fixer vs. EasyRetro/GoRetro's settings-toggle chaos.
-3. **Clean, minimal surface; playfulness in one moment, not decoration.** The sebaro design system (since 2026-11): calm grounds, ink, one cobalt accent for place and links; participants are told apart by name, never by colour. Delight is reserved for the choosing moment — the wheel, the slots or the face-down cards, drawn flat in ink. No confetti, no mascots, no clutter. (Skip list: whiteboard shapes, drawing tools, 30k icon libraries.)
+3. **Clean, minimal surface; playfulness in one moment, not decoration.** The sebaro design system (since 2026-11): calm surfaces instead of lines, one blue, light and dark alike; participants are told apart by name, with a ring in their own tone. Delight is reserved for the choosing moment — the wheel, the slots or the face-down cards, drawn flat in ink. No confetti, no mascots, no clutter. (Skip list: whiteboard shapes, drawing tools, 30k icon libraries.)
 4. **Zero-friction entry**: share link or QR code → type a name → you're in. Under 10 seconds.
 5. **Motion respects `prefers-reduced-motion` everywhere**, and the setting „Bewegung immer reduzieren“ does the same on any device. The time box is a calm sentence in whole minutes („Noch 3 Min.“), with no countdown and no colour. The chime that was on by default was removed on 2026-11-05 (plan §2.4); since 2026-11-20 a sound at zero is each person's opt-in setting.
 6. **Explain in place**: template "when to use" one-liners, vote-count heuristic hint, "how picks work" fairness note. No manual.

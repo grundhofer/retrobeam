@@ -4,7 +4,7 @@
 // A short sound when the time box runs out, for whoever switches it on in the
 // settings (owner, 2026-11-20, after a test retro: nobody noticed the time was
 // up). Off unless this browser chose it — a deviation from sebaro's silent
-// time box (D104 (8)), entered in docs/sebaro-luecken.md. The choice is
+// time box (D104 (8)), entered in docs/sebaro.md. The choice is
 // stored only while it is on: off removes the
 // entry, so a browser that never chose the sound holds nothing. The old key
 // `retrobeam.sound` (the chime removed 2026-11-05) is a different one;
