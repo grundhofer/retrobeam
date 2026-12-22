@@ -92,6 +92,9 @@ parts come with the copy; what a product changes in its own code:
 - **The add action**: `SbPrimaryActionModel(add = true)` stands beside the bar as a symbol; in a wide window and at large
   text it shows its words. An action that cannot run yet: `waiting = true`, with what is missing as its `text` („Erst
   Betrag eingeben“). Its strength is `light`: `Calm` while nothing presses, `Ready` as the standard.
+- **After saving a new entry** go back where the person came from and give that place's add action
+  `SbActionState.Done` for `x.primaryActionDoneDwell` ms: the „+“ becomes a check in the strongest light. A toast names
+  what was saved. A form that starts with one value gives it the focus, and the field stands first.
 - **Deleting**: one entry goes at once, with a toast and „Rückgängig“ that brings back all of it, links and attachments
   too. `SbConfirmDialog` stays for several entries, a full container, all data, an account and a restore that
   overwrites. The toast stands 10 s, with TalkBack until it is closed.

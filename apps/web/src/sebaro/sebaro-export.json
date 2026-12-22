@@ -41,7 +41,7 @@
     "share-images"
   ],
   "sebaroDesign": {
-    "commit": "aaf5ed52e515af6704b98f181497c9a95e8ef82a",
+    "commit": "7fef439af246a0f5ece2db4f80cb45eba6be9b59",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -456,8 +456,8 @@
     {
       "path": "js/sb-fit.js",
       "source": "systems/sebaro/demo/assets/sb-fit.js",
-      "sourceSha256": "d7f7d2485731e7cc46e82b95bd329978b08f4186ef229e61a28cfb139261d6ef",
-      "sha256": "d7f7d2485731e7cc46e82b95bd329978b08f4186ef229e61a28cfb139261d6ef",
+      "sourceSha256": "61c0710c1443988b019f840c74f6dc8d2ba66ac8c5eb46cc562c14bc7cbd01fd",
+      "sha256": "61c0710c1443988b019f840c74f6dc8d2ba66ac8c5eb46cc562c14bc7cbd01fd",
       "bytes": 60526
     },
     {
@@ -610,9 +610,9 @@
     {
       "path": "react/Steps.tsx",
       "source": "systems/sebaro/react/Steps.tsx",
-      "sourceSha256": "60e9161650b35c1841a473dfef53b89370c201d1cac8641754e3d78d0b3285d4",
-      "sha256": "60e9161650b35c1841a473dfef53b89370c201d1cac8641754e3d78d0b3285d4",
-      "bytes": 2154
+      "sourceSha256": "7c460ccc8d0dc1a73c94bb5ea372178795a414f20b233829d23a084c6dc5e036",
+      "sha256": "7c460ccc8d0dc1a73c94bb5ea372178795a414f20b233829d23a084c6dc5e036",
+      "bytes": 2153
     },
     {
       "path": "react/Switch.tsx",
@@ -742,9 +742,9 @@
     {
       "path": "CHANGES.md",
       "source": "systems/sebaro/CHANGES.md",
-      "sourceSha256": "ce9c4ac8b90c6d80406455aa05a4ba27326441444722be828506b2a66e1ddc13",
-      "sha256": "ce9c4ac8b90c6d80406455aa05a4ba27326441444722be828506b2a66e1ddc13",
-      "bytes": 137382
+      "sourceSha256": "756eaf7e4f4151c51f72aa64dae1379b03c68ff51c7d7a4ebf8dbfa04fa33873",
+      "sha256": "756eaf7e4f4151c51f72aa64dae1379b03c68ff51c7d7a4ebf8dbfa04fa33873",
+      "bytes": 137705
     },
     {
       "path": "LICENSE.md",

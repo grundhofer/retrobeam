@@ -253,7 +253,7 @@
   }
   function fitSteps(ol) {
     var steps = Array.prototype.filter.call(ol.children, function (li) { return li.classList.contains("sb-progress__step"); });
-    if (steps.length < 2 || steps.length > 8 || !ol.clientWidth) return;
+    if (steps.length < 2 || steps.length > 9 || !ol.clientWidth) return;
     var spans = steps.map(stepWord);
     if (steps.length >= 5) ol.setAttribute("data-sb-long", ""); else ol.removeAttribute("data-sb-long");
     var now = ol.getAttribute("data-sb-fit") === "short";

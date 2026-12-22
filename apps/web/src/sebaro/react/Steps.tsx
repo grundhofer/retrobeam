@@ -1,7 +1,7 @@
 import { Icon } from "./Icon";
 
 type Props = {
-  /** the word of every step, two to eight */
+  /** the word of every step, two to nine */
   words: readonly string[];
   /** the index of the current step */
   current: number;
