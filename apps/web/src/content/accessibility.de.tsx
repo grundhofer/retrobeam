@@ -150,8 +150,7 @@ export function AccessibilityDe() {
         Dunkel“ oben zur anderen Darstellung; ein zweiter Druck kehrt zur
         Einstellung des Systems zurück. Auf einem Board wählst du im Menü „Mehr“
         oder in den Einstellungen zwischen „Wie das System“, „Hell“ und
-        „Dunkel“, dort außerdem den Farbton „Kühl“ oder „Warm“. RetroBeam
-        speichert diese Wahl in deinem Browser.
+        „Dunkel“. RetroBeam speichert diese Wahl in deinem Browser.
       </p>
 
       <h2>Anforderungen und Prüfstand</h2>
@@ -193,17 +192,17 @@ export function AccessibilityDe() {
         <li>
           Das Werkzeug axe-core 4.14.0 prüft im Browser Chromium bei
           390&nbsp;Pixel und 1440&nbsp;Pixel Breite, jeweils hell und dunkel,
-          bei 1440&nbsp;Pixel auch im warmen Farbton, die Regeln für WCAG 2.0
-          und 2.1 (Stufen A und AA) und für WCAG 2.2 (Stufe AA). Auf Deutsch und
-          auf Englisch prüft es die Seite zum Anlegen eines Boards, die Seite
-          für unbekannte Adressen, Impressum, Datenschutzerklärung und diese
-          Seite, nur auf Englisch die Startseite, ein Board in der Lobby und
-          beim Schreiben und den Canvas, einmal mit geöffneter Auswahl zum
-          Verschieben einer Karte und einmal mit geöffneter Auswahl der Zonen.
-          Den Canvas prüft es bei 1440&nbsp;Pixel, bei 390&nbsp;Pixel dasselbe
-          Board als Spalten. Ergebnis: bestanden auf allen diesen Seiten, ohne
-          eingetragene Ausnahme. Jeder Verstoß lässt die Prüfung scheitern. Ein
-          solches Werkzeug findet nur einen Teil möglicher Barrieren.
+          die Regeln für WCAG 2.0 und 2.1 (Stufen A und AA) und für WCAG 2.2
+          (Stufe AA). Auf Deutsch und auf Englisch prüft es die Seite zum
+          Anlegen eines Boards, die Seite für unbekannte Adressen, Impressum,
+          Datenschutzerklärung und diese Seite, nur auf Englisch die Startseite,
+          ein Board in der Lobby und beim Schreiben und den Canvas, einmal mit
+          geöffneter Auswahl zum Verschieben einer Karte und einmal mit
+          geöffneter Auswahl der Zonen. Den Canvas prüft es bei 1440&nbsp;Pixel,
+          bei 390&nbsp;Pixel dasselbe Board als Spalten. Ergebnis: bestanden auf
+          allen diesen Seiten, ohne eingetragene Ausnahme. Jeder Verstoß lässt
+          die Prüfung scheitern. Ein solches Werkzeug findet nur einen Teil
+          möglicher Barrieren.
         </li>
         <li>
           Seitliches Scrollen bei 390&nbsp;Pixel und 1440&nbsp;Pixel Breite, auf

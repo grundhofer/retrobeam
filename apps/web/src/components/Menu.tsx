@@ -45,9 +45,6 @@ export interface MenuChoice {
   /** The choice's own language, for a language's name in itself. */
   lang?: string;
   testId?: string;
-  /** A sebaro script's hook on the item, e.g. data-sb-tone-item: the
-   *  script acts on the click, after the menu has closed. */
-  data?: Readonly<Record<`data-${string}`, string>>;
   onSelect: () => void;
 }
 
@@ -523,7 +520,6 @@ function SubMenu({
               aria-checked={choice.checked}
               lang={choice.lang}
               data-testid={choice.testId}
-              {...choice.data}
               className="sb-menu__item"
               onClick={() => onChoose(choice)}
             >

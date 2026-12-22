@@ -1,6 +1,7 @@
 # Product declaration contract (sebaroDesign)
 
-Status: v1.4, 2026-11-15 (the tile group `placeholder`, Graphit, the starters' tile until a product picks its own:
+Status: v1.5, 2026-12-14 (the optional block `profile`, four facts about data, the source of the maintainers'
+`tools/steckbrief.py`; kit 1.6.0); previous v1.4, 2026-11-15 (the tile group `placeholder`, Graphit, the starters' tile until a product picks its own:
 the kit takes it and warns, D150); previous v1.3, 2026-11-14 (the Play feature graphic `android/play-feature-1024x500.png` is an output for `android`, the
 look the owner accepted on 2026-11-14 for five Android apps; `tiles.json` 1.2 brings the font of its name; sebaro
 previous v1.2, 2026-11-12, stage 6c of the export rework, D147, D148, after the first website and
@@ -8,7 +9,7 @@ desktop app moved: `check` compares the declaration by what it says, the small t
 the folder, `share` finds Playwright as the raster files do; previous v1.1, 2026-11-12, stage 6a: every profile copy
 brings the kit in `product/`, the kit writes the start of an Android app and one SVG per raster file, a renderer draws
 the raster files; v1.0, 2026-11-11, stage 2: built in the workshop, not shipped in a copy). Machine-readable twin:
-[`product.schema.json`](product.schema.json). Tools: `product_kit.py` 1.5.0 with `sign_geometry.py` (Python 3.10+,
+[`product.schema.json`](product.schema.json). Tools: `product_kit.py` 1.6.0 with `sign_geometry.py` (Python 3.10+,
 standard library) and `render.mjs` 1.3.1 (Node 20+, the product's own Playwright, or one a product without a
 Node project names: section 6). A profile copy carries all of them in `product/` (section 1); the maintainers of
 sebaro keep them in their repository, sebaro-foundry, as `tools/product_kit.py`, `tools/sign_geometry.py` and
@@ -89,6 +90,7 @@ command, `tiles` (section 9); a copy's kit does not offer it (kit 1.3.1).
 | `web` | optional, only with `"web"` in `outputs`: `name` (the manifest's `name` where it differs from `name`), `themeColor` and `backgroundColor` (`#rrggbb`; default the system's light ground), `headThemeColor` (default `true`: the head snippet carries the two `theme-color` tags) and `manifest` |
 | `web.manifest` | Web App Manifest members written as they are (`lang`, `dir`, `id`, `start_url`, `scope`, `display`, `description`, …). Not `name`, `short_name`, `theme_color`, `background_color` or `icons`. Nothing is added: a site that is not installable says `"display": "browser"` itself |
 | `outputs` | one or more of `android`, `web`, `desktop`, each once (section 5) |
+| `profile` | optional (kit 1.6.0), all four keys: `data` (the kinds of data the product stores, each `{"de": …, "en": …}` as a privacy text names them; `[]` for none), `permissions` (the release's Android permissions by their short names, `POST_NOTIFICATIONS`, libraries included; `[]` for none), `backup` (`true` when the product writes a backup or export file the person keeps elsewhere) and `network` (`true` when the product itself sends or fetches over the network). The kit draws nothing from it and leaves it out of the declaration's meaning (section 7): adding it makes no folder stale. `tools/steckbrief.py` of the maintainers writes a privacy block DE+EN and the frame of the store texts from it |
 | `$schema`, `$comment` | optional strings |
 
 **The placeholder group (D150).** `placeholder` (Graphit) is the tile of the guide's starters, a neutral that no
@@ -309,7 +311,7 @@ the renderer for two files, the Play icon and the Play feature graphic. Its CI r
 | `format` | `"1.2"` (`declaration.meaning`; 1.1: `raster` in place of the `notProduced` of 1.0) |
 | `kit` | the kit's version |
 | `product`, `outputs` | the declaration's `id` and `outputs` |
-| `declaration` | `file` (the name, no path), `sha256` of the declaration's bytes as it was read, and `meaning`: the sha256 of its JSON with sorted keys and no white space, which `check` compares |
+| `declaration` | `file` (the name, no path), `sha256` of the declaration's bytes as it was read, and `meaning`: the sha256 of its JSON with sorted keys and no white space, without `profile` (1.6.0), which `check` compares |
 | `tiles` | `file`, `system` and `sha256` of the copy's `product/tiles.json` |
 | `files` | path → sha256 of every file written, the SVGs under `render/` among them |
 | `raster` | `renderer` (`product/render.mjs`), `record` (`sebaro-product-raster.json`) and `files`: raster path → `width`, `height`, `alpha` (false: 24-bit RGB) and `source`, with `body` where the drawing is smaller than the file; for the ICO `entries`, each with `size` and `source` |
@@ -343,13 +345,16 @@ another Chromium is up to date as long as its sources are. With `--no-raster` th
 ## 8 Versions
 
 `schemaVersion` `"1.0"` · `product/tiles.json` `format` `"1.2"` · record `format` `"1.2"` · raster record `format`
-`"1.0"` · kit 1.5.0 · renderer 1.3.1 (1.5.0: the thinner foot of the tile, every output with the tile changes,
+`"1.0"` · kit 1.6.0 · renderer 1.3.1 (1.6.0: the optional `profile`, outputs unchanged; 1.5.0: the thinner foot of the tile, every output with the tile changes,
 `tile.radius` at most 13/72; 1.4.0: the warning for the tile group `placeholder`; 1.3.1: a copy's kit offers `build` and `check` alone, and the heads name no path of the
 maintainers' repository as the place of this text; 1.3.0: text in a source, the feature graphic's name; 1.2.0: `share` finds
 Playwright as the raster files do; 1.1.0: `$SEBARO_PLAYWRIGHT`, section 6). A change that makes a valid declaration fail is a major version (D16); new
 optional keys and outputs are minor. A changed output changes the kit's version, and `check` then reports the
 product's files as stale until `build` runs again.
 
+- **1.5 (2026-12-14, kit 1.6.0):** the optional block `profile` (section 2), checked by the schema and the kit and
+  left out of the declaration's meaning. A declaration is valid unchanged, the outputs are the same; a declaration
+  with `profile` fails in a kit before 1.6.0 (unknown key), so a product adds it after its copy brings kit 1.6.0.
 - **1.4, text of 2026-11-28 (kit 1.5.0):** the tile's foot is thinner, its band 13.5 of 72 units instead of 18.5,
   and the symbol moves down with the line (the owner, 2026-11-28; `sign_geometry.FOOT_LAYOUT`). Every output with the
   tile changes, the Play feature graphic with it (section 6), so every folder is stale until `build` (and `--render`)

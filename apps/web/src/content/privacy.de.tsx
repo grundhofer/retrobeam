@@ -486,19 +486,29 @@ export function PrivacyDe() {
             </tr>
             <tr>
               <td>
-                <code>sb-tone</code>
-              </td>
-              <td>
-                Gewählter Farbton „Warm“ (beim Standard „Kühl“ wird nichts
-                gespeichert)
-              </td>
-              <td>Farbton merken</td>
-            </tr>
-            <tr>
-              <td>
                 <code>sb-motion</code>
               </td>
               <td>Die Einstellung „Bewegung immer reduzieren“</td>
+              <td>Einstellung merken</td>
+            </tr>
+            <tr>
+              <td>
+                <code>sb-light</code>
+              </td>
+              <td>
+                Die Einstellung „Licht am Hauptknopf“ (nur, solange sie
+                ausgeschaltet ist)
+              </td>
+              <td>Einstellung merken</td>
+            </tr>
+            <tr>
+              <td>
+                <code>sb-left-hand</code>
+              </td>
+              <td>
+                Die Einstellung „Hauptknopf links“ (nur, solange sie
+                eingeschaltet ist)
+              </td>
               <td>Einstellung merken</td>
             </tr>
             <tr>
@@ -552,13 +562,14 @@ export function PrivacyDe() {
       </p>
 
       <p>
-        Die drei Einträge zur Darstellung (<code>sb-theme</code>,{" "}
-        <code>sb-tone</code>, <code>sb-motion</code>) und die Toneinstellung (
-        <code>retrobeam.timerSound</code>) entstehen nur, wenn Sie die jeweilige
-        Wahl treffen, und werden nie übertragen; die Toneinstellung wird beim
-        Ausschalten des Tons wieder gelöscht. Fällt eine dieser Einstellungen in
-        einer späteren Version weg, bleibt ihr Eintrag in Ihrem Browser, bis Sie
-        ihn löschen, wird aber nicht mehr gelesen.
+        Die vier Einträge zur Darstellung (<code>sb-theme</code>,{" "}
+        <code>sb-motion</code>, <code>sb-light</code>, <code>sb-left-hand</code>
+        ) und die Toneinstellung (<code>retrobeam.timerSound</code>) entstehen
+        nur, wenn Sie die jeweilige Wahl treffen, und werden nie übertragen; die
+        Toneinstellung wird beim Ausschalten des Tons wieder gelöscht. Fällt
+        eine dieser Einstellungen in einer späteren Version weg, bleibt ihr
+        Eintrag in Ihrem Browser, bis Sie ihn löschen, wird aber nicht mehr
+        gelesen.
       </p>
 
       <p>
@@ -834,7 +845,9 @@ export function PrivacyDe() {
           befindet (der Moderator kann eine frühere Phase wieder öffnen, solange
           die Retro nicht abgeschlossen ist); löschen können Sie eigene Notizen
           bis zum Abschluss der Retro, danach kann nur noch der Moderator das
-          ganze Board löschen.
+          ganze Board löschen. Für „Rückgängig“ bewahrt der Server eine einzeln
+          gelöschte Notiz, ein Action Item oder ein Kudo bis zu fünf Minuten
+          auf, für niemanden sichtbar, und löscht die Kopie dann.
         </li>
         <li>
           <strong>Löschung</strong> bedeutet: Der Moderator löscht das Board

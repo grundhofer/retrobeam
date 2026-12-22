@@ -462,18 +462,27 @@ export function PrivacyEn() {
             </tr>
             <tr>
               <td>
-                <code>sb-tone</code>
-              </td>
-              <td>
-                Chosen tone “Warm” (nothing is stored for the standard “Cool”)
-              </td>
-              <td>Remember the tone</td>
-            </tr>
-            <tr>
-              <td>
                 <code>sb-motion</code>
               </td>
               <td>The setting “Always reduce motion”</td>
+              <td>Remember the setting</td>
+            </tr>
+            <tr>
+              <td>
+                <code>sb-light</code>
+              </td>
+              <td>
+                The setting “Light at the main button” (only while it is off)
+              </td>
+              <td>Remember the setting</td>
+            </tr>
+            <tr>
+              <td>
+                <code>sb-left-hand</code>
+              </td>
+              <td>
+                The setting “Main button on the left” (only while it is on)
+              </td>
               <td>Remember the setting</td>
             </tr>
             <tr>
@@ -522,9 +531,9 @@ export function PrivacyEn() {
       </p>
 
       <p>
-        The three display entries (<code>sb-theme</code>, <code>sb-tone</code>,{" "}
-        <code>sb-motion</code>) and the sound setting (
-        <code>retrobeam.timerSound</code>) are only created when you make that
+        The four display entries (<code>sb-theme</code>, <code>sb-motion</code>,{" "}
+        <code>sb-light</code>, <code>sb-left-hand</code>) and the sound setting
+        (<code>retrobeam.timerSound</code>) are only created when you make that
         choice, and are never transmitted; the sound setting is removed again
         when you switch the sound off. If one of these settings is dropped in a
         later version, its entry stays in your browser until you delete it, but
@@ -795,6 +804,9 @@ export function PrivacyEn() {
           (the facilitator can reopen an earlier phase as long as the retro has
           not been finished); you can delete your own notes until the retro is
           finished, after which only the facilitator can delete the whole board.
+          For “Undo”, the server keeps a single deleted note, action item or
+          kudo for up to five minutes, visible to nobody, and then erases the
+          copy.
         </li>
         <li>
           <strong>Erasure</strong> means: the facilitator deletes the board

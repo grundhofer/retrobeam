@@ -752,7 +752,7 @@ function Room({
             D143 (7)): one head with the tile and the name back to the
             start, the board's title, the people, „Einladen“ as a text
             action and „Mehr“, which holds the board's actions, „Hell oder
-            Dunkel“, „Farbton“, „Sprache“ and „Einstellungen“. No navigation
+            Dunkel“, „Sprache“ and „Einstellungen“. No navigation
             words and no theme button. The settings view is a child route,
             so this same Room — and its socket — renders it; there the
             board's title is no heading, „Einstellungen“ is. */}

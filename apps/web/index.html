@@ -1,19 +1,17 @@
 <!doctype html>
 <!-- sebaro's load order (spec/09 §1): theme-init.js first, as a classic
      script before any stylesheet, so a stored choice holds at first paint;
-     sb-start.js right after it, which shows the start below (the screen in
-     the product's tile colour with its bare sign, sebaro round 7) until the
-     page has loaded. With data-sb-start="nostore" it reads and writes no
+     sb-start.js right after it, which shows the start below (the product's
+     tile on the quiet ground) until the page has loaded. With data-sb-start="nostore" it reads and writes no
      storage and shows on every load (plan §2.4 F15, F40). sb-fit.js gives
      the parts their forms for large text (F38); sb-board.js the board's swipe
      layout on narrow screens, wired by BoardColumns through sbBoard.setup and
      teardown (plan stage 5g); sb-sheet.js the scrim press and the Tab trap
      of the pickers' bottom sheets (Sheet.tsx); theme-button.js „Hell oder
-     Dunkel“ in the header and sb-tone.js „Farbton“ in the settings view
-     (stage 6b); sb-feedback.js „Rückmeldung geben“ (AppFeedback.tsx). The stylesheets come from
-     main.tsx. The retrobeam:sebaro plugin in vite.config.ts serves these
-     files from the copy and inlines the product's sign at its sb:inline
-     comment. No theme attribute on <html> here: the page follows the system
+     Dunkel“ in the header; sb-feedback.js „Rückmeldung geben“
+     (AppFeedback.tsx). The stylesheets come from main.tsx. The
+     retrobeam:sebaro plugin in vite.config.ts serves these files from the
+     copy and inlines the product's tile at its sb:inline comment. No theme attribute on <html> here: the page follows the system
      until someone chooses (sebaro WEB-02; CI gate G20). -->
 <html lang="de" data-sb-start="nostore">
   <head>
@@ -24,7 +22,6 @@
     <script src="/sebaro/js/sb-board.js" defer></script>
     <script src="/sebaro/js/sb-sheet.js" defer></script>
     <script src="/sebaro/js/theme-button.js" defer></script>
-    <script src="/sebaro/js/sb-tone.js" defer></script>
     <script src="/sebaro/js/sb-feedback.js" defer></script>
     <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -93,9 +90,9 @@
     </style>
   </head>
   <body class="sb-page">
-    <div class="sb-start" data-sb-product="retrobeam" aria-hidden="true">
+    <div class="sb-start" aria-hidden="true">
       <span class="sb-start__tile"
-        ><!-- sb:inline src="../../sebaro-product/sign/sign.svg" --></span
+        ><!-- sb:inline src="../../sebaro-product/sign/tile.svg" --></span
       >
     </div>
     <div id="root">

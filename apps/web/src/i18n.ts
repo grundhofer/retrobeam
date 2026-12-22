@@ -788,8 +788,17 @@ const resources = {
       },
       settings: {
         title: "Settings",
-        tone: "Tone",
-        toneName: { cool: "Cool", warm: "Warm" },
+        groupYou: "For you",
+        groupBoard: "For this board",
+        groupData: "Data",
+        dataDevice:
+          "The settings under “For you” stay on this device, as do your name and your key to this board.",
+        dataBoard:
+          "Notes, votes and names are on the board: at Cloudflare, stored in the EU.",
+        light: "Light at the main button",
+        lightHelp: "The light shows when it can go on. The words say the same.",
+        leftHand: "Main button on the left",
+        leftHandHelp: "The main button then stands at the bottom left.",
         themeSystem: "Like the system",
         themeLight: "Light",
         themeDark: "Dark",
@@ -1747,8 +1756,18 @@ const resources = {
       },
       settings: {
         title: "Einstellungen",
-        tone: "Farbton",
-        toneName: { cool: "Kühl", warm: "Warm" },
+        groupYou: "Für dich",
+        groupBoard: "Für dieses Board",
+        groupData: "Daten",
+        dataDevice:
+          "Die Einstellungen unter „Für dich“ bleiben auf diesem Gerät, ebenso dein Name und dein Schlüssel zu diesem Board.",
+        dataBoard:
+          "Notizen, Stimmen und Namen liegen auf dem Board: bei Cloudflare, gespeichert in der EU.",
+        light: "Licht am Hauptknopf",
+        lightHelp:
+          "Das Licht zeigt, wann es weitergehen kann. Die Wörter sagen dasselbe.",
+        leftHand: "Hauptknopf links",
+        leftHandHelp: "Der Hauptknopf steht dann unten links.",
         themeSystem: "Wie das System",
         themeLight: "Hell",
         themeDark: "Dunkel",

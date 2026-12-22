@@ -233,7 +233,7 @@ test("the menu works by keyboard alone, and deleting asks first", async () => {
 });
 
 // Round 7 (sebaro spec/03 §6.6): „Mehr“ is the head's one menu. After the
-// board's rows come „Hell oder Dunkel“, „Farbton“ and „Sprache“, each a
+// board's rows come „Hell oder Dunkel“ and „Sprache“, each a
 // submenu of radio items, then „Einstellungen“; deleting stays last.
 test("„Mehr“ opens its submenus by keyboard, and a choice applies and closes the menu", async () => {
   const screen = await render(view({ isAdmin: true }));
@@ -247,9 +247,8 @@ test("„Mehr“ opens its submenus by keyboard, and a choice applies and closes
       ? "separator"
       : li.firstElementChild?.getAttribute("data-testid"),
   );
-  expect(order.slice(-9)).toEqual([
+  expect(order.slice(-8)).toEqual([
     "menu-theme",
-    "menu-tone",
     "menu-language",
     "separator",
     "menu-settings",
@@ -280,14 +279,7 @@ test("„Mehr“ opens its submenus by keyboard, and a choice applies and closes
     expect(localStorage.getItem("sb-theme")).toBe("dark");
     await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
     await expect.element(trigger).toHaveFocus();
-    // the tone's items carry sebaro's hook, which sb-tone.js acts on
     await trigger.click();
-    expect(
-      screen
-        .getByTestId("menu-tone-warm")
-        .element()
-        .getAttribute("data-sb-tone-item"),
-    ).toBe("warm");
     await expect
       .element(screen.getByTestId("menu-theme-dark"))
       .toHaveAttribute("aria-checked", "true");

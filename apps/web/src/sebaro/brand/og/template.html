@@ -7,8 +7,8 @@
 <!-- sebaro share image, 1200 x 630, light ground like paper (spec/09 §18.1, W6a, W8a; D96). The one template of the
      workshop and of every website: brand/og/render.mjs fills it per page from a page list (brand/og/pages.schema.json)
      and renders it in Chromium; the workshop's brand/src/og/*.html are written from it (brand/src/og/*.pages.json).
-     D143/D144 and owner look: neutral ground, large type, no top lockup for studio. Footer key bar carries the address
-     and sebaro. The bar is the constant sender. Page text also names the address.
+     Neutral ground, large type, no top lockup for studio. The blue bar at the foot is the constant sender: the address
+     and sebaro. Page text also names the address.
      D96/D97: always light, no more than three title lines; overflow fails the browser build. -->
 <link rel="stylesheet" href="{{fontsCss}}">
 <link rel="stylesheet" href="{{tokensCss}}">
@@ -30,12 +30,12 @@
               font-size: 26px; line-height: 36px; color: var(--sb-color-text-muted);
               letter-spacing: var(--sb-type-body-tracking); }
   .og-crumb .sb-icon { color: var(--sb-color-text-muted); }
-  .og-title { margin: 0; max-width: none; font-size: 104px; line-height: var(--sb-type-opening-line-height);
+  .og-title { margin: 0; max-width: none; font-size: 96px; line-height: var(--sb-type-opening-line-height);
               font-weight: var(--sb-type-opening-weight); letter-spacing: var(--sb-type-opening-tracking);
               hyphens: manual; overflow-wrap: normal; }
   .og-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-width: 0;
-             padding: 14px 26px 18px; background: var(--sb-tile-foot-band); color: var(--sb-tile-foot-line);
-             border: 4px solid var(--sb-tile-foot-line); border-radius: var(--sb-radius-container);
+             padding: 14px 26px 18px; background: var(--sb-color-primary-action); color: var(--sb-color-on-primary-action);
+             border-radius: var(--sb-radius-container);
              font-size: 34px; line-height: 1; font-weight: var(--sb-type-opening-weight); }
   .og-meta { margin: 0 0 12px; color: var(--sb-color-text-muted); font-size: 20px; line-height: 24px; }
   .og-mark { letter-spacing: -0.01em; }

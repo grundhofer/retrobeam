@@ -133,8 +133,8 @@ export function AccessibilityEn() {
         dark. Outside a board the “Light or dark” button at the top switches to
         the other appearance; a second press returns to the system’s setting. On
         a board you choose between “Like the system”, “Light” and “Dark” in the
-        “More” menu or in the settings, and there also the tone “Cool” or
-        “Warm”. RetroBeam stores this choice in your browser.
+        “More” menu or in the settings. RetroBeam stores this choice in your
+        browser.
       </p>
 
       <h2>Requirements and checks</h2>
@@ -174,17 +174,17 @@ export function AccessibilityEn() {
       <ul>
         <li>
           The tool axe-core 4.14.0 checks, in the Chromium browser at
-          390&nbsp;pixels and 1440&nbsp;pixels wide, each light and dark, and at
-          1440&nbsp;pixels also in the warm tone, the rules for WCAG 2.0 and 2.1
-          (levels A and AA) and for WCAG 2.2 (level AA). In German and in
-          English it checks the page for creating a board, the page for unknown
-          addresses, the imprint, the privacy notice and this page; in English
-          only, the start page, a board in the lobby and while writing, and the
-          canvas, once with a card's move choice open and once with the zone
-          choice open. The canvas is checked at 1440&nbsp;pixels, and at
-          390&nbsp;pixels the same board as columns. Result: passed on all of
-          these pages, with no listed exception. Any violation fails the check.
-          A tool like this finds only part of the possible barriers.
+          390&nbsp;pixels and 1440&nbsp;pixels wide, each light and dark, the
+          rules for WCAG 2.0 and 2.1 (levels A and AA) and for WCAG 2.2 (level
+          AA). In German and in English it checks the page for creating a board,
+          the page for unknown addresses, the imprint, the privacy notice and
+          this page; in English only, the start page, a board in the lobby and
+          while writing, and the canvas, once with a card's move choice open and
+          once with the zone choice open. The canvas is checked at
+          1440&nbsp;pixels, and at 390&nbsp;pixels the same board as columns.
+          Result: passed on all of these pages, with no listed exception. Any
+          violation fails the check. A tool like this finds only part of the
+          possible barriers.
         </li>
         <li>
           Sideways scrolling at 390&nbsp;pixels and 1440&nbsp;pixels wide, on

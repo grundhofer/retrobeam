@@ -1,7 +1,7 @@
 @import "tailwindcss";
 /* sebaro in the order of the copy's README (Tailwind v4): fonts, tokens, the
    product's scope (product.css of the product kit, after tokens.css: it
-   gives the start its tile colour), the bridge, the sprite's sizes and
+   gives the Spur its app colour), the bridge, the sprite's sizes and
    sebaro.css, all without a layer, so sebaro's element rules win over
    Tailwind's preflight. The bridge
    (tokens.tailwind.css, stage 6a) clears Tailwind's own palette, radii,

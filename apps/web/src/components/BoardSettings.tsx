@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import {
@@ -12,11 +12,17 @@ import {
 } from "@retrobeam/shared";
 import { setLanguage } from "../i18n.js";
 import {
+  isOn,
+  LEFT_HAND,
+  LIGHT_OFF,
+  MOTION_REDUCED,
+  setOn,
   setThemeChoice,
   THEME_CHOICES,
   useThemeChoice,
 } from "../lib/appearance.js";
 import { useConnection } from "../lib/connection.js";
+import { LEGAL_PATHS } from "../lib/legalPaths.js";
 import {
   playTimerSound,
   setTimerSoundEnabled,
@@ -25,29 +31,12 @@ import {
 import { Icon } from "./Icon.js";
 import { SwitchField } from "./SwitchField.js";
 
-// The board's settings view, as sebaro builds it for a web app without a
-// window (spec/03 §6.6, plan §2.4 F2): a view of the app's own shell, not a
-// dialog, with the heading „Einstellungen“ and the few settings in one group.
-// Every choice applies at once, so there is no action zone and no primary
-// action (D74). The board's own switches are the facilitator's; everyone has
-// the language. „Farbton“ and „Bewegung immer reduzieren“ join in stage 6b,
-// „Hell oder Dunkel“ with round 7, the timer sound on 2026-11-20. The head's
-// „Mehr“ leads here; „Zurück zum Board“ above the heading leads back.
-// „Bewegung immer reduzieren“ as sebaro's sb-controls.js sets it: the page
-// attribute that sebaro.css and the app's motion checks read, and the key
-// theme-init.js applies before the next first paint.
-function applyMotion(reduce: boolean) {
-  const root = document.documentElement;
-  if (reduce) root.dataset.sbMotion = "reduce";
-  else delete root.dataset.sbMotion;
-  try {
-    if (reduce) localStorage.setItem("sb-motion", "reduce");
-    else localStorage.removeItem("sb-motion");
-  } catch {
-    // Storage blocked: the choice holds for this page only.
-  }
-}
-
+// The board's settings view (sebaro parts/settings-view): a view of the app's
+// own shell, not a dialog. A heading over each group, its controls in one
+// tile: what each person sets for this browser, what the facilitator sets for
+// the board, and where the data is. Every choice applies at once, so there is
+// no action zone and no primary action. The head's „Mehr“ leads here; „Zurück
+// zum Board“ above the heading leads back.
 export function BoardSettings({
   isAdmin,
   gifsEnabled,
@@ -81,12 +70,6 @@ export function BoardSettings({
   // only be switched off — the lock is one-way, exactly like the server's.
   const voterNamesBlocked =
     anonymous || (voterNamesLocked(phase) && !voterNamesEnabled);
-  const [initialTone] = useState(() =>
-    document.documentElement.dataset.sbTone === "warm" ? "warm" : "cool",
-  );
-  const [motionReduced, setMotionReduced] = useState(
-    () => document.documentElement.dataset.sbMotion === "reduce",
-  );
   const [timerSound, setTimerSound] = useState(timerSoundEnabled);
 
   return (
@@ -105,103 +88,81 @@ export function BoardSettings({
           </Link>
         </div>
         <h1>{t("settings.title")}</h1>
-        <fieldset className="sb-choice-row">
-          <legend>{t("site.language")}</legend>
-          <div className="sb-choice-row__options">
-            {(["de", "en"] as const).map((lang) => (
-              <label key={lang} className="sb-radio">
-                <input
-                  type="radio"
-                  name={languageName}
-                  value={lang}
-                  checked={language === lang}
-                  onChange={() => setLanguage(lang)}
-                />
-                <span lang={lang}>{t(`settings.languageName.${lang}`)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        {/* The device's own settings (sebaro spec/03 §6.6, L11), for
-            everyone: „Farbton“ through sebaro's sb-tone.js, which stores it
-            and announces it in the status below (only its change handler
-            reaches a group React mounts later, so the group is drawn
-            visible and checked here); „Bewegung immer reduzieren“ as
-            sb-controls.js would do it — sb-controls.js itself is not loaded,
-            its other parts would act on React's markup. „Hell oder Dunkel“
-            as radio rows, the same stored choice as in the head's „Mehr“
-            (round 7, D143 (7)). */}
-        <fieldset className="sb-choice-row" data-testid="theme-choice">
-          <legend>{t("site.theme")}</legend>
-          <div className="sb-choice-row__options">
-            {THEME_CHOICES.map(({ choice, label }) => (
-              <label key={choice} className="sb-radio">
-                <input
-                  type="radio"
-                  name={themeName}
-                  value={choice}
-                  checked={theme === choice}
-                  onChange={() => setThemeChoice(choice)}
-                  data-testid={`theme-${choice}`}
-                />
-                <span>{t(label)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset
-          className="sb-segmented"
-          data-sb-tone-choice
-          data-testid="tone-choice"
-        >
-          <legend>{t("settings.tone")}</legend>
-          <div className="sb-segmented__options">
-            {(["cool", "warm"] as const).map((tone) => (
-              <label key={tone} className="sb-segmented__option">
-                <input
-                  type="radio"
-                  name="sb-tone"
-                  value={tone}
-                  defaultChecked={initialTone === tone}
-                  data-testid={`tone-${tone}`}
-                />
-                <span className="sb-segmented__face">
-                  <Icon name="check" size={16} />
-                  {t(`settings.toneName.${tone}`)}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <p data-sb-tone-status role="status" className="sb-visually-hidden" />
-        <SwitchField
-          label={t("settings.motion")}
-          checked={motionReduced}
-          help={t("settings.motionHelp")}
-          testId="motion-toggle"
-          onChange={(reduce) => {
-            setMotionReduced(reduce);
-            applyMotion(reduce);
-          }}
-        />
-        {/* The timer sound, for everyone and only on this device (owner,
-            2026-11-20): off unless chosen. Switching it on is a click, the
-            one moment the browser lets audio start, so it plays once there:
-            the person hears what to listen for, and the audio is ready. */}
-        <SwitchField
-          label={t("settings.timerSound")}
-          checked={timerSound}
-          help={t("settings.timerSoundHelp")}
-          testId="timer-sound-toggle"
-          onChange={(enabled) => {
-            setTimerSound(enabled);
-            setTimerSoundEnabled(enabled);
-            if (enabled) playTimerSound();
-          }}
-        />
+        <Group title={t("settings.groupYou")}>
+          <fieldset className="sb-choice-row">
+            <legend>{t("site.language")}</legend>
+            <div className="sb-choice-row__options">
+              {(["de", "en"] as const).map((lang) => (
+                <label key={lang} className="sb-radio">
+                  <input
+                    type="radio"
+                    name={languageName}
+                    value={lang}
+                    checked={language === lang}
+                    onChange={() => setLanguage(lang)}
+                  />
+                  <span lang={lang}>{t(`settings.languageName.${lang}`)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {/* The same stored choice as in the head's „Mehr“. */}
+          <fieldset className="sb-choice-row" data-testid="theme-choice">
+            <legend>{t("site.theme")}</legend>
+            <div className="sb-choice-row__options">
+              {THEME_CHOICES.map(({ choice, label }) => (
+                <label key={choice} className="sb-radio">
+                  <input
+                    type="radio"
+                    name={themeName}
+                    value={choice}
+                    checked={theme === choice}
+                    onChange={() => setThemeChoice(choice)}
+                    data-testid={`theme-${choice}`}
+                  />
+                  <span>{t(label)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <RootSwitchField
+            choice={LIGHT_OFF}
+            inverted
+            label={t("settings.light")}
+            help={t("settings.lightHelp")}
+            testId="light-toggle"
+          />
+          <RootSwitchField
+            choice={LEFT_HAND}
+            label={t("settings.leftHand")}
+            help={t("settings.leftHandHelp")}
+            testId="left-hand-toggle"
+          />
+          <RootSwitchField
+            choice={MOTION_REDUCED}
+            label={t("settings.motion")}
+            help={t("settings.motionHelp")}
+            testId="motion-toggle"
+          />
+          {/* The timer sound (owner, 2026-11-20): off unless chosen.
+              Switching it on is a click, the one moment the browser lets
+              audio start, so it plays once there: the person hears what to
+              listen for, and the audio is ready. */}
+          <SwitchField
+            label={t("settings.timerSound")}
+            checked={timerSound}
+            help={t("settings.timerSoundHelp")}
+            testId="timer-sound-toggle"
+            onChange={(enabled) => {
+              setTimerSound(enabled);
+              setTimerSoundEnabled(enabled);
+              if (enabled) playTimerSound();
+            }}
+          />
+        </Group>
 
         {isAdmin ? (
-          <>
+          <Group title={t("settings.groupBoard")}>
             <SwitchField
               label={t("menu.gifsEnabled")}
               checked={gifsEnabled}
@@ -287,10 +248,64 @@ export function BoardSettings({
                 })
               }
             />
-          </>
+          </Group>
         ) : null}
+
+        <Group title={t("settings.groupData")}>
+          <p>{t("settings.dataDevice")}</p>
+          <p>{t("settings.dataBoard")}</p>
+          <p>
+            <Link
+              to={LEGAL_PATHS.privacy[language]}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("legal.privacy")}
+            </Link>
+          </p>
+        </Group>
       </div>
     </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="sb-stack">
+      <h2 id={id} className="sb-list-header">
+        {title}
+      </h2>
+      <div className="sb-card">
+        <div className="sb-stack sb-stack--group">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+// „Licht am Hauptknopf“ is on by default and stored while it is off, hence
+// `inverted`.
+function RootSwitchField({
+  choice,
+  inverted = false,
+  ...field
+}: {
+  choice: Parameters<typeof isOn>[0];
+  inverted?: boolean;
+  label: string;
+  help: string;
+  testId: string;
+}) {
+  const [checked, setChecked] = useState(() => isOn(choice) !== inverted);
+  return (
+    <SwitchField
+      {...field}
+      checked={checked}
+      onChange={(on) => {
+        setChecked(on);
+        setOn(choice, on !== inverted);
+      }}
+    />
   );
 }
 
