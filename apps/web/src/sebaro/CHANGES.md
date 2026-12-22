@@ -11,7 +11,7 @@ A major release. First step (2026-12-22): the parts no product used and the brid
 gone, on Android, in React and on the web. No product of the family needs a change of its code for this step; a copy
 that names a removed pack needs its packs named anew. Everything named below stays readable in the release v4.4.0.
 
-**What to do on Android**
+**First step, Android**
 
 - The packs `table`, `diff` and `place` are gone. A copy that holds one of them updates with
   `node checks/update-copy.mjs --packs …` and the packs it still wants; without `--packs` the updater refuses.
@@ -37,7 +37,7 @@ that names a removed pack needs its packs named anew. Everything named below sta
   parts are compiled from source with the app, where such an overload is never chosen; the overload with every
   parameter stays and takes the same calls. Compile the app once after the update; nothing else is needed.
 
-**What to do on the web**
+**First step, the web**
 
 - The packs `table`, `calendar`, `media`, `diff` and `form` are gone; a copy that holds one of them updates with
   `--packs`. The pack `facts` holds only the rules of the data now (`facts/`: contract, schema, checker for the CI); it
@@ -79,6 +79,66 @@ that names a removed pack needs its packs named anew. Everything named below sta
   `sb-callout`. The facts are rendered at build time; `sb-facts.js` is gone.
 - `checks/lint-web.sh` L2 and L4 no longer except `sb-diff__line` and `sb-range`, `lint-android.sh` A5 no longer
   `SbDiff.kt`; `checks/sb-colour-count.js` counts their colours as colours without a role.
+
+**Second step: the new look.** One blue for the family instead of lime and cobalt, areas instead of lines, and a light
+behind the main action that says „it goes on here“. The rules are the Blueprint's (release 6). Colours, shapes and
+parts come with the copy; what a product changes in its own code:
+
+**What to do on Android**
+
+- **The bar** (`SbAppFrame`): two or three places and „Menü“. Pass `onMenu` and show `SbSideMenu` with what the bar does
+  not hold: further places, settings, about. `selectedIndex = -1` while such a place is open. Four places or one stop
+  the app with a message.
+- **The add action**: `SbPrimaryActionModel(add = true)` stands beside the bar as a symbol; in a wide window and at large
+  text it shows its words. An action that cannot run yet: `waiting = true`, with what is missing as its `text` („Erst
+  Betrag eingeben“). Its strength is `light`: `Calm` while nothing presses, `Ready` as the standard.
+- **Deleting**: one entry goes at once, with a toast and „Rückgängig“ that brings back all of it, links and attachments
+  too. `SbConfirmDialog` stays for several entries, a full container, all data, an account and a restore that
+  overwrites. The toast stands 10 s, with TalkBack until it is closed.
+- **Lists**: rows that belong together stand in `SbGroup`, in a lazy list each with `Modifier.sbGroupRow(index, count)`.
+  Rows draw no lines. `SbListHeader` starts at 28 dp, over the words of the rows.
+- **`SbMetaList` and `SbStats`** stand on a tile of their own; inside a card or a sheet pass `tile = false`.
+- **`SbProductArea` → `SbSpur`**: the number, and under it a line only where the app says „x of y“ (`share`); without
+  `share` no line. It is the only place of the app colour in a view.
+- **`SbStart(ready, product) { … }`**: no colours and no symbol of its own any more.
+- **The tone is gone**: `SebaroTone`, `SbToneChoice`, the `tone` of the theme and `sebaroColors(tone, dark)`. Read a
+  stored tone no more; nothing else is needed.
+- **Settings gain two switches**: the light of the main action and the side for the left hand (`SbAppearance.light`,
+  `.leftHand`).
+- `sbCurrentEdge` and the 45° edge are gone: what is current is filled (`placeFill`, `onPlaceFill`).
+
+**What to do on the web**
+
+- **The bar** of an app holds two or three places and „Menü“ (`AppFrame` with `onMenu`, `SideMenu.tsx`, `sb-side-menu`).
+  A website and a process keep their navigation on top; a process shows its phases there (`sb-steps`, a filled track).
+- **`sb-product-area` → `sb-spur`**, with the rule above.
+- **The footer** stays last. `sb-fit.js` keeps the light behind the action; the bottom block and what follows it are
+  children of the `sb-view`.
+- **The tone is gone**: `sb-tone.js`, `data-sb-tone` and its choice. Take the script and the attribute out.
+- `data-sb-light="off"` and `data-sb-hand="left"` on the root carry the two new choices.
+- A line between `sb-section`s, between the rows of `sb-list`, `sb-meta-list` and `sb-stats` is gone. In a card, a
+  dialog, a sheet, a menu or a pane of a window the last two have no tile of their own.
+- An action that waits: `data-sb-waiting`; calm light: `data-sb-light="calm"`; done: `data-sb-light="done"`.
+
+**Tokens**
+
+- New: `control-fill`, `place-fill`, `on-place-fill`, `track`, `outline-hidden`, the `light-*` colours, `--sb-ground-*`,
+  `--sb-product-track` and `--sb-tile-<group>-track`, `--sb-x-sebaro-{light,fade,number,shape,track,primary-action}-*`.
+- Gone: `layer-line`, `primary-action-outline`, `danger-bevel`, `--sb-product-tile`, `--sb-product-glyph`,
+  `--sb-tile-<group>` and `--sb-tile-<group>-glyph`, `--sb-tile-foot-*`, the group `system`.
+- `chart.bar-current` is `place-fill`.
+
+**The app's icon and product files**
+
+- Every icon is blue with one part in the colour of its group. In `sebaro.product.json` that part of the glyph carries
+  `"part": "accent"`. Without it the kit draws an all white sign. Then run `product_kit.py build --render`; the store
+  pictures follow from it.
+- An app without its own icon ground falls back to the family's.
+
+**The words**
+
+- „Bleibt auf diesem Gerät“ leaves the views. It stands in „Über“ and in the data section of the settings. In a view
+  stands only where data goes when it leaves the device.
 
 ## v4.4.0
 

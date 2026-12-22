@@ -95,6 +95,7 @@
         "sb-visually-hidden"
       ],
       "asked": [
+        "sb-bottom-block",
         "sb-bottom-nav__item",
         "sb-bottom-nav__label",
         "sb-chart__area",
@@ -114,7 +115,8 @@
         "sb-top-bar__actions",
         "sb-top-bar__heading",
         "sb-top-bar__subtitle",
-        "sb-top-bar__title"
+        "sb-top-bar__title",
+        "sb-view"
       ],
       "attributes": [
         "aria-current",

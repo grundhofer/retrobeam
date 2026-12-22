@@ -8,8 +8,7 @@
       "classes": [],
       "asked": [
         "sb-bottom-block",
-        "sb-list-header--sticky",
-        "sb-view"
+        "sb-list-header--sticky"
       ],
       "attributes": [
         "data-sb-state",

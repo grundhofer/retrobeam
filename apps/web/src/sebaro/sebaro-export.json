@@ -41,7 +41,7 @@
     "share-images"
   ],
   "sebaroDesign": {
-    "commit": "cff9d24921f767f7d487e44d84cf93705342e2cd",
+    "commit": "aaf5ed52e515af6704b98f181497c9a95e8ef82a",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -118,9 +118,9 @@
     {
       "path": "css/sebaro.css",
       "source": "systems/sebaro/css/sebaro.css",
-      "sourceSha256": "50d6fa2822527678b1836fe11d96f593f813ab2d484ce3248a3c6a269795fe4a",
-      "sha256": "1bb8b61c2759eada0655af93a26a957505e2fb94bca498431c1126b180c4cf1e",
-      "bytes": 337739,
+      "sourceSha256": "4733e6bf59f7c5f079de64fda6df61326865848f7003cf7b5c4669f0195559fe",
+      "sha256": "12be4ceff136bffa673d7b10921c4d03c22eca03109e8f0cad5a8e68728b9481",
+      "bytes": 338234,
       "transform": "the rules of the profile's core and of the copy's packs (the parts and stretches that export/profiles.json gives them) of css/sebaro.css, in their order there, without the marks"
     },
     {
@@ -440,9 +440,9 @@
     {
       "path": "js/sb-sticky.js",
       "source": "systems/sebaro/demo/assets/sb-sticky.js",
-      "sourceSha256": "19864b0078d71e3973a0b301b871ae8802af841d742db400464245582991826c",
-      "sha256": "19864b0078d71e3973a0b301b871ae8802af841d742db400464245582991826c",
-      "bytes": 5711,
+      "sourceSha256": "db96d76263e185ad53f7919f087bd10ca4d193209b8bd37c5c68dffee59fcccb",
+      "sha256": "db96d76263e185ad53f7919f087bd10ca4d193209b8bd37c5c68dffee59fcccb",
+      "bytes": 4347,
       "pack": "sticky"
     },
     {
@@ -456,9 +456,9 @@
     {
       "path": "js/sb-fit.js",
       "source": "systems/sebaro/demo/assets/sb-fit.js",
-      "sourceSha256": "9e974826e3bf121c76b492d2eb9c5cfe5e821f48cfc225a8a25bccdf842c3946",
-      "sha256": "9e974826e3bf121c76b492d2eb9c5cfe5e821f48cfc225a8a25bccdf842c3946",
-      "bytes": 59162
+      "sourceSha256": "d7f7d2485731e7cc46e82b95bd329978b08f4186ef229e61a28cfb139261d6ef",
+      "sha256": "d7f7d2485731e7cc46e82b95bd329978b08f4186ef229e61a28cfb139261d6ef",
+      "bytes": 60526
     },
     {
       "path": "checks/sb-colour-count.js",
@@ -742,9 +742,9 @@
     {
       "path": "CHANGES.md",
       "source": "systems/sebaro/CHANGES.md",
-      "sourceSha256": "6e28391e63544dcf567b6c53c2222f30c0b63c6cb34c8ef517e5d948d3c534b5",
-      "sha256": "6e28391e63544dcf567b6c53c2222f30c0b63c6cb34c8ef517e5d948d3c534b5",
-      "bytes": 133091
+      "sourceSha256": "ce9c4ac8b90c6d80406455aa05a4ba27326441444722be828506b2a66e1ddc13",
+      "sha256": "ce9c4ac8b90c6d80406455aa05a4ba27326441444722be828506b2a66e1ddc13",
+      "bytes": 137382
     },
     {
       "path": "LICENSE.md",
@@ -757,8 +757,8 @@
       "path": "css/runtime-names.json",
       "source": null,
       "sourceSha256": null,
-      "sha256": "fab353f8baa98eaab70add92f9b27618b20458cdea9922005a2f5bdf0be2b601",
-      "bytes": 5494,
+      "sha256": "453f36dfe5185ba78009d9d13aae77c48ed69a6ab06d8b140a93d4402bdfd7c0",
+      "bytes": 5540,
       "transform": "generated: the names that exist only at run time (what the scripts of the core set and the state names of its rules), for cutting the stylesheet"
     },
     {
@@ -810,8 +810,8 @@
       "path": "css/runtime-names.sticky.json",
       "source": null,
       "sourceSha256": null,
-      "sha256": "78f86e8199f301cee3d23b853393d3aa6ecd9d25b5791014dd6e89825ac866d4",
-      "bytes": 2460,
+      "sha256": "2430ef5b4f238acbe32c06bc4a037619e5c28cd3b44073e33d871a9f0d6b65a5",
+      "bytes": 2441,
       "pack": "sticky",
       "transform": "generated: the names that exist only at run time (what the scripts of the pack sticky set and the state names of its rules), for cutting the stylesheet"
     },
@@ -819,8 +819,8 @@
       "path": "README.md",
       "source": null,
       "sourceSha256": null,
-      "sha256": "ae2963f3a679ae2e8c3e5b7d76754d4818a1fc60f0350f388dc4edc38acef24d",
-      "bytes": 67957,
+      "sha256": "9fa9aab8a83d621103ce5c02a7d8dfd8d83f924806745fda7ac488edf174b1bd",
+      "bytes": 67946,
       "transform": "generated"
     }
   ],
@@ -830,10 +830,10 @@
     "files": [
       {
         "path": "css/sebaro.css",
-        "bytes": 337739,
-        "gzipBytes": 77774,
-        "minifiedBytes": 204286,
-        "minifiedGzipBytes": 29248
+        "bytes": 338234,
+        "gzipBytes": 77873,
+        "minifiedBytes": 204591,
+        "minifiedGzipBytes": 29281
       },
       {
         "path": "tokens.css",

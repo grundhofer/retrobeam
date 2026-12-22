@@ -42,35 +42,6 @@
   window.sbSticky = { watch: watch };
 })();
 
-// What follows the bottom block inside its view (the site footer, which stays last): its height as --sb-after-action on
-// the view, so the light of the main action stands behind the action and not behind the footer.
-(function () {
-  if (!("ResizeObserver" in window)) return;
-  function measure(block) {
-    var after = 0;
-    for (var e = block.nextElementSibling; e; e = e.nextElementSibling) after += e.getBoundingClientRect().height;
-    var view = block.parentElement;
-    if (!view) return;
-    if (after > 0) view.style.setProperty("--sb-after-action", after + "px");
-    else view.style.removeProperty("--sb-after-action");
-  }
-  var sizes = new ResizeObserver(all);
-  var watched = [];
-  function all() { document.querySelectorAll(".sb-view > .sb-bottom-block").forEach(measure); }
-  function find() {
-    var found = Array.prototype.slice.call(document.querySelectorAll(".sb-view > .sb-bottom-block ~ *"));
-    watched.forEach(function (e) { if (found.indexOf(e) < 0) sizes.unobserve(e); });
-    found.forEach(function (e) { if (watched.indexOf(e) < 0) sizes.observe(e); });
-    watched = found;
-    all();
-  }
-  function init() {
-    find();
-    new MutationObserver(find).observe(document.body, { childList: true, subtree: true });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-})();
-
 // The height of the sticky bottom block: --sb-bottom-block-size on <html>, read by the block's
 // scroll-padding in sebaro.css, so a focused field stops above the block also with an error sentence or large text.
 // Only a block that sticks to the window: one in its own scroll box, or static in a window, is not this page's edge.

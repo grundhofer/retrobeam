@@ -24,9 +24,9 @@ import { UndoToast } from "./UndoToast.js";
 // itself, or it would be read twice. Without a sentence and without a
 // primary action the block is not drawn at all.
 //
-// sebaro's sb-sticky.js measures the block and what follows it: a focused
-// field stops above it, and the light stands behind the action, not behind the
-// footer.
+// sebaro's scripts measure the block and what follows it: a focused field stops
+// above it (sb-sticky.js), and the light stands behind the action, not behind
+// the footer (sb-fit.js).
 export function ActionZone({
   slotRef,
   status,

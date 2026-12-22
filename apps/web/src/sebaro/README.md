@@ -96,7 +96,7 @@ A copy holds the core of its profile and the packs named when it was written, no
 | `controls` | — | — | `sb-callout`, `sb-callout-area`, `sb-callout__hide`, `sb-chip`, `sb-code`, `sb-code__copy`, `sb-dialog`, `sb-dialog__body`, `sb-doc-tabs__panel`, `sb-enter`, `sb-icon`, `sb-icon--16`, `sb-primary-action-bar`, `sb-primary-action-bar__message`, `sb-primary-action__bar`, `sb-primary-action__label`, `sb-prose`, `sb-switch`, `sb-tabs`, `sb-toast`, `sb-toast__action`, `sb-toc`, `sb-toc--overlay`, `sb-view`, `sb-view__content`, `sb-visually-hidden`, `sb-window`, `sb-window__content` |
 | `search` | — | — | `sb-icon`, `sb-icon-button`, `sb-search` |
 | `password` | — | — | `sb-field`, `sb-field__control`, `sb-field__reveal` |
-| `sticky` | — | — | `sb-bottom-block`, `sb-list-header--sticky`, `sb-view` |
+| `sticky` | — | — | `sb-bottom-block`, `sb-list-header--sticky` |
 | `tree` | — | — | `sb-row__name`, `sb-tree`, `sb-tree__twist` |
 | `window-script` | — | — | `sb-app-frame`, `sb-app-frame__pane`, `sb-app-frame__rail`, `sb-bottom-block`, `sb-command-palette`, `sb-command-palette__empty`, `sb-command-palette__group`, `sb-command-palette__hit`, `sb-command-palette__list`, `sb-command-palette__search`, `sb-command-palette__section`, `sb-doc-bar__count`, `sb-doc-tabs`, `sb-doc-tabs__close`, `sb-doc-tabs__item`, `sb-doc-tabs__item--pinned`, `sb-doc-tabs__none`, `sb-enter`, `sb-field__error`, `sb-field__suffix`, `sb-find-bar`, `sb-keys`, `sb-listbox`, `sb-mark`, `sb-menu`, `sb-primary-action-bar__message`, `sb-reader`, `sb-reader__sheet`, `sb-reader__view`, `sb-row__name`, `sb-search`, `sb-side-nav__scroll`, `sb-toast`, `sb-tooltip`, `sb-tree__twist`, `sb-visually-hidden`, `sb-window`, `sb-window--fill`, `sb-window__body`, `sb-window__content`, `sb-window__divider`, `sb-window__inspector`, `sb-window__sidebar`, `sb-window__titlebar` |
 
@@ -129,7 +129,7 @@ node <this folder>/checks/update-copy.mjs --packs <pack>,<pack>
 | `editor/` | packs `editor-shiki`, `editor-codemirror`: the code looks as files (section *Editor*) |
 | `CHANGES.md` | what changed for a product, release by release, and what to do after an update (section *Keep in sync*) |
 
-**Sizes, for a page budget**, in bytes as shipped and minified (without comments and white space; a bundler's minifier gets a little less): `tokens.css` 46,302 and 39,441; `css/sebaro.css` of the core alone 194,590 and 120,403, with every pack 343,827 and 208,342; the pack table has what each pack adds. `icons/sprite.svg`, inlined in every page: 60,571. The sizes of this copy's two files, also gzip'ed, are in `sebaro-export.json` under `cssSizes`.
+**Sizes, for a page budget**, in bytes as shipped and minified (without comments and white space; a bundler's minifier gets a little less): `tokens.css` 46,302 and 39,441; `css/sebaro.css` of the core alone 195,085 and 120,708, with every pack 344,322 and 208,647; the pack table has what each pack adds. `icons/sprite.svg`, inlined in every page: 60,571. The sizes of this copy's two files, also gzip'ed, are in `sebaro-export.json` under `cssSizes`.
 
 ## Plain HTML
 

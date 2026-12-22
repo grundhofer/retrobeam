@@ -734,7 +734,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 :is(.sb-view, .sb-app-frame__pane):has(.sb-primary-action:not([data-sb-light="off"], [data-sb-waiting], :disabled, [aria-disabled="true"])) {
   --sb-light-reach: var(--sb-x-sebaro-light-ready-reach); --sb-light-colour: var(--sb-color-light-ready-reach);
   --sb-ground-light-image: radial-gradient(circle min(var(--sb-light-most, 100vw), var(--sb-light-reach) + var(--sb-x-sebaro-primary-action-height)) at var(--sb-light-x, 50%) calc(100% - 45px), var(--sb-light-colour), transparent);   /* 45 px: 12 px and half the action's height */
-  /* what follows the block (a site footer) moves the light up with the action; sb-sticky.js measures it */
+  /* what follows the block (a site footer) moves the light up with the action; sb-fit.js measures it */
   background-image: radial-gradient(circle min(var(--sb-light-most, 100vw), var(--sb-light-reach) + var(--sb-x-sebaro-primary-action-height)) at var(--sb-light-x, 50%) calc(100% - 45px - var(--sb-after-action, 0px)), var(--sb-light-colour), transparent);
   background-repeat: no-repeat;
 }
@@ -752,7 +752,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   :root[data-sb-hand="left"] :is(.sb-view, .sb-app-frame__pane):has(.sb-bottom-nav):has(.sb-primary-action--add) { --sb-light-x: calc(var(--sb-space-3) + var(--sb-x-sebaro-primary-action-height) / 2); }
 }
 :root[data-sb-light="off"] .sb-primary-action, .sb-primary-action[data-sb-light="off"] { box-shadow: none; }
-:root[data-sb-light="off"] :is(.sb-view, .sb-app-frame__pane) { background-image: none; }
+:root[data-sb-light="off"] :is(.sb-view, .sb-app-frame__pane) { --sb-ground-light-image: none; background-image: none; }
 /* waiting: a pale key whose own words name what is missing. It stays pressable and leads there; no light */
 .sb-primary-action[data-sb-waiting], .sb-primary-action[data-sb-waiting]:is(:hover, :active, .is-hover, .is-pressed) {
   background: var(--sb-color-control-fill); color: var(--sb-color-text-muted); box-shadow: none;
@@ -1505,7 +1505,10 @@ svg .sb-chart__value--current { font-weight: var(--sb-type-title-weight); }
 
 /* meta list: "Erinnerung · alle 2 Stunden" rows */
 .sb-meta-list { box-sizing: border-box; margin: 0; padding: var(--sb-space-1) var(--sb-space-4); background: var(--sb-elevation-level-1-surface); border-radius: var(--sb-radius-container); }
-:is(.sb-card, .sb-dialog, .sb-sheet, .sb-menu, .sb-list, .sb-window__sidebar, .sb-window__inspector) :is(.sb-meta-list, .sb-stats) { padding-inline: 0; background: none; border-radius: 0; }
+/* in a view the tile stands on the edges of the lists: out of the gutter of its text, or in from the view's edge */
+.sb-view__content :is(.sb-meta-list, .sb-stats) { margin-inline: calc(var(--sb-space-3) - var(--sb-spacing-gutter)); }
+.sb-view__content > :is(.sb-meta-list, .sb-stats) { margin-inline: var(--sb-space-3); }
+:is(.sb-card, .sb-dialog, .sb-sheet, .sb-menu, .sb-list, .sb-window__sidebar, .sb-window__inspector) :is(.sb-meta-list, .sb-stats) { margin-inline: 0; padding-inline: 0; background: none; border-radius: 0; }
 /* large text (D99 (1)): label and value share the row 2 : 3 while their widest words fit; else the label stands above
    the value (a wrapping flex row, no script), as SbMetaList */
 .sb-meta-list > div {
@@ -2468,7 +2471,7 @@ html.sb-starting > body > .sb-start, .sb-starting > .sb-start {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sb-space-3);
   max-inline-size: 560px; min-block-size: var(--sb-size-target-touch); padding: var(--sb-space-1) var(--sb-space-1) var(--sb-space-1) var(--sb-space-4); box-sizing: border-box;
   border: var(--sb-elevation-overlay-border-width) solid var(--sb-elevation-overlay-border-color); border-radius: var(--sb-radius-container);
-  background: var(--sb-elevation-overlay-surface); color: var(--sb-color-text); box-shadow: var(--sb-elevation-overlay-shadow);
+  background: var(--sb-elevation-level-2-surface); color: var(--sb-color-text); box-shadow: var(--sb-elevation-overlay-shadow);
   font-variant-numeric: var(--sb-type-numeric-variant);
 }
 /* large text (D99 (1)): the action stays beside the message while the message's widest word fits there, else it goes
@@ -3729,6 +3732,7 @@ div.sb-side-nav__head { display: flex; align-items: center; gap: var(--sb-space-
 .sb-spur { display: grid; justify-items: center; padding: var(--sb-space-6) var(--sb-space-4); text-align: center; }
 .sb-spur__value { margin: 0; font-size: min(3.75rem, 22cqi); font-weight: var(--sb-type-display-weight); line-height: 1.1; letter-spacing: -0.036em; font-variant-numeric: tabular-nums; }
 .sb-spur__line { inline-size: min(var(--sb-x-sebaro-track-width), 100%); block-size: var(--sb-x-sebaro-track-height); margin-block: var(--sb-space-2) var(--sb-space-3); overflow: hidden; background: var(--sb-color-track); border-radius: var(--sb-radius-small); }
+.sb-bottom-block .sb-spur__line { background: var(--sb-color-surface); }   /* over the light the quiet track would vanish */
 .sb-spur__line::before { content: ""; display: block; block-size: 100%; inline-size: calc(100% * clamp(0, var(--sb-value, 0), 1)); background: var(--sb-product-track, var(--sb-color-accent)); border-radius: inherit; }
 .sb-spur__words { margin: 0; color: var(--sb-color-text-muted); }
 @media (forced-colors: active) {
