@@ -153,6 +153,40 @@ test("a GIF and the reactions take the card's whole width", async () => {
   expect(reactions.getBoundingClientRect().width).toBeGreaterThanOrEqual(width);
 });
 
+test("your own reaction is readable on its fill", async () => {
+  const connection = {
+    boardId: "a".repeat(32),
+    send: (_command: ClientCommand) => {},
+    mutate: (
+      _command: ClientCommand,
+      _optimistic: ServerEvent | ServerEvent[],
+    ) => {},
+  };
+  const screen = await render(
+    <ConnectionProvider value={connection}>
+      <span data-testid="probe" className="text-on-place-fill" />
+      <NoteCard
+        note={{ ...note(anna.id), reactions: { "👍": [ben.id] } }}
+        roster={[anna, ben]}
+        you={ben}
+        phase="discuss"
+        isAdmin={false}
+        revealIndex={0}
+        presenterId={null}
+        unpresentedAuthorIds={null}
+        gifsEnabled={false}
+        onDropNote={() => {}}
+        onUngroup={() => {}}
+      />
+    </ConnectionProvider>,
+  );
+  const mine = screen.getByTestId("react-👍");
+  await expect.element(mine).toHaveAttribute("aria-pressed", "true");
+  expect(getComputedStyle(mine.element()).color).toBe(
+    getComputedStyle(screen.getByTestId("probe").element()).color,
+  );
+});
+
 test("a card the room has not been shown is marked as pending", async () => {
   const pending = await render(
     view({

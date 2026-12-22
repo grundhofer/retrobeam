@@ -776,9 +776,16 @@ export function NoteCard({
                     data-testid={`react-${emoji}`}
                     aria-pressed={unused ? undefined : reacted}
                     onClick={() => toggleReaction(emoji)}
+                    // Inline: sebaro.css lets a button inherit its colour and
+                    // outranks the utility, so the number stood in ink on the fill.
+                    style={
+                      reacted
+                        ? { color: "var(--sb-color-on-place-fill)" }
+                        : undefined
+                    }
                     className={`rounded-control px-2 py-1 tabular-nums [font:var(--sb-type-caption)] ${
                       reacted
-                        ? "bg-place-fill text-on-place-fill"
+                        ? "bg-place-fill"
                         : unused
                           ? "opacity-40 grayscale hover:opacity-100 hover:grayscale-0"
                           : "bg-control-fill text-text"
