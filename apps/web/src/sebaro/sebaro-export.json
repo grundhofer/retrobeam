@@ -41,7 +41,7 @@
     "share-images"
   ],
   "sebaroDesign": {
-    "commit": "301bf0275c7c7e40c4f5b5beaf2def171d9e8a83",
+    "commit": "2da984806331de825ad7a171f53bb3c3e59a864b",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -521,9 +521,9 @@
     {
       "path": "react/Feedback.tsx",
       "source": "systems/sebaro/react/Feedback.tsx",
-      "sourceSha256": "97591724d8ecfabdb6985bbe2eb1b15bc704e135a05a8b4b93a8d1aba0b15805",
-      "sha256": "97591724d8ecfabdb6985bbe2eb1b15bc704e135a05a8b4b93a8d1aba0b15805",
-      "bytes": 9980,
+      "sourceSha256": "a0d6c6a45f83c0d551719ec35085b7ce424550317c19ebea4a40b55d05e3bd95",
+      "sha256": "a0d6c6a45f83c0d551719ec35085b7ce424550317c19ebea4a40b55d05e3bd95",
+      "bytes": 9951,
       "pack": "feedback"
     },
     {
