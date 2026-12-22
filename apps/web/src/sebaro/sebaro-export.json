@@ -2,7 +2,7 @@
   "$comment": "the record of this copy, generated — do not edit. Check that the folder is unchanged: node checks/verify-export.mjs --strict. Update it: node checks/update-copy.mjs (README.md, section Keep in sync)",
   "format": "1.0",
   "tool": "export_system.py 1.47.0",
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "system": {
     "slug": "sebaro",
     "name": "sebaro",
@@ -40,8 +40,15 @@
     "editor-codemirror",
     "share-images"
   ],
+  "release": {
+    "tag": "v5.0.0",
+    "asset": "sebaro-webapp.tar.gz",
+    "sha256": "4e54214ff2c1fa916c739df5c5acc9d4883774421d207e8f3a464d65f3e4be39",
+    "updater": "update-copy.mjs 2.1.0",
+    "from": "a local folder"
+  },
   "sebaroDesign": {
-    "commit": "81bb5bbb82577b540b2bfc73c180af14aece8caf",
+    "commit": "6f123c90b52ed35ca09ceef1c4204aa623436bac",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -742,9 +749,9 @@
     {
       "path": "CHANGES.md",
       "source": "systems/sebaro/CHANGES.md",
-      "sourceSha256": "b1923c9e33f67ca68a3ab603298c535a7195dc5fb5fcb9f77e3bb6d1a15e6c2a",
-      "sha256": "b1923c9e33f67ca68a3ab603298c535a7195dc5fb5fcb9f77e3bb6d1a15e6c2a",
-      "bytes": 139810
+      "sourceSha256": "f0bf67200f8836d73212e86aadd53557d3b3b42e4355b48082f3b3df2502d597",
+      "sha256": "f0bf67200f8836d73212e86aadd53557d3b3b42e4355b48082f3b3df2502d597",
+      "bytes": 143778
     },
     {
       "path": "LICENSE.md",
@@ -826,21 +833,21 @@
   ],
   "cssSizes": {
     "$comment": "bytes per file for a CSS budget: as shipped and minified (comments and white space removed, nothing rewritten; a bundler's minifier gets a little less), each also gzip'ed; written when the copy is written; --verify compares the bytes, not the gzip figures (the machine's)",
-    "gzip": "gzip level 9, mtime 0, zlib 1.2.12",
+    "gzip": "gzip level 9, mtime 0, zlib 1.3.1-e00f703",
     "files": [
       {
         "path": "css/sebaro.css",
         "bytes": 344617,
-        "gzipBytes": 79022,
+        "gzipBytes": 78893,
         "minifiedBytes": 209491,
-        "minifiedGzipBytes": 29916
+        "minifiedGzipBytes": 29952
       },
       {
         "path": "tokens.css",
         "bytes": 46302,
-        "gzipBytes": 6571,
+        "gzipBytes": 6568,
         "minifiedBytes": 39441,
-        "minifiedGzipBytes": 4276
+        "minifiedGzipBytes": 4287
       }
     ]
   },
