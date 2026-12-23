@@ -95,6 +95,7 @@
         "sb-visually-hidden"
       ],
       "asked": [
+        "sb-app-frame__pane",
         "sb-bottom-block",
         "sb-bottom-nav__item",
         "sb-bottom-nav__label",
@@ -106,6 +107,7 @@
         "sb-icon-button",
         "sb-keys",
         "sb-menu__check",
+        "sb-progress__head",
         "sb-progress__step",
         "sb-segmented__face",
         "sb-segmented__option",
@@ -120,11 +122,11 @@
       ],
       "attributes": [
         "aria-current",
+        "aria-hidden",
         "class",
         "data-sb-fit",
         "data-sb-fit-legend",
         "data-sb-fit-ready",
-        "data-sb-long",
         "data-sb-state",
         "data-sb-truncate",
         "data-sb-y",
@@ -163,6 +165,7 @@
       "aria-checked",
       "aria-current",
       "aria-disabled",
+      "aria-hidden",
       "aria-invalid",
       "aria-pressed",
       "aria-selected"

@@ -11,6 +11,7 @@
         "sb-list-header--sticky"
       ],
       "attributes": [
+        "aria-hidden",
         "data-sb-state",
         "hidden"
       ],
