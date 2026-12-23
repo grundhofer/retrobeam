@@ -25,6 +25,7 @@
       ],
       "attributes": [
         "aria-busy",
+        "aria-hidden",
         "aria-invalid",
         "aria-pressed",
         "class",

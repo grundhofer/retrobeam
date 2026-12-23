@@ -1,7 +1,7 @@
 /* generated — do not edit.
  * sebaroDesign token contract 2.1 · draft "sebaro" · palette "sebaro"
  * source: systems/sebaro/tokens/tokens.json (sha256 c1207b7c5c9d5e7d)
- *         palettes/sebaro.json (sha256 07a1472fdf0e9b1e)
+ *         palettes/sebaro.json (sha256 6ccd1107829f6f39)
  * builder: tools/build_tokens.py 2.2.0 · spec: shared/TOKEN-CONTRACT.md
  */
 
@@ -397,15 +397,15 @@
     --sb-color-outline-hidden: #00000000;
     --sb-color-hover-fill: #232C57;
     --sb-color-pressed-fill: #2A3466;
-    --sb-color-light-calm-core: #5C7DFF99;
-    --sb-color-light-calm-halo: #2B4CE666;
-    --sb-color-light-calm-reach: #1F3FC466;
-    --sb-color-light-ready-core: #9DBBFFB3;
-    --sb-color-light-ready-halo: #3E63FFB3;
-    --sb-color-light-ready-reach: #1E3DC8D9;
-    --sb-color-light-done-core: #B7CDFFCC;
-    --sb-color-light-done-halo: #4A6DFFCC;
-    --sb-color-light-done-reach: #2142D2F2;
+    --sb-color-light-calm-core: #4F78FF38;
+    --sb-color-light-calm-halo: #3E63FF2E;
+    --sb-color-light-calm-reach: #1F3FC433;
+    --sb-color-light-ready-core: #4F78FF5C;
+    --sb-color-light-ready-halo: #3E63FF4D;
+    --sb-color-light-ready-reach: #1E3DC866;
+    --sb-color-light-done-core: #6B8FFF80;
+    --sb-color-light-done-halo: #4A6DFF73;
+    --sb-color-light-done-reach: #2142D280;
     --sb-dataviz-categorical-1: #F8F8F8;
     --sb-dataviz-categorical-2: #FCC959;
     --sb-dataviz-categorical-3: #5ADDC7;
@@ -613,15 +613,15 @@
   --sb-color-outline-hidden: #00000000;
   --sb-color-hover-fill: #232C57;
   --sb-color-pressed-fill: #2A3466;
-  --sb-color-light-calm-core: #5C7DFF99;
-  --sb-color-light-calm-halo: #2B4CE666;
-  --sb-color-light-calm-reach: #1F3FC466;
-  --sb-color-light-ready-core: #9DBBFFB3;
-  --sb-color-light-ready-halo: #3E63FFB3;
-  --sb-color-light-ready-reach: #1E3DC8D9;
-  --sb-color-light-done-core: #B7CDFFCC;
-  --sb-color-light-done-halo: #4A6DFFCC;
-  --sb-color-light-done-reach: #2142D2F2;
+  --sb-color-light-calm-core: #4F78FF38;
+  --sb-color-light-calm-halo: #3E63FF2E;
+  --sb-color-light-calm-reach: #1F3FC433;
+  --sb-color-light-ready-core: #4F78FF5C;
+  --sb-color-light-ready-halo: #3E63FF4D;
+  --sb-color-light-ready-reach: #1E3DC866;
+  --sb-color-light-done-core: #6B8FFF80;
+  --sb-color-light-done-halo: #4A6DFF73;
+  --sb-color-light-done-reach: #2142D280;
   --sb-dataviz-categorical-1: #F8F8F8;
   --sb-dataviz-categorical-2: #FCC959;
   --sb-dataviz-categorical-3: #5ADDC7;
