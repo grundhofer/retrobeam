@@ -3,12 +3,9 @@
 
 // A ratchet on Tailwind's default design vocabulary in apps/web.
 //
-// The UI is moving onto the sebaro design system (docs/sebaro-umbau.md §4.2,
-// gate G7). sebaro's tokens.tailwind.css clears Tailwind's default palette,
-// radii, shadows, type scale and breakpoints, so every class below silently
-// stops existing on the day that file is imported: no build error, just an
-// unstyled element. Until then the count per file may only fall — a view that
-// has been moved over reaches zero, and nothing new adds to the pile.
+// sebaro's tokens.tailwind.css clears Tailwind's default palette, radii,
+// shadows, type scale and breakpoints, so every class below is no build error,
+// just an unstyled element. The count per file may only fall, and it is zero.
 //
 // The patterns are bound to class tokens (nothing glued on either side), so
 // `rounded-full`, `whitespace-nowrap` or the word "required" never count.
@@ -67,7 +64,7 @@ export const RULES = [
   ["easing", new RegExp(`${B}${V}ease-(?:in|out|in-out)${E}`, "g")],
   ["dark-variant", new RegExp(`${B}dark:`, "g")],
   ["motion-variant", new RegExp(`${B}motion-(?:reduce|safe):`, "g")],
-  // The app's own accent: with the token bridge it would turn cobalt silently.
+  // The one blue comes through sebaro's roles, not by hand.
   [
     "accent",
     new RegExp(
@@ -155,7 +152,7 @@ function main(args) {
   }
   if (over.length > 0) {
     console.error(
-      `tw-defaults: Tailwind default classes grew (docs/sebaro-umbau.md §4.2, G7):\n` +
+      `tw-defaults: Tailwind default classes grew:\n` +
         `${over.join("\n")}\n\nRun with --list to see each hit. Use sebaro's ` +
         `roles instead, or keep the count where it was.`,
     );

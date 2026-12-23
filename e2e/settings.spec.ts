@@ -59,7 +59,7 @@ test("the settings view keeps the room connected and applies a switch at once", 
   await expect(anna.getByTestId("phase-next")).toBeVisible();
 
   // A participant's settings view has the device's own settings (language,
-  // tone, motion, the timer sound), not the board's switches. Waited for: a count of 0 right
+  // theme, light, side, motion, the timer sound), not the board's switches. Waited for: a count of 0 right
   // after the click could still be the board view.
   await ben.getByTestId("board-menu").click();
   await ben.getByTestId("menu-settings").click();
@@ -69,7 +69,7 @@ test("the settings view keeps the room connected and applies a switch at once", 
   await expect(ben.getByRole("radio", { name: "Deutsch" })).toBeVisible();
   await expect(ben.getByTestId("motion-toggle")).toBeVisible();
   await expect(ben.getByTestId("timer-sound-toggle")).toBeVisible();
-  await expect(ben.getByRole("switch")).toHaveCount(2);
+  await expect(ben.getByRole("switch")).toHaveCount(4);
 
   await benContext.close();
   await annaContext.close();

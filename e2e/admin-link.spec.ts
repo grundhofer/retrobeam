@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext } from "./helpers.js";
 
 // The facilitator link, end to end: the board is created on one "device" and
 // run from another — a fresh browser context with nothing in its storage. One
@@ -77,7 +77,7 @@ test("the facilitator link carries the controls to another device", async ({
   await expect(cut.getByTestId("phase-next")).toHaveCount(0);
 
   // The controls on the room PC really work: it starts the retro for everyone.
-  await room.getByTestId("phase-next").click();
+  await moveOn(room);
   await expect(creator.getByTestId("phase-back")).toBeVisible();
 
   await Promise.all(

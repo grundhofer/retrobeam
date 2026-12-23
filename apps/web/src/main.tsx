@@ -20,12 +20,14 @@ import { LandingPage } from "./pages/LandingPage.js";
 import { NotFoundPage } from "./pages/NotFoundPage.js";
 import { PrivacyPage } from "./pages/PrivacyPage.js";
 
-// The old timer chime (on by default, removed 2026-11-05) stored its mute
-// under this key. A browser that still holds it has it removed once, so the
-// privacy notice, which no longer lists it, stays true. The sound that came
-// back on 2026-11-20 is opt-in under its own key (lib/timerSound.ts).
+// Keys of settings that are gone: the mute of the old timer chime (removed
+// 2026-11-05; the sound of 2026-11-20 is opt-in under its own key,
+// lib/timerSound.ts) and the tone „Warm“ (sebaro v5). A browser that still
+// holds one has it removed once, so the privacy notice, which no longer lists
+// it, stays true.
 try {
   localStorage.removeItem("retrobeam.sound");
+  localStorage.removeItem("sb-tone");
 } catch {
   // storage unavailable: nothing was stored either
 }

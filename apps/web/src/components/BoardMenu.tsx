@@ -16,7 +16,6 @@ import {
   setThemeChoice,
   THEME_CHOICES,
   useThemeChoice,
-  useTone,
 } from "../lib/appearance.js";
 import { useConnection } from "../lib/connection.js";
 import { loadAdminToken } from "../lib/session.js";
@@ -31,7 +30,7 @@ import { Menu, type MenuItem } from "./Menu.js";
 // sebaro's menu „Mehr“ (spec/02 §4.10) in the board's head, the one menu of
 // the app's head (round 7, owner 2026-11-15: one menu, not two): export for
 // everyone; for the facilitator the facilitator link, follow-up, duplicate
-// and template link; then for everyone „Hell oder Dunkel“, „Farbton“ and
+// and template link; then for everyone „Hell oder Dunkel“ and
 // „Sprache“ with their submenus and „Einstellungen“; and „Board löschen …“
 // last after a hairline. sebaro's recipe has only the four app rows
 // (spec/03 §6.6); the board's rows before them are RetroBeam's (sebaro gap
@@ -64,7 +63,6 @@ export function BoardMenu({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const theme = useThemeChoice();
-  const tone = useTone();
   const language = i18n.language.startsWith("de") ? "de" : "en";
   const { send } = useConnection();
   const [open, setOpen] = useState<Open>(null);
@@ -129,8 +127,8 @@ export function BoardMenu({
       onSelect: () => setOpen("templateLink"),
     });
   }
-  // The app's own rows (round 7, spec/03 §6.6): „Hell oder Dunkel“,
-  // „Farbton“ and „Sprache“, each a submenu of the same stored choice as the
+  // The app's own rows (round 7, spec/03 §6.6): „Hell oder Dunkel“
+  // and „Sprache“, each a submenu of the same stored choice as the
   // settings view, then „Einstellungen“.
   items.push(
     {
@@ -144,20 +142,6 @@ export function BoardMenu({
         checked: theme === choice,
         testId: `menu-theme-${choice}`,
         onSelect: () => setThemeChoice(choice),
-      })),
-    },
-    {
-      key: "tone",
-      label: t("settings.tone"),
-      testId: "menu-tone",
-      // sb-tone.js applies and stores the tone on the click.
-      submenu: (["cool", "warm"] as const).map((choice) => ({
-        key: choice,
-        label: t(`settings.toneName.${choice}`),
-        checked: tone === choice,
-        testId: `menu-tone-${choice}`,
-        data: { "data-sb-tone-item": choice },
-        onSelect: () => undefined,
       })),
     },
     {

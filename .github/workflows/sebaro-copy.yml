@@ -2,7 +2,7 @@
 # apps/web/src/sebaro? The copy's own question exits 1 when there is (its
 # README, „In the product's CI“; CHANGES.md v2.0.0). It is not a step of
 # ci.yml: there it would turn every pull request red on the day of a sebaro
-# release, whatever the pull request changed (docs/sebaro-luecken.md Nr. 58),
+# release, whatever the pull request changed,
 # and a scheduled run of ci.yml would also run the whole verify job and share
 # its concurrency group with the pushes to main. A red run here means: update
 # the copy with `node apps/web/src/sebaro/checks/update-copy.mjs`, as a commit

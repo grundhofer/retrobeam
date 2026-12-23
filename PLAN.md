@@ -6,15 +6,15 @@ Created 2026-07-17 from a multi-agent research pass (11 competitor deep-dives, C
 
 ## The plan
 
-| Doc                                                           | Contents                                                                                                                                                                                   |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [01-product-spec.md](docs/01-product-spec.md)                 | Vision & positioning, roles, the 7-phase session flow, templates, privacy model, voting, pickers, appreciation wall, GIFs/emoji, exports, UX principles, MVP cut lines                     |
-| [02-architecture.md](docs/02-architecture.md)                 | Stack decision (React 19 + Vite 7 + Workers/Durable Objects), system design, realtime protocol, data model, free-tier survival rules, security, 4-layer testing strategy, risks            |
-| [03-competitive-analysis.md](docs/03-competitive-analysis.md) | Market read, feature matrix across 11 tools, table stakes, differentiators, deliberate skips, per-competitor profiles                                                                      |
-| [04-roadmap.md](docs/04-roadmap.md)                           | M0 walking skeleton → M4 launch, then v1.x / v2 / later                                                                                                                                    |
-| [05-privacy-gdpr.md](docs/05-privacy-gdpr.md)                 | GDPR + §87 BetrVG works-council playbook, data inventory, sub-processors, rollout checklist                                                                                                |
-| [06-legal.md](docs/06-legal.md)                               | AGPL-3.0 decision & monetisation model, CLA rationale, dependency-licence policy, trademark findings and filing plan, pre-launch legal checklist                                           |
-| [sebaro-umbau.md](docs/sebaro-umbau.md)                       | Plan (in German) for moving the UI onto the sebaro design system: start conditions, owner answers (§2.4), stages and gates; gaps for sebaro in [sebaro-luecken.md](docs/sebaro-luecken.md) |
+| Doc                                                           | Contents                                                                                                                                                                        |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01-product-spec.md](docs/01-product-spec.md)                 | Vision & positioning, roles, the 7-phase session flow, templates, privacy model, voting, pickers, appreciation wall, GIFs/emoji, exports, UX principles, MVP cut lines          |
+| [02-architecture.md](docs/02-architecture.md)                 | Stack decision (React 19 + Vite 7 + Workers/Durable Objects), system design, realtime protocol, data model, free-tier survival rules, security, 4-layer testing strategy, risks |
+| [03-competitive-analysis.md](docs/03-competitive-analysis.md) | Market read, feature matrix across 11 tools, table stakes, differentiators, deliberate skips, per-competitor profiles                                                           |
+| [04-roadmap.md](docs/04-roadmap.md)                           | M0 walking skeleton → M4 launch, then v1.x / v2 / later                                                                                                                         |
+| [05-privacy-gdpr.md](docs/05-privacy-gdpr.md)                 | GDPR + §87 BetrVG works-council playbook, data inventory, sub-processors, rollout checklist                                                                                     |
+| [06-legal.md](docs/06-legal.md)                               | AGPL-3.0 decision & monetisation model, CLA rationale, dependency-licence policy, trademark findings and filing plan, pre-launch legal checklist                                |
+| [sebaro.md](docs/sebaro.md)                                   | How RetroBeam applies the sebaro design system, version 5 (in German): the copy and its commands, what the views do, the owner's deviations                                     |
 
 ## Decisions locked (2026-07-17)
 
@@ -22,7 +22,7 @@ Created 2026-07-17 from a multi-agent research pass (11 competitor deep-dives, C
 2. **Privacy:** EU-jurisdiction Durable Objects; boards auto-delete after 90 days; per-board anonymity toggle (default off).
 3. **Language:** German + English i18n from day one.
 4. **Stack:** judge-panel winner — pnpm monorepo · React 19 + Vite 7 + `@cloudflare/vite-plugin` · zustand · Tailwind 4 + shadcn/ui · motion · partysocket · Hono + one SQLite-backed `BoardRoom` DO per board (WebSocket Hibernation API, DO alarms) · zod protocol + pure domain core in `packages/shared` · Vitest 4 (+ pool-workers) + Playwright.
-   Later: the UI moved onto the sebaro design system (2026-11, [docs/sebaro-umbau.md](docs/sebaro-umbau.md)) — Tailwind 4 through sebaro's token bridge, sebaro's own parts and scripts; shadcn/ui and motion were never adopted.
+   Later: the UI moved onto the sebaro design system (2026-11, [docs/sebaro.md](docs/sebaro.md)) — Tailwind 4 through sebaro's token bridge, sebaro's own parts and scripts; shadcn/ui and motion were never adopted.
 5. **GIFs:** KLIPY via Worker proxy (Tenor API is dead as of 2026-06-30; GIPHY's free production tier no longer exists).
 6. **Realtime model:** server-authoritative with optimistic ops (Figma model), no CRDT; write-phase privacy enforced server-side by payload omission.
 7. **Presence:** roster + ghost cards ("Anna is writing in _Went well_"); canvas cursors are optional, capped at 1 Hz, and protected by an account-wide daily Free-tier budget.

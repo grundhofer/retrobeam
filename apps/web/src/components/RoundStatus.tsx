@@ -11,15 +11,13 @@ export interface RoundStatusProps {
   roster: Participant[];
   readyIds: string[];
   you: Participant;
-  isAdmin: boolean;
-  /** the action zone's slot: a member's „Ich bin fertig“ is the view's one
-   *  primary action there (ReadyToggle); null for the facilitator */
+  /** the action zone's slot where „Ich bin fertig“ is the view's one main
+   *  action (ReadyToggle), else null */
   actionSlot?: HTMLElement | null;
 }
 
 // The round's status above the board, in the phases that wait for everyone
-// (owner, 2026-11-08, sketch B2a): how far the room is, as words and a bar,
-// and the people still open BY NAME — the one thing anyone can act on, and
+// (owner, 2026-11-08, sketch B2a): the people still open BY NAME — the one thing anyone can act on, and
 // the thing initials could not say (two people with the same letter, or the
 // one who forgot to press). The finished ones are counted; the whole list is
 // one key away. It replaces the side rail there, which read as a fourth
@@ -28,7 +26,6 @@ export function RoundStatus({
   roster,
   readyIds,
   you,
-  isAdmin,
   actionSlot = null,
 }: RoundStatusProps) {
   const { t } = useTranslation();
@@ -36,7 +33,6 @@ export function RoundStatus({
   const titleId = useId();
   const listId = useId();
   const online = roster.filter((p) => p.online);
-  const done = online.filter((p) => readyIds.includes(p.id));
   const open = online.filter((p) => !readyIds.includes(p.id));
   const youReady = readyIds.includes(you.id);
   const nameOf = (p: Participant) =>
@@ -46,36 +42,16 @@ export function RoundStatus({
     <section
       aria-labelledby={titleId}
       data-testid="round-status"
-      className="mb-4 flex flex-col gap-3 border-b border-border pb-4"
+      className="mb-4 flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {/* A label, not an h2: sebaro's unlayered h2 rule would make it a
             headline, and the round is status beside the board, not a part
-            of its content. */}
-        <p
-          id={titleId}
-          className="text-caption [font-weight:var(--sb-type-title-weight)] text-text-muted"
-        >
+            of its content. How many are done stands with the Spur beside the
+            main action (RoundSpur). */}
+        <p id={titleId} className="sb-visually-hidden">
           {t("round.title")}
         </p>
-        {/* The progress in sebaro's state voice: the words carry it, the bar
-            repeats it for the eye. */}
-        <div className="sb-progress w-40">
-          <p
-            role="status"
-            data-testid="ready-count"
-            className="sb-status tabular-nums"
-          >
-            <span>
-              {t("ready.count", { ready: done.length, total: online.length })}
-            </span>
-          </p>
-          <progress
-            max={Math.max(online.length, 1)}
-            value={done.length}
-            aria-hidden="true"
-          />
-        </div>
         {open.length === 0 ? (
           <p
             data-testid="round-all-done"
@@ -109,7 +85,7 @@ export function RoundStatus({
         >
           {t("round.all", { count: online.length })}
         </button>
-        {isAdmin ? (
+        {actionSlot === null ? (
           <span className="ms-auto">
             <ReadyToggle
               youReady={youReady}

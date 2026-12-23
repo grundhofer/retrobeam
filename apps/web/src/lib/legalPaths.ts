@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The legal pages have one path per language (F18 in docs/sebaro-umbau.md):
+// The legal pages have one path per language:
 // the path decides the language, not the stored UI language. The routes in
 // main.tsx, the footer (the version in the reader's language) and a legal
 // page's language switch and hreflang (its counterpart) all read the pairs from

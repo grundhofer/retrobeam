@@ -47,7 +47,7 @@ import { InviteButton } from "../components/InviteButton.js";
 import { CheckinPanel } from "../components/CheckinPanel.js";
 import { DiscussBar } from "../components/DiscussBar.js";
 import { KudosWall } from "../components/KudosWall.js";
-import { RetroResults } from "../components/RetroResults.js";
+import { EXPORT_HINT_ID, RetroResults } from "../components/RetroResults.js";
 import { RotiPoll } from "../components/RotiPoll.js";
 import { LegalFooter } from "../components/LegalFooter.js";
 import { PhaseStepper } from "../components/PhaseStepper.js";
@@ -57,6 +57,7 @@ import {
   PresenceRail,
   PresentStatus,
 } from "../components/PresenceRail.js";
+import { RoundSpur } from "../components/RoundSpur.js";
 import { RoundStatus } from "../components/RoundStatus.js";
 import { Roster } from "../components/Roster.js";
 import { ShareLink } from "../components/ShareLink.js";
@@ -85,6 +86,7 @@ import {
 } from "../lib/timerSound.js";
 import { heldDuringDraw, useDrawInFlight } from "../lib/useDrawInFlight.js";
 import { useMissingField } from "../lib/useMissingField.js";
+import { roundProgress } from "../lib/roundProgress.js";
 import { useNarrow } from "../lib/useNarrow.js";
 import { useBoardStore } from "../store/boardStore.js";
 import tile from "../../../../sebaro-product/sign/tile.svg?raw";
@@ -625,6 +627,22 @@ function Room({
       (!shownPicker.revealedAll && !rotationExhausted(shownPicker)),
   );
   const narrow = useNarrow();
+  // How far the room is: the view's one Spur and the light at „Weiter: …“.
+  const progress = roundProgress({
+    phase: state.phase,
+    roster: state.roster,
+    readyIds: state.readyIds,
+    picker: shownPicker,
+    anonymous,
+  });
+  // On a phone a member's one main action while writing is „Notiz schreiben“
+  // (BoardColumns), and „Ich bin fertig“ stands in the round's row. The canvas
+  // has its own key for a note, so there „Ich bin fertig“ stays.
+  const composeSlot =
+    !isAdmin && narrow && state.phase === "write" && surface === "columns"
+      ? actionSlot
+      : null;
+  const readySlot = isAdmin || composeSlot !== null ? null : actionSlot;
   // sebaro's pointers (RB-5) are aria-hidden; the action zone says how many
   // others are on the canvas: „2 Personen sind auf der Fläche.“ Counted as
   // BoardCanvas draws them.
@@ -746,20 +764,19 @@ function Room({
       <div
         data-board-root
         data-sb-view="board"
-        className="sb-view sb-view--wide min-h-dvh overflow-x-clip"
+        className="sb-view sb-view--wide overflow-x-clip"
+        // inline, as sebaro's own height has no layer
+        style={{ minBlockSize: "100dvh" }}
       >
         {/* sebaro's web app without a window, round 7 (spec/03 §6.6,
             D143 (7)): one head with the tile and the name back to the
             start, the board's title, the people, „Einladen“ as a text
             action and „Mehr“, which holds the board's actions, „Hell oder
-            Dunkel“, „Farbton“, „Sprache“ and „Einstellungen“. No navigation
+            Dunkel“, „Sprache“ and „Einstellungen“. No navigation
             words and no theme button. The settings view is a child route,
             so this same Room — and its socket — renders it; there the
             board's title is no heading, „Einstellungen“ is. */}
-        <header
-          data-sb-web-app-head
-          className="sb-cluster border-b border-border px-gutter py-3"
-        >
+        <header data-sb-web-app-head className="sb-cluster px-gutter py-3">
           {/* The title follows the name; the lockup's own margin (a
               website header's) would push it to the far end. */}
           <Link to="/" className="sb-lockup" style={{ marginInlineEnd: 0 }}>
@@ -810,7 +827,7 @@ function Room({
           </div>
         </header>
         {inSettings ? null : (
-          <div className="flex flex-col gap-4 border-b border-border px-gutter py-4">
+          <div className="flex flex-col gap-4 px-gutter py-2">
             {/* On every screen, in every phase: anonymity only earns trust
                 if the room can see it is on — a latecomer never passes the
                 lobby that explains it. The tag names it, the sentence
@@ -830,11 +847,8 @@ function Room({
               phasePlan={phasePlan}
               isAdmin={isAdmin}
               actionSlot={actionSlot}
-              timeLeft={
-                timerActive ? (
-                  <TimeLeft timer={state.timer} form="line" />
-                ) : null
-              }
+              progress={progress}
+              youId={you.id}
             />
           </div>
         )}
@@ -873,7 +887,7 @@ function Room({
         ) : (
           <>
             {!inLobby && state.phase !== "done" ? (
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-6 py-2 empty:hidden">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-gutter py-2 empty:hidden">
                 {/* The facilitator's session controls as one named group,
                 „Moderation“ (owner, 2026-11-07; sebaro's named tool row, like
                 the reader's „Leser“): the time box keys with the time's state
@@ -898,41 +912,22 @@ function Room({
                     </span>
                     <TimerPanel timer={state.timer} isAdmin />
                     <TimeState timer={state.timer} />
-                    {/* The phase's own session controls, after a hairline:
-                        the draw while presenting, the vote's set-up, the
+                    {/* The phase's own session controls: the draw while presenting, the vote's set-up, the
                         topic in discussion (owner, 2026-11-08). */}
                     {state.phase === "present" && !anonymous ? (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className="self-stretch border-s border-border"
-                        />
-                        <PickerControls
-                          picker={state.picker}
-                          roster={state.roster}
-                          pickerStyle={pickerStyle}
-                          onOpenCards={() => setCardsOpen(true)}
-                        />
-                      </>
+                      <PickerControls
+                        picker={state.picker}
+                        roster={state.roster}
+                        pickerStyle={pickerStyle}
+                        onOpenCards={() => setCardsOpen(true)}
+                      />
                     ) : null}
                     {state.phase === "vote" && config ? (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className="self-stretch border-s border-border"
-                        />
-                        <VoteSettings config={config} />
-                      </>
+                      <VoteSettings config={config} />
                     ) : null}
                     {(state.phase === "present" && !anonymous) ||
                     state.phase === "discuss" ? (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className="self-stretch border-s border-border"
-                        />
-                        <FocusToggle focusMode={focusMode} isAdmin />
-                      </>
+                      <FocusToggle focusMode={focusMode} isAdmin />
                     ) : null}
                     {state.phase === "discuss" ? (
                       <DiscussBar
@@ -973,7 +968,7 @@ function Room({
             beside them, or the lobby, check-in, close and results that take
             their place. The phase strip's controls (timer, votes left, ready)
             sit right before it. */}
-            <main id={MAIN_ID} className="flex-1 px-6 py-6">
+            <main id={MAIN_ID} className="flex-1 px-gutter py-4">
               {inLobby ? (
                 <div
                   data-testid="lobby"
@@ -1040,8 +1035,7 @@ function Room({
                     roster={state.roster}
                     readyIds={state.readyIds}
                     you={you}
-                    isAdmin={isAdmin}
-                    actionSlot={isAdmin ? null : actionSlot}
+                    actionSlot={readySlot}
                   />
                   <CheckinPanel
                     icebreakerId={state.icebreakerId}
@@ -1086,6 +1080,7 @@ function Room({
                   anonymous={anonymous}
                   voterNamesEnabled={config?.voterNamesEnabled ?? false}
                   gifsEnabled={gifsEnabled}
+                  actionSlot={actionSlot}
                 />
               ) : (
                 <>
@@ -1107,8 +1102,7 @@ function Room({
                       roster={state.roster}
                       readyIds={state.readyIds}
                       you={you}
-                      isAdmin={isAdmin}
-                      actionSlot={isAdmin ? null : actionSlot}
+                      actionSlot={readySlot}
                     />
                   ) : null}
                   <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -1183,6 +1177,7 @@ function Room({
                           }}
                           focusMode={focusMode}
                           gifsEnabled={gifsEnabled}
+                          composeSlot={composeSlot}
                         />
                       )}
                     </div>
@@ -1218,8 +1213,13 @@ function Room({
                 portal from PhaseStepper. */}
             <ActionZone
               slotRef={setActionSlot}
+              spur={
+                progress !== null ? <RoundSpur progress={progress} /> : null
+              }
               status={
-                hasStatus || pointerCount > 0 ? (
+                state.phase === "done" ? (
+                  <span id={EXPORT_HINT_ID}>{t("done.exportPdfHint")}</span>
+                ) : hasStatus || pointerCount > 0 ? (
                   <>
                     <PhaseGuide
                       phase={state.phase}
@@ -1227,9 +1227,7 @@ function Room({
                       anonymous={anonymous}
                       situation={guideSituation}
                     />{" "}
-                    {isAdmin ? null : (
-                      <TimeLeft timer={state.timer} form="sentence" />
-                    )}
+                    {isAdmin ? null : <TimeLeft timer={state.timer} />}
                     {pointerCount > 0 ? (
                       <>
                         {" "}

@@ -67,7 +67,7 @@ House rules:
   texts and the site root from there (`apps/web/sebaro-files.json`) instead of copies. `REUSE.toml`
   states their licences (MIT, OFL-1.1, and all rights reserved for the marks); `og.png` carries its
   own `.license`. The copy is kept current with its updater, the product's files with its kit; the
-  commands stand at the top of [docs/sebaro-umbau.md](docs/sebaro-umbau.md).
+  commands stand in [docs/sebaro.md](docs/sebaro.md).
 - **Both languages.** User-facing strings go through i18n with German and English.
 - **No new third-party network calls** without discussion. EU data residency and the no-tracking
   promise are product requirements, not preferences.

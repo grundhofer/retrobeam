@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from "@playwright/test";
-import { newContext } from "./helpers";
+import { moveOn, newContext } from "./helpers";
 
-// The steps carry their names from 1024 px (owner, 2026-11-07), against
-// sebaro's long form from five steps (D131), which sb-fit.js applies again on
-// every resize and theme change. Under 1024 px the long form stands, and its
-// line names the step under the step itself.
+// Eight phases start as numbers with „Phase 2 von 7 · Schreiben“ under them;
+// sebaro's sb-fit.js shows the words once each stands whole on one line, and
+// looks again on every resize and theme change.
 test("the step names hold through a resize and a theme change", async ({
   browser,
 }) => {
@@ -24,37 +23,31 @@ test("the step names hold through a resize and a theme change", async ({
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await page.getByRole("textbox").fill("Anna");
   await page.getByRole("button", { name: /^(join|beitreten)$/i }).click();
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
 
   const steps = page.locator(".sb-progress__steps");
-  const line = page.getByTestId("phase-compact");
+  const line = page.getByTestId("phase-steps").locator(".sb-progress__now");
   const word = steps.locator(".sb-progress__word").nth(1);
-  await expect(steps).toHaveAttribute("data-sb-long", "");
+  // An ancestor's clip hides the word from people, not from toBeVisible.
+  const shown = async () => (await word.boundingBox())!.width > 8;
   await expect(line).toBeVisible();
+  await expect(line).toContainText(/Phase 2 (of|von) \d/);
+  await expect.poll(shown).toBe(false);
 
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(word).toBeVisible();
-  await expect(steps).not.toHaveAttribute("data-sb-long");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(shown).toBe(true);
   await expect(line).toBeHidden();
 
   // a resize at the same side and a theme change run sb-fit.js again
-  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.setViewportSize({ width: 1400, height: 900 });
   await page.getByTestId("board-menu").click();
   await page.getByTestId("menu-theme").click();
   await page.getByTestId("menu-theme-dark").click();
   await page.waitForTimeout(300);
-  await expect(word).toBeVisible();
-  await expect(steps).not.toHaveAttribute("data-sb-long");
+  await expect.poll(shown).toBe(true);
+  await expect(line).toBeHidden();
 
-  // under 1024 px the line stands under the current step (the second of
-  // seven: from that step on, start-aligned)
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 390, height: 900 });
   await expect(line).toBeVisible();
-  const stepBox = (await steps
-    .locator(".sb-progress__step")
-    .nth(1)
-    .boundingBox())!;
-  const textBox = (await line.locator("span > span").boundingBox())!;
-  expect(Math.abs(textBox.x - stepBox.x)).toBeLessThan(2);
   await context.close();
 });

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext, openComposer } from "./helpers.js";
 
 // M4 acceptance: the appreciation wall (kudos with anonymity), export, and
 // admin delete-now. Reduced motion for deterministic transitions.
@@ -26,7 +26,7 @@ test("kudos wall, export and delete-now", async ({ browser }) => {
 
   // Walk to the close phase (write → present → group → vote → discuss →
   // close).
-  for (let i = 0; i < 6; i++) await anna.getByTestId("phase-next").click();
+  for (let i = 0; i < 6; i++) await moveOn(anna);
   await expect(
     anna.getByRole("heading", { name: /appreciation|wertschätzung/i }),
   ).toBeVisible();
@@ -129,7 +129,7 @@ test("kudos wall, export and delete-now", async ({ browser }) => {
   // export dialog is modal; it is closed the way a person would.
   await anna.getByRole("button", { name: /^(close|schließen)$/i }).click();
   await expect(anna.getByTestId("export-dialog")).toBeHidden();
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(
     anna.getByText(/retro finished|retro abgeschlossen/i),
   ).toBeVisible();
@@ -168,17 +168,14 @@ test("GIF search degrades gracefully with no key configured", async ({
     .click();
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await join(page, "Solo");
-  await page.getByTestId("phase-next").click(); // write
+  await moveOn(page); // write
 
-  const columnId = await page
-    .getByTestId(/^composer-/)
-    .first()
-    .getAttribute("data-testid");
-  const suffix = columnId!.replace("composer-", "");
+  const composer = await openComposer(page);
+  const gif = page.getByTestId(/^composer-gif-/);
   // The GIF button only appears once the note has text.
-  await expect(page.getByTestId(`composer-gif-${suffix}`)).toHaveCount(0);
-  await page.getByTestId(`composer-${suffix}`).fill("Shipped it");
-  await page.getByTestId(`composer-gif-${suffix}`).click();
+  await expect(gif).toHaveCount(0);
+  await composer.fill("Shipped it");
+  await gif.click();
   await page.getByTestId("gif-search").fill("celebrate");
   await expect(page.getByText(/isn't set up|nicht eingerichtet/i)).toBeVisible({
     timeout: 10_000,

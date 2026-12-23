@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext, openComposer } from "./helpers.js";
 import { join } from "./visual-helpers.js";
 
 // The three control levels (sebaro D143 (7), D144 (6), round 7): at most one
@@ -150,17 +150,17 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
     [/discuss|diskutieren/i, "discuss"],
     [/close|abschluss/i, "close"],
   ] as const) {
-    await anna.getByTestId("phase-next").click();
-    await expect(anna.getByTestId("phase-compact")).toContainText(phase);
-    await expect(ben.getByTestId("phase-compact")).toContainText(phase);
+    await moveOn(anna);
+    await expect(currentPhase(anna)).toContainText(phase);
+    await expect(currentPhase(ben)).toContainText(phase);
     if (name === "write") {
       for (const [who, text] of [
         [anna, "Deploys are slow on Fridays"],
         [ben, "Keep the short stand-ups"],
       ] as const) {
-        const composer = who.getByPlaceholder(/write a note|notiz schreiben/i);
-        await composer.first().fill(text);
-        await composer.first().press("Enter");
+        const composer = await openComposer(who);
+        await composer.fill(text);
+        await composer.press("Enter");
         await expect(who.getByText(text)).toBeVisible();
       }
     }
@@ -168,7 +168,7 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
     found.push(...(await levels(ben, `${name} (member)`)));
     if (name === "write") {
       // A card's own controls: the arrange panel, the ⋯ menu, editing and
-      // the delete dialog.
+      // the message with „Rückgängig“.
       const card = anna
         .getByTestId("note-card")
         .filter({ hasText: "Deploys are slow on Fridays" });
@@ -191,10 +191,11 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
       await expect(card.locator("textarea")).toBeHidden();
       await card.getByTestId("note-menu").click();
       await anna.getByTestId("note-delete").click();
-      await expect(anna.getByTestId("note-delete-confirm")).toBeVisible();
-      found.push(...(await levels(anna, "card delete dialog")));
-      await anna.keyboard.press("Escape");
-      await expect(anna.getByTestId("note-delete-confirm")).toBeHidden();
+      const undo = anna.locator("#undo-toast button");
+      await expect(undo).toBeVisible();
+      found.push(...(await levels(anna, "card deleted, with its undo")));
+      await undo.click();
+      await expect(card).toBeVisible();
     }
     if (name === "present") {
       await anna.getByTestId("spin-button").click();
@@ -219,7 +220,7 @@ test("every view keeps one outlined action per area", async ({ browser }) => {
     }
   }
 
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByTestId("results-header")).toBeVisible();
   await expect(ben.getByTestId("results-header")).toBeVisible();
   found.push(...(await levels(anna, "results")));
@@ -242,7 +243,7 @@ test("the canvas keeps one outlined action per area", async ({ browser }) => {
     .click();
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await join(page, "Anna");
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await expect(page.getByTestId("canvas-viewport")).toBeVisible();
   // The canvas is drawn from 640 px on; under it the zones are columns.
   const found = await levels(page, "canvas", async (width) => {

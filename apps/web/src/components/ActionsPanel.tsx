@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   actionTextSchema,
@@ -10,8 +10,8 @@ import {
   type Participant,
 } from "@retrobeam/shared";
 import { useConnection } from "../lib/connection.js";
+import { ENTRY, useDelete } from "../lib/useDelete.js";
 import { useMissingField } from "../lib/useMissingField.js";
-import { Dialog } from "./Dialog.js";
 import { Icon } from "./Icon.js";
 
 export interface ActionsPanelProps {
@@ -31,6 +31,7 @@ export function ActionsPanel({
 }: ActionsPanelProps) {
   const { t } = useTranslation();
   const { mutate } = useConnection();
+  const remove = useDelete();
   const [text, setText] = useState("");
   const [ownerId, setOwnerId] = useState<string>(you.id);
   // "Add" stays pressable on an empty field and says at the field what is
@@ -86,18 +87,11 @@ export function ActionsPanel({
     );
   }
 
-  function remove(action: Action) {
-    mutate(
-      { type: "action.delete", opId: generateHexId(), actionId: action.id },
-      { type: "action.deleted", seq: 0, actionId: action.id },
-    );
-  }
-
   // sebaro (plan stage 5f): a section of the side column, the form with
   // labelled fields — the item's words, „Verantwortlich (optional)“ with
   // „Keine“ — and „Hinzufügen“ never locked, saying at the field what is
   // missing; the items as list rows with their check, the owner by name
-  // only (F6), and removing with a confirmation.
+  // only (F6), and deleting at once with „Rückgängig“.
   return (
     <aside
       data-testid="actions-panel"
@@ -182,7 +176,8 @@ export function ActionsPanel({
       {actions.length === 0 ? (
         <p className="sb-field__help">{t("action.empty")}</p>
       ) : (
-        <ul className="sb-list">
+        // on the panel's own edge, as its form; inline, sebaro has no layer
+        <ul className="sb-list" style={{ marginInline: 0 }}>
           {actions.map((action) => {
             const owner =
               action.ownerId === null
@@ -193,6 +188,7 @@ export function ActionsPanel({
               <li
                 key={action.id}
                 data-testid="action-item"
+                {...{ [ENTRY]: action.id }}
                 className={
                   done ? "sb-list-row sb-list-row--done" : "sb-list-row"
                 }
@@ -242,10 +238,14 @@ export function ActionsPanel({
                 </div>
                 {!readOnly ? (
                   <span className="sb-list-row__trail">
-                    <DeleteAction
-                      onConfirm={() => remove(action)}
-                      text={action.text}
-                    />
+                    <button
+                      type="button"
+                      aria-label={t("action.delete")}
+                      onClick={() => remove("action", action.id)}
+                      className="sb-icon-button"
+                    >
+                      <Icon name="trash" />
+                    </button>
                   </span>
                 ) : null}
               </li>
@@ -254,66 +254,5 @@ export function ActionsPanel({
         </ul>
       )}
     </aside>
-  );
-}
-
-// Removing an action item asks first, in sebaro's confirmation dialog: it is
-// gone for everyone and cannot be brought back.
-function DeleteAction({
-  onConfirm,
-  text,
-}: {
-  onConfirm: () => void;
-  text: string;
-}) {
-  const { t } = useTranslation();
-  const [asking, setAsking] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  return (
-    <>
-      <button
-        ref={trigger}
-        type="button"
-        aria-label={t("action.delete")}
-        aria-haspopup="dialog"
-        onClick={() => setAsking(true)}
-        className="sb-icon-button"
-      >
-        <Icon name="trash" />
-      </button>
-      <Dialog
-        open={asking}
-        onClose={() => setAsking(false)}
-        title={t("action.deleteTitle")}
-        returnTo={trigger}
-        actions={
-          <>
-            <button
-              type="button"
-              autoFocus
-              onClick={() => setAsking(false)}
-              data-sb-dialog-cancel
-              className="sb-secondary-action"
-            >
-              {t("note.cancel")}
-            </button>
-            <button
-              type="button"
-              data-testid="action-delete-confirm"
-              onClick={() => {
-                setAsking(false);
-                onConfirm();
-              }}
-              className="sb-danger-action sb-danger-action--outlined"
-            >
-              <Icon name="trash" size={20} />
-              {t("menu.deleteConfirm")}
-            </button>
-          </>
-        }
-      >
-        <p className="sb-dialog__text">{t("action.deleteText", { text })}</p>
-      </Dialog>
-    </>
   );
 }

@@ -146,8 +146,8 @@ const resources = {
         close: "Close",
       },
       phase: {
-        stepper: "Retro phases",
-        stepOf: "Step {{current}} of {{total}}",
+        stepOf: "Phase {{current}} of {{total}}",
+        doneWord: "done:",
         lobby: "Lobby",
         checkin: "Check-in",
         write: "Write",
@@ -159,9 +159,6 @@ const resources = {
         done: "Done",
         next: "Next",
         startRetro: "Start retro",
-        finishTitle: "Finish the retro?",
-        finishText:
-          "The board then becomes read-only: nobody can write cards or vote any more. Everything stays readable and can be exported.",
         finish: "Finish retro",
       },
       phasePlan: {
@@ -216,7 +213,17 @@ const resources = {
       },
       ready: {
         imDone: "I'm done",
-        count: "{{ready}} of {{total}} done",
+        count: "{{done}} of {{total}} done",
+      },
+      continue: {
+        title: "Continue anyway?",
+        ready_one: "{{names}} isn't done yet.",
+        ready_other: "{{names}} aren't done yet.",
+        presented_one: "{{names}} hasn't presented yet.",
+        presented_other: "{{names}} haven't presented yet.",
+        more: "{{count}} others",
+        wait: "Keep waiting",
+        anyway: "Continue anyway",
       },
       timer: {
         moderation: "Facilitation",
@@ -226,11 +233,6 @@ const resources = {
         stop: "Stop",
         extend: "+1\u00a0min",
         minutes: "{{count}}\u00a0min",
-        line: {
-          left: "{{count}}\u00a0min left",
-          paused: "paused, {{count}}\u00a0min left",
-          up: "time's up",
-        },
         sentence: {
           left: "{{count}}\u00a0min left.",
           paused: "Time paused, {{count}}\u00a0min left.",
@@ -244,9 +246,9 @@ const resources = {
         add: "Add",
         edit: "Edit note",
         more: "More for this note",
-        deleteOpen: "Delete note …",
-        deleteTitle: "Delete the note?",
-        deleteText: "The note disappears for everyone. This can't be undone.",
+        write: "Write a note",
+        writeIn: "Write a note: {{column}}",
+        delete: "Delete note",
         save: "Save",
         cancel: "Cancel",
         ghostWriting: "{{name}} is writing …",
@@ -310,8 +312,8 @@ const resources = {
       },
       rail: {
         online: "{{count}} online",
-        teamCards_one: "{{count}}\u00a0card from the team",
-        teamCards_other: "{{count}}\u00a0cards from the team",
+        teamCards_one: "{{count}}\u00a0card from others, still hidden",
+        teamCards_other: "{{count}}\u00a0cards from others, still hidden",
         donePresenting: "Done presenting",
         doneCard: "Done",
         presented: "presented",
@@ -411,8 +413,6 @@ const resources = {
       action: {
         title: "Action items",
         label: "What are we going to do?",
-        deleteTitle: "Delete the action item?",
-        deleteText: "“{{text}}” disappears for everyone. This can't be undone.",
         textMissing: "Action item is missing.",
         add: "Add",
         owner: "Owner",
@@ -435,8 +435,6 @@ const resources = {
         someone: "someone",
         everyone: "Everyone",
         remove: "Remove kudo",
-        removeTitle: "Remove the kudo?",
-        removeText: "The card disappears for everyone. This can't be undone.",
         toName: "To {{name}}",
         kind: "Kind",
         emoji: "Insert emoji",
@@ -502,8 +500,12 @@ const resources = {
         rendering: "Rendering …",
         imageFailed: "The image could not be created. Try a smaller scope.",
         gifsEnabled: "Allow GIFs",
+        gifsEnabledHelp: "Everyone can add GIFs. They come from KLIPY.",
         cursorsEnabled: "Live cursors (1\u00a0update/s)",
+        cursorsHelp: "People see each other’s pointers on the free board.",
         voterNamesEnabled: "Show who voted (after the reveal)",
+        voterNamesHelp:
+          "Once the votes are revealed, each card shows the names.",
         voterNamesLocked: "Locked once voting has started.",
         voterNamesAnonymous: "Not available on an anonymous board.",
         cursorsAnonymous:
@@ -700,6 +702,14 @@ const resources = {
         body: "The board may be fine – the request to the server just didn't go through. Check your connection and try again.",
         retry: "Try again",
       },
+      undo: {
+        word: "Undo",
+        note: "Note deleted",
+        action: "Action item deleted",
+        kudo: "Kudo deleted",
+        many: "{{count}} entries deleted",
+        failed: "That could no longer be brought back.",
+      },
       reject: {
         title: "That didn't go through",
         PHASE_LOCKED: "That isn't available in this phase.",
@@ -788,8 +798,17 @@ const resources = {
       },
       settings: {
         title: "Settings",
-        tone: "Tone",
-        toneName: { cool: "Cool", warm: "Warm" },
+        groupYou: "For you",
+        groupBoard: "For this board",
+        groupData: "Data",
+        dataDevice:
+          "The settings under “For you” stay on this device, as do your name and your key to this board.",
+        dataBoard:
+          "Notes, votes and names are on the board: at Cloudflare, stored in the EU.",
+        light: "Light at the main button",
+        lightHelp: "The light shows when it can go on. The words say the same.",
+        leftHand: "Main button on the left",
+        leftHandHelp: "For the left hand: the main button stands on the left.",
         themeSystem: "Like the system",
         themeLight: "Light",
         themeDark: "Dark",
@@ -1085,8 +1104,8 @@ const resources = {
         close: "Schließen",
       },
       phase: {
-        stepper: "Retro-Phasen",
-        stepOf: "Schritt {{current}} von {{total}}",
+        stepOf: "Phase {{current}} von {{total}}",
+        doneWord: "erledigt:",
         lobby: "Lobby",
         checkin: "Check-in",
         write: "Schreiben",
@@ -1098,9 +1117,6 @@ const resources = {
         done: "Fertig",
         next: "Weiter",
         startRetro: "Retro starten",
-        finishTitle: "Retro beenden?",
-        finishText:
-          "Danach ist das Board schreibgeschützt: Niemand kann mehr Karten schreiben oder abstimmen. Alles bleibt lesbar und lässt sich exportieren.",
         finish: "Retro beenden",
       },
       phasePlan: {
@@ -1156,7 +1172,17 @@ const resources = {
       },
       ready: {
         imDone: "Ich bin fertig",
-        count: "{{ready}} von {{total}} fertig",
+        count: "{{done}} von {{total}} fertig",
+      },
+      continue: {
+        title: "Trotzdem weiter?",
+        ready_one: "{{names}} ist noch nicht fertig.",
+        ready_other: "{{names}} sind noch nicht fertig.",
+        presented_one: "{{names}} war noch nicht dran.",
+        presented_other: "{{names}} waren noch nicht dran.",
+        more: "{{count}} weitere",
+        wait: "Noch warten",
+        anyway: "Trotzdem weiter",
       },
       timer: {
         moderation: "Moderation",
@@ -1166,11 +1192,6 @@ const resources = {
         stop: "Stopp",
         extend: "+1\u00a0Min.",
         minutes: "{{count}}\u00a0Min.",
-        line: {
-          left: "noch {{count}}\u00a0Min.",
-          paused: "angehalten, noch {{count}}\u00a0Min.",
-          up: "Zeit um",
-        },
         sentence: {
           left: "Noch {{count}}\u00a0Min.",
           paused: "Zeit angehalten, noch {{count}}\u00a0Min.",
@@ -1184,10 +1205,9 @@ const resources = {
         add: "Hinzufügen",
         edit: "Notiz bearbeiten",
         more: "Mehr zu dieser Notiz",
-        deleteOpen: "Notiz löschen …",
-        deleteTitle: "Notiz löschen?",
-        deleteText:
-          "Die Notiz verschwindet für alle. Das lässt sich nicht rückgängig machen.",
+        write: "Notiz schreiben",
+        writeIn: "Notiz schreiben: {{column}}",
+        delete: "Notiz löschen",
         save: "Sichern",
         cancel: "Abbrechen",
         ghostWriting: "{{name}} schreibt …",
@@ -1251,8 +1271,8 @@ const resources = {
       },
       rail: {
         online: "{{count}} online",
-        teamCards_one: "{{count}}\u00a0Karte vom Team",
-        teamCards_other: "{{count}}\u00a0Karten vom Team",
+        teamCards_one: "{{count}}\u00a0Karte von anderen, noch verdeckt",
+        teamCards_other: "{{count}}\u00a0Karten von anderen, noch verdeckt",
         donePresenting: "Fertig mit Vorstellen",
         doneCard: "Fertig",
         presented: "hat vorgestellt",
@@ -1353,9 +1373,6 @@ const resources = {
       action: {
         title: "Action Items",
         label: "Was nimmt sich das Team vor?",
-        deleteTitle: "Action Item löschen?",
-        deleteText:
-          "„{{text}}“ verschwindet für alle. Das lässt sich nicht rückgängig machen.",
         textMissing: "Action Item fehlt.",
         add: "Hinzufügen",
         owner: "Verantwortlich",
@@ -1379,9 +1396,6 @@ const resources = {
         someone: "jemanden",
         everyone: "Alle",
         remove: "Kudo löschen",
-        removeTitle: "Kudo löschen?",
-        removeText:
-          "Die Karte verschwindet für alle. Das lässt sich nicht rückgängig machen.",
         toName: "An {{name}}",
         kind: "Art",
         emoji: "Emoji einfügen",
@@ -1453,8 +1467,11 @@ const resources = {
         imageFailed:
           "Das Bild konnte nicht erstellt werden. Versuche einen kleineren Umfang.",
         gifsEnabled: "GIFs erlauben",
+        gifsEnabledHelp: "Alle dürfen GIFs einfügen. Sie kommen von KLIPY.",
         cursorsEnabled: "Live-Cursor (1\u00a0Aktualisierung/s)",
+        cursorsHelp: "Alle sehen auf dem freien Board die Zeiger der anderen.",
         voterNamesEnabled: "Zeigen, wer gestimmt hat (nach der Auflösung)",
+        voterNamesHelp: "Nach der Auflösung stehen die Namen an jeder Karte.",
         voterNamesLocked: "Ab Beginn der Abstimmung gesperrt.",
         voterNamesAnonymous: "Auf einem anonymen Board nicht verfügbar.",
         cursorsAnonymous:
@@ -1660,6 +1677,14 @@ const resources = {
         body: "Das Board ist vermutlich in Ordnung – nur die Anfrage an den Server kam nicht durch. Prüfe deine Verbindung und versuche es erneut.",
         retry: "Noch mal versuchen",
       },
+      undo: {
+        word: "Rückgängig",
+        note: "Notiz gelöscht",
+        action: "Action Item gelöscht",
+        kudo: "Kudo gelöscht",
+        many: "{{count}} Einträge gelöscht",
+        failed: "Das ließ sich nicht mehr zurückholen.",
+      },
       reject: {
         title: "Das hat nicht geklappt",
         PHASE_LOCKED: "Das geht in dieser Phase nicht.",
@@ -1747,8 +1772,19 @@ const resources = {
       },
       settings: {
         title: "Einstellungen",
-        tone: "Farbton",
-        toneName: { cool: "Kühl", warm: "Warm" },
+        groupYou: "Für dich",
+        groupBoard: "Für dieses Board",
+        groupData: "Daten",
+        dataDevice:
+          "Die Einstellungen unter „Für dich“ bleiben auf diesem Gerät, ebenso dein Name und dein Schlüssel zu diesem Board.",
+        dataBoard:
+          "Notizen, Stimmen und Namen liegen auf dem Board: bei Cloudflare, gespeichert in der EU.",
+        light: "Licht am Hauptknopf",
+        lightHelp:
+          "Das Licht zeigt, wann es weitergehen kann. Die Wörter sagen dasselbe.",
+        leftHand: "Hauptknopf links",
+        leftHandHelp:
+          "Für die linke Hand: Der Hauptknopf steht links statt rechts.",
         themeSystem: "Wie das System",
         themeLight: "Hell",
         themeDark: "Dunkel",

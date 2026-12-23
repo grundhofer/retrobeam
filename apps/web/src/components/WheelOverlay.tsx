@@ -221,7 +221,13 @@ function CardSelectionScene({
             aria-pressed={selected === index ? true : undefined}
             disabled={selected !== null}
             onClick={() => choose(index)}
-            className={`${CARD_FACE} hover:bg-hover-fill disabled:cursor-wait aria-pressed:outline-[3px] aria-pressed:outline-offset-2 aria-pressed:outline-(--sb-color-accent) aria-pressed:outline-solid`}
+            className={`${CARD_FACE} hover:bg-hover-fill disabled:cursor-wait aria-pressed:border-place-fill aria-pressed:bg-place-fill`}
+            // inline: sebaro.css outranks a colour utility on a button
+            style={
+              selected === index
+                ? { color: "var(--sb-color-on-place-fill)" }
+                : undefined
+            }
           >
             <Icon name="help" size={32} />
           </button>
@@ -445,7 +451,7 @@ function CardReveal({
                 style={{
                   backfaceVisibility: "hidden",
                   transform: "rotateY(180deg)",
-                  borderColor: "var(--sb-color-accent)",
+                  borderColor: "var(--sb-color-place-fill)",
                 }}
               >
                 <span
@@ -781,11 +787,11 @@ function Wheel({
 }
 
 const PEGS_MIN = 12;
-// The chosen wedge, once it stands: sebaro's accent as its edge, over its
+// The chosen wedge, once it stands: sebaro's place-fill as its edge, over its
 // own tone.
 const WINNER_EDGE = {
   fill: "none",
-  stroke: "var(--sb-color-accent)",
+  stroke: "var(--sb-color-place-fill)",
   strokeWidth: 4,
   strokeLinejoin: "round" as const,
 };
@@ -823,7 +829,7 @@ function SlotMachine({
       data-testid="slot-machine"
       data-standing={standing ? "true" : "false"}
       aria-hidden="true"
-      className="relative mx-auto flex w-fit gap-3 rounded-container border-2 border-text p-3"
+      className="relative mx-auto flex w-fit gap-3 rounded-container bg-surface-sunken p-3"
     >
       {Array.from({ length: SLOT_REELS }, (_, reelIndex) => (
         <Reel
@@ -837,12 +843,12 @@ function SlotMachine({
       {/* the win line across all reels, lit once the last reel stands */}
       <div
         className={`pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-control border-2 transition-[border-color,box-shadow] duration-(--sb-motion-duration-long) ${
-          standing ? "border-(--sb-color-accent)" : "border-border"
+          standing ? "border-(--sb-color-place-fill)" : "border-transparent"
         }`}
         style={{
           height: SLOT_CELL_PX,
           boxShadow: standing
-            ? "0 0 0 6px color-mix(in srgb, var(--sb-color-accent) 18%, transparent)"
+            ? "0 0 0 6px color-mix(in srgb, var(--sb-color-place-fill) 18%, transparent)"
             : "none",
         }}
       />
@@ -875,7 +881,7 @@ function Reel({
 
   return (
     <div
-      className="relative overflow-hidden rounded-control border border-border"
+      className="relative overflow-hidden rounded-control bg-bg"
       style={{ height: SLOT_CELL_PX * 3, width: SLOT_REEL_PX }}
     >
       <div

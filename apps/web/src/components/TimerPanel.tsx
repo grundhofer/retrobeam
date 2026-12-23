@@ -15,27 +15,20 @@ import { Icon } from "./Icon.js";
 // clock, so the board does not re-render every second; the words change at
 // most once a minute, so a status region holding them speaks at most once a
 // minute. Nothing for an idle timer.
-export function TimeLeft({
-  timer,
-  form,
-}: {
-  timer: Timer;
-  form: "line" | "sentence";
-}) {
+export function TimeLeft({ timer }: { timer: Timer }) {
   const { t } = useTranslation();
   const clockOffsetMs = useBoardStore((store) => store.clockOffsetMs);
   const now = useNow();
   const box = timeBox(timer, now + clockOffsetMs);
-  const key = `timer.${form}`;
   switch (box.kind) {
     case "idle":
       return null;
     case "running":
-      return <>{t(`${key}.left`, { count: box.minutes })}</>;
+      return <>{t("timer.sentence.left", { count: box.minutes })}</>;
     case "paused":
-      return <>{t(`${key}.paused`, { count: box.minutes })}</>;
+      return <>{t("timer.sentence.paused", { count: box.minutes })}</>;
     case "up":
-      return <>{t(`${key}.up`)}</>;
+      return <>{t("timer.sentence.up")}</>;
   }
 }
 
@@ -58,7 +51,7 @@ export function TimeState({ timer }: { timer: Timer }) {
     >
       <Icon name={icon} size={16} />
       <span>
-        <TimeLeft timer={timer} form="sentence" />
+        <TimeLeft timer={timer} />
       </span>
     </p>
   );

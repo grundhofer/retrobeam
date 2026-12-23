@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// A ratchet on copy that breaks sebaro's writing rules (docs/sebaro-umbau.md
-// §7.1, gate G11), for the German and the English UI strings in
+// A ratchet on copy that breaks sebaro's writing rules (TXT and
+// HAL), for the German and the English UI strings in
 // apps/web/src/i18n.ts and the German text of apps/web/index.html (its static
 // fallback and link-preview tags). Each language and rule has its own budget,
 // and a count may only fall; the copy fixes bring them to zero view by view.
@@ -66,7 +66,7 @@ export const RULES = {
     ["abbreviation", /\b(?:Max|ca)\.|\bz\. ?B\./g],
     // D99: no required marks, optional fields say „(optional)“
     ["required-mark", /Pflicht|\s\*$/g],
-    // docs/sebaro-umbau.md §7.1: privacy wording that needs the owner's words
+    // privacy wording that needs the owner's words
     ["privacy-claim", /kein Tracking|in der EU gespeichert|EU-Rechenzentren/gi],
   ],
   en: [
@@ -188,7 +188,7 @@ function main(args) {
   }
   if (over.length > 0) {
     console.error(
-      `copy: strings that break sebaro's writing rules grew (docs/sebaro-umbau.md §7.1, G11):\n` +
+      `copy: strings that break sebaro's writing rules grew:\n` +
         `${over.join("\n")}\n\nRun with --list to see each hit.`,
     );
     return 1;

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Gate G17 (docs/sebaro-umbau.md §4.2): the size report of a built web app,
+// The size report of a built web app,
 // and the CSS budget the owner set with F13: all CSS the first load fetches
 // at most 75 KB gzip, measured after the build, as a browser receives it.
 // The fonts are listed, not budgeted (WOFF2 is compressed already). Run it

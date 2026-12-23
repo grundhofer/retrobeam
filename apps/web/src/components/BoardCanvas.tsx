@@ -1317,7 +1317,7 @@ export function BoardCanvas({
         // sebaro's free canvas (spec/02 §3.29, RB-4): the plain ground, no
         // grid. It pans and zooms rather than scrolls (the product's own
         // gesture, kept), so the plane's own positioning rules stay unused.
-        className="sb-canvas relative h-[72vh] overflow-hidden border border-border"
+        className="sb-canvas relative h-[72vh] overflow-hidden rounded-container"
         style={{ touchAction: "none" }}
       >
         <div

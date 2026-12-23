@@ -61,7 +61,7 @@ export function PresenceRail({
     // child's automatic min-height refuses to shrink below its content.
     <aside
       aria-labelledby="rail-title"
-      className="sb-stack w-full self-start lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:w-80 lg:shrink-0 lg:border-s lg:border-border lg:ps-4"
+      className="sb-stack w-full self-start lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:w-80 lg:shrink-0"
     >
       <h2 id="rail-title" className="sb-list-header lg:shrink-0">
         {t("board.participants")}{" "}
@@ -209,7 +209,12 @@ function PickerStyleSelect({
   const { send } = useConnection();
   const id = useId();
   return (
-    <div className="sb-field sb-field--compact">
+    <div
+      className="sb-field sb-field--compact"
+      // as wide as its words: in this row the compact field's label column
+      // cut the chosen one; inline, as sebaro's rule has no layer
+      style={{ gridTemplateColumns: "auto auto" }}
+    >
       <label htmlFor={id} className="sb-field__label">
         {t("menu.pickerStyle")}
       </label>
@@ -239,8 +244,8 @@ function PickerStyleSelect({
 }
 
 // The presenting round's status above the board (owner, 2026-11-08,
-// „Vorstellrunde“), replacing the side rail as „Runde“ did for writing: how
-// many have been on, who is on now, and who is still open BY NAME. For the
+// „Vorstellrunde“), replacing the side rail as „Runde“ did for writing: who
+// is on now, and who is still open BY NAME. For the
 // facilitator an open name is itself the key that picks that person; the full
 // list, with excluding and taking back, is one key away. The presenter's own
 // „Fertig mit Vorstellen“ is a member's primary action at the bottom.
@@ -276,7 +281,6 @@ export function PresentStatus({
     .map(byId)
     .filter((p): p is Participant => p !== undefined);
   const current = picker?.current != null ? byId(picker.current) : undefined;
-  const total = presented.length + remaining.length + (current ? 1 : 0);
   const finished = picker !== null && pickerFinished(picker);
   const youArePresenting = current?.id === you.id;
   const { notes, columns, spotlightId } = useBoardStore((store) => store.state);
@@ -307,27 +311,12 @@ export function PresentStatus({
     <section
       aria-labelledby={titleId}
       data-testid="present-status"
-      className="mb-4 flex flex-col gap-3 border-b border-border pb-4"
+      className="mb-4 flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p
-          id={titleId}
-          className="text-caption [font-weight:var(--sb-type-title-weight)] text-text-muted"
-        >
+        <p id={titleId} className="sb-visually-hidden">
           {t("present.round.title")}
         </p>
-        <div className="sb-progress w-40">
-          <p role="status" className="sb-status tabular-nums">
-            <span>
-              {t("present.round.count", { done: presented.length, total })}
-            </span>
-          </p>
-          <progress
-            max={Math.max(total, 1)}
-            value={presented.length}
-            aria-hidden="true"
-          />
-        </div>
         {current ? (
           <p
             data-testid="presenter-banner"

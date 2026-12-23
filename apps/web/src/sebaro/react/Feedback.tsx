@@ -114,7 +114,7 @@ export function Feedback({ id, product, endpoint, version, commit, pictures = tr
               {words.kindLegend} <span className="sb-feedback__optional">{words.optional}</span>
             </legend>
             {KINDS.map(([kind, icon]) => (
-              <label key={kind} className={`sb-feedback__kind sb-feedback__kind--${kind}`}>
+              <label key={kind} className="sb-feedback__kind">
                 <input type="radio" name="kind" value={kind} />
                 <span className="sb-feedback__kind-icon">
                   <Icon name={icon} size={20} />

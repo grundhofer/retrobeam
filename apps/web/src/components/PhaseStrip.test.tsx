@@ -14,8 +14,10 @@ import {
 import i18n from "../i18n.js";
 import "../index.css";
 import { ConnectionProvider } from "../lib/connection.js";
+import { roundProgress, type RoundProgress } from "../lib/roundProgress.js";
 import { useBoardStore } from "../store/boardStore.js";
 import { FocusToggle } from "./FocusToggle.js";
+import { RoundSpur } from "./RoundSpur.js";
 import { RoundStatus } from "./RoundStatus.js";
 import { VoteBar, VoteSettings } from "./VoteBar.js";
 
@@ -60,7 +62,7 @@ const person = (id: string, online = true): Participant => ({
   online,
 });
 
-test("ready: one key with a fixed label, its state pressed, the count in words", async () => {
+test("ready: one key with a fixed label, its state pressed", async () => {
   const sent: ClientCommand[] = [];
   const roster = [person("a"), person("b"), person("c", false)];
   const screen = await render(
@@ -70,19 +72,61 @@ test("ready: one key with a fixed label, its state pressed, the count in words",
         readyIds={["a"]}
         roster={roster}
         you={roster[0] as Participant}
-        isAdmin
       />,
     ),
   );
   const key = screen.getByTestId("ready-toggle");
   await expect.element(key).toHaveAttribute("aria-pressed", "true");
   await expect.element(key).toHaveAccessibleName(i18n.t("ready.imDone"));
-  // Online people only: 1 of 2.
+  await key.click();
+  expect(sent).toEqual([{ type: "ready.set", ready: false }]);
+});
+
+// The board's one Spur: how many are done, in words and as a line in the app
+// colour. Online people only.
+test("the Spur counts who is done among those online", async () => {
+  const roster = [person("a"), person("b"), person("c", false)];
+  const progress = roundProgress({
+    phase: "write",
+    roster,
+    readyIds: ["a", "c"],
+    picker: null,
+    anonymous: false,
+  });
+  expect(progress?.open.map((p) => p.id)).toEqual(["b"]);
+  const screen = await render(
+    <RoundSpur progress={progress as RoundProgress} />,
+  );
   await expect
     .element(screen.getByTestId("ready-count"))
     .toHaveTextContent(/1 \S+ 2/);
-  await key.click();
-  expect(sent).toEqual([{ type: "ready.set", ready: false }]);
+  const line = screen.getByTestId("round-spur").element() as HTMLElement;
+  expect(line.style.getPropertyValue("--sb-value")).toBe("0.5");
+});
+
+// A draw still turning is passed as null by the page, an anonymous board
+// counts nobody, and the other phases wait for nobody.
+test("nobody is counted where nobody is waited for", () => {
+  const roster = [person("a"), person("b")];
+  const base = { roster, readyIds: [], picker: null, anonymous: false };
+  const picker = {
+    remaining: [],
+    presented: ["a"],
+    current: "b",
+    excluded: [],
+    revealed: [],
+    revealedAll: false,
+  };
+  expect(roundProgress({ ...base, phase: "discuss" })).toBeNull();
+  expect(roundProgress({ ...base, phase: "present" })).toBeNull();
+  expect(
+    roundProgress({ ...base, phase: "present", picker, anonymous: true }),
+  ).toBeNull();
+  expect(roundProgress({ ...base, phase: "present", picker })).toMatchObject({
+    kind: "presented",
+    done: 1,
+    total: 2,
+  });
 });
 
 // The round names who is still open, in full (owner, 2026-11-08, B2a): the
@@ -102,7 +146,6 @@ test("the round names the people still open, and lists everyone on request", asy
         readyIds={["Ben"]}
         roster={roster}
         you={roster[0] as Participant}
-        isAdmin={false}
       />,
     ),
   );
@@ -127,7 +170,6 @@ test("the round says so when everyone is done", async () => {
         readyIds={["Anna", "Ben"]}
         roster={roster}
         you={roster[0] as Participant}
-        isAdmin
       />,
     ),
   );

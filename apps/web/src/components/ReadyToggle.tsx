@@ -4,14 +4,15 @@
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useConnection } from "../lib/connection.js";
+import { useDoneLight } from "../lib/useDoneLight.js";
 import { Icon } from "./Icon.js";
 
 export interface ReadyToggleProps {
   youReady: boolean;
-  /** The action zone's slot, given for a member only: saying „Ich bin
-   *  fertig“ is a member's next step, so it is their one primary action at
-   *  the bottom (sebaro spec/03 §2, D39; owner, 2026-11-07). The facilitator
-   *  has „Weiter: …“ there, so theirs stays a secondary key in place. */
+  /** The action zone's slot, where „Ich bin fertig“ is the view's one main
+   *  action (a member's, wide). null keeps it a secondary key in place: the
+   *  facilitator has „Weiter: …“ at the bottom, a member's phone „Notiz
+   *  schreiben“ while writing. */
   primarySlot?: HTMLElement | null;
   /** the secondary key's classes where it stands in place */
   className?: string;
@@ -27,23 +28,20 @@ export function ReadyToggle({
   const { t } = useTranslation();
   const { send } = useConnection();
   const primary = primarySlot !== null;
+  const justDone = useDoneLight(youReady, youReady);
   const key = (
     <button
       type="button"
       data-testid="ready-toggle"
       aria-pressed={youReady}
       onClick={() => send({ type: "ready.set", ready: !youReady })}
+      // Said once, nothing presses any more: the light goes calm.
+      data-sb-light={
+        !primary || !youReady ? undefined : justDone ? "done" : "calm"
+      }
       className={primary ? "sb-primary-action" : className}
     >
-      {/* On the lime fill the check keeps the key's own ink; the success
-          green is for the check on the page's ground. */}
-      {youReady ? (
-        primary ? (
-          <Icon name="check" size={20} />
-        ) : (
-          <Icon name="check" size={20} className="text-success" />
-        )
-      ) : null}
+      {youReady ? <Icon name="check" size={20} /> : null}
       {t("ready.imDone")}
     </button>
   );

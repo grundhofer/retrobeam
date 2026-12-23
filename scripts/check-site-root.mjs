@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Gate G13 (docs/sebaro-umbau.md §4.2), in the form the code took: the site
-// root, sebaro's scripts and the fonts' licence texts are served by the
+// The site root, sebaro's scripts and the fonts' licence texts are served by the
 // retrobeam:sebaro Vite plugin (apps/web/sebaro-files.json) from the sebaro
 // copy and from sebaro-product/web (the product kit's site root), not copied
 // into public/, so nothing can drift from them. What is checked:

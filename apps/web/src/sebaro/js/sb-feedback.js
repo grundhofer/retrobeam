@@ -25,7 +25,9 @@
 //   picture: the page as it was when the form opened, drawn into a canvas from the page's own markup and styles
 //     (SVG foreignObject; no getDisplayMedia, which asks for permission and cannot black anything out). Every element
 //     with data-sb-private (and the feedback dialogs) is hidden in the copy AND covered with an opaque black box at its
-//     place, so nothing of it reaches the picture. A picture goes along only after the person has looked at it in the
+//     place, so nothing of it reaches the picture. A password field is private without the attribute too: an input
+//     of type password, or with autocomplete current-password or new-password, which it keeps while „Passwort
+//     zeigen“ shows its value. A picture goes along only after the person has looked at it in the
 //     editor („Übernehmen“: data-sb-state="seen"); before that it stays in the list but is not sent. If the browser
 //     cannot draw the page (a tainted canvas), there is no picture and „Bild hinzufügen“ stays. At most three; an
 //     added file is decoded and drawn anew too. Every picture leaves as a new PNG (WebP, smaller, when the PNG is over
@@ -43,7 +45,7 @@
 (function () {
   var MESSAGES = {
     de: {
-      busy: "Wird gesendet …", retry: "Noch mal versuchen", missing: "{field} fehlt.",
+      busy: "Wird gesendet …", retry: "Rückmeldung noch mal senden", missing: "{field} fehlt.", error: "Fehler",
       offline: "Keine Verbindung. Dein Text ist noch da; versuch es gleich noch einmal.",
       failed: "Senden hat nicht geklappt. Dein Text ist noch da.",
       tooMany: "Gerade kamen zu viele Rückmeldungen an. Dein Text ist noch da; versuch es in einer Stunde noch einmal.",
@@ -52,7 +54,7 @@
       full: "Mehr als drei Bilder gehen nicht mit."
     },
     en: {
-      busy: "Sending …", retry: "Try again", missing: "{field} is missing.",
+      busy: "Sending …", retry: "Send feedback again", missing: "{field} is missing.", error: "Error",
       offline: "No connection. Your text is still here; try again in a moment.",
       failed: "Sending did not work. Your text is still here.",
       tooMany: "Too much feedback arrived just now. Your text is still here; try again in an hour.",
@@ -110,8 +112,7 @@
   function theme() {
     var root = document.documentElement, set = root.getAttribute("data-theme");
     var mode = set || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    var tone = root.getAttribute("data-sb-tone");
-    return tone ? mode + " " + tone : mode;
+    return mode;
   }
   function context(dialog, opener) {
     var view = opener && opener.closest("[data-sb-view]");
@@ -173,9 +174,11 @@
     });
     return Promise.all(jobs).then(function (parts) { return parts.join("\n"); });
   }
+  // what is black in a picture: what the page marks, and every password field, masked or shown (sb-password.js)
+  var PRIVATE = "[data-sb-private], input[type='password'], input[autocomplete~='current-password'], input[autocomplete~='new-password']";
   function privateBoxes() {
     var boxes = [];
-    document.querySelectorAll("[data-sb-private]").forEach(function (el) {
+    document.querySelectorAll(PRIVATE).forEach(function (el) {
       Array.prototype.forEach.call(el.getClientRects(), function (r) {
         if (r.width > 0 && r.height > 0) boxes.push([r.left, r.top, r.width, r.height]);
       });
@@ -270,7 +273,7 @@
     swaps.forEach(function (s) { s[0].replaceWith(s[1]); });
     // a CSP meta of the page would hold inside the picture too and refuse its <style>
     copy.querySelectorAll("script, meta[http-equiv], dialog.sb-feedback, dialog.sb-feedback-editor, [data-sb-feedback-skip], noscript").forEach(function (el) { el.remove(); });
-    copy.querySelectorAll("[data-sb-private]").forEach(function (el) { el.style.setProperty("visibility", "hidden", "important"); });
+    copy.querySelectorAll(PRIVATE).forEach(function (el) { el.style.setProperty("visibility", "hidden", "important"); });
     var images = Array.prototype.filter.call(copy.querySelectorAll("img[src]"), function (img) { return !/^data:/.test(img.getAttribute("src")); });
     var jobs = images.map(function (img) {
       var abs = new URL(img.getAttribute("src"), location.href).href;
@@ -574,6 +577,18 @@
     if (opener && opener.isConnected && typeof opener.focus === "function") opener.focus();
   }, true);
 
+  // S13 (D176 (3), as SbPrimaryActionBar): the sentence of a failure is glyph plus word: the filled error glyph, then
+  // one span with „Fehler:“ in the strong weight before the reason, so a screen reader reads both in one go. A reason
+  // that already starts with the word drops it
+  function failure(el, reason) {
+    var word = t(el, "error"), span = document.createElement("span"), strong = document.createElement("strong");
+    if (reason.indexOf(word + ":") === 0) reason = reason.slice(word.length + 1).replace(/^\s+/, "");
+    strong.textContent = word + ":";
+    span.appendChild(strong);
+    span.appendChild(document.createTextNode(" " + reason));
+    return [icon("#error--filled-16", "sb-icon sb-icon--16"), span];
+  }
+
   // ------------------------------------------------------------------ sending
   function parts(dialog) {
     var button = dialog.querySelector('form .sb-primary-action[type="submit"]');
@@ -584,8 +599,7 @@
     if (!box) return;
     box.textContent = "";
     if (!key) return;
-    box.appendChild(icon("#error--16"));
-    box.appendChild(document.createTextNode(t(dialog, key)));
+    failure(dialog, t(dialog, key)).forEach(function (n) { box.appendChild(n); });
   }
   function busy(dialog, on) {
     var p = parts(dialog);

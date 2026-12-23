@@ -11,11 +11,12 @@ import {
   type Participant,
   type ServerEvent,
 } from "@retrobeam/shared";
-import "../i18n.js";
+import i18n from "../i18n.js";
 import "../index.css";
 import { ConnectionProvider } from "../lib/connection.js";
 import { useBoardStore } from "../store/boardStore.js";
 import { NoteCard } from "./NoteCard.js";
+import { UndoToast } from "./UndoToast.js";
 
 // The presenting round no longer hides other people's cards — the server sends
 // a member only what the round has reached, and the speaker's cards are lifted
@@ -150,6 +151,40 @@ test("a GIF and the reactions take the card's whole width", async () => {
   expect(width).toBeGreaterThan(200);
   expect(img.getBoundingClientRect().width).toBeGreaterThanOrEqual(width);
   expect(reactions.getBoundingClientRect().width).toBeGreaterThanOrEqual(width);
+});
+
+test("your own reaction is readable on its fill", async () => {
+  const connection = {
+    boardId: "a".repeat(32),
+    send: (_command: ClientCommand) => {},
+    mutate: (
+      _command: ClientCommand,
+      _optimistic: ServerEvent | ServerEvent[],
+    ) => {},
+  };
+  const screen = await render(
+    <ConnectionProvider value={connection}>
+      <span data-testid="probe" className="text-on-place-fill" />
+      <NoteCard
+        note={{ ...note(anna.id), reactions: { "👍": [ben.id] } }}
+        roster={[anna, ben]}
+        you={ben}
+        phase="discuss"
+        isAdmin={false}
+        revealIndex={0}
+        presenterId={null}
+        unpresentedAuthorIds={null}
+        gifsEnabled={false}
+        onDropNote={() => {}}
+        onUngroup={() => {}}
+      />
+    </ConnectionProvider>,
+  );
+  const mine = screen.getByTestId("react-👍");
+  await expect.element(mine).toHaveAttribute("aria-pressed", "true");
+  expect(getComputedStyle(mine.element()).color).toBe(
+    getComputedStyle(screen.getByTestId("probe").element()).color,
+  );
 });
 
 test("a card the room has not been shown is marked as pending", async () => {
@@ -332,23 +367,35 @@ test("a text-only edit leaves the stored GIF alone", async () => {
   expect(sent[0]).toMatchObject({ text: "Deploys are painfully slow" });
 });
 
-// sebaro (stage 5g): a card is deleted from its „More“, and only after the
-// dialog asks; cancelling sends nothing.
-test("a card is deleted only after asking", async () => {
+// sebaro v5 (parts/destructive-action): one entry goes at once, „Rückgängig“
+// brings it back; a second deletion joins the message, the newest back first.
+test("a card is deleted at once from its „More“, and „Rückgängig“ asks for it back", async () => {
   const sent: ClientCommand[] = [];
-  const screen = await render(editView(null, sent));
-
+  const screen = await render(
+    <>
+      {editView(null, sent)}
+      <UndoToast />
+    </>,
+  );
   await screen.getByTestId("note-menu").click();
   await screen.getByTestId("note-delete").click();
-  await expect.element(screen.getByTestId("note-delete-dialog")).toBeVisible();
-  await screen.getByRole("button", { name: /^(cancel|abbrechen)$/i }).click();
-  expect(sent).toEqual([]);
-  expect(screen.getByTestId("note-delete-dialog").elements()).toHaveLength(0);
-
-  await screen.getByTestId("note-menu").click();
-  await screen.getByTestId("note-delete").click();
-  await screen.getByTestId("note-delete-confirm").click();
   expect(sent).toEqual([expect.objectContaining({ type: "note.delete" })]);
+  const toast = screen.getByRole("status").filter({ hasText: /./ });
+  await expect.element(toast).toHaveTextContent(i18n.t("undo.note"));
+
+  await screen.getByTestId("note-menu").click();
+  await screen.getByTestId("note-delete").click();
+  await expect
+    .element(toast)
+    .toHaveTextContent(i18n.t("undo.many", { count: 2 }));
+  await screen.getByRole("button", { name: i18n.t("undo.word") }).click();
+  expect(sent.map((command) => command.type)).toEqual([
+    "note.delete",
+    "note.delete",
+    "delete.undo",
+    "delete.undo",
+  ]);
+  expect(useBoardStore.getState().deleted).toBeNull();
 });
 
 // The speaker's cards carry sebaro's place mark (aria-current), so a screen

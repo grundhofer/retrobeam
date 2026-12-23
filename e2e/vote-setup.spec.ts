@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext } from "./helpers.js";
 
 // The vote's set-up (plan stage 5c): a dialog the facilitator opens from the
 // strip, by keyboard too, in every engine. Its change reaches the room — the
@@ -33,11 +33,9 @@ test("the facilitator sets up the vote in a dialog, and the room follows", async
 
   // Lobby → write → present → group → vote.
   for (let i = 0; i < 4; i++) {
-    const before = await anna.getByTestId("phase-compact").textContent();
-    await anna.getByTestId("phase-next").click();
-    await expect(anna.getByTestId("phase-compact")).not.toHaveText(
-      before ?? "",
-    );
+    const before = await currentPhase(anna).textContent();
+    await moveOn(anna);
+    await expect(currentPhase(anna)).not.toHaveText(before ?? "");
   }
   await expect(ben.getByTestId("votes-remaining")).toContainText(/3/);
   await expect(ben.getByTestId("vote-privacy")).toBeVisible();

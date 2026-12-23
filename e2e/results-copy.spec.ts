@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from "@playwright/test";
-import { newContext } from "./helpers";
+import { moveOn, newContext, openComposer } from "./helpers";
 
 // „Formatiert kopieren“ on the results (owner, 2026-11-07): the summary goes
 // onto the clipboard as HTML, with the Markdown as its plain text. Only
@@ -24,14 +24,14 @@ test("the results copy the summary as HTML and Markdown", async ({
   await expect(page).toHaveURL(/\/board\/[0-9a-f]{32}$/);
   await page.getByRole("textbox").fill("Anna");
   await page.getByRole("button", { name: /^(join|beitreten)$/i }).click();
-  await page.getByTestId("phase-next").click();
-  const composer = page.locator('[data-testid^="composer-"]').first();
+  await moveOn(page);
+  const composer = await openComposer(page);
   await composer.fill("Deploys are slow");
   await composer.press("Enter");
   // write → present → group → vote → discuss → close, then finish
-  for (let i = 0; i < 5; i++) await page.getByTestId("phase-next").click();
+  for (let i = 0; i < 5; i++) await moveOn(page);
   await expect(page.getByTestId("phase-next")).toContainText(/finish|beenden/i);
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await expect(page.getByTestId("results-header")).toBeVisible();
 
   await page.getByTestId("results-copy-rich").click();

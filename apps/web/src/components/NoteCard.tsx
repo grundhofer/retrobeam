@@ -13,8 +13,8 @@ import {
   type Phase,
 } from "@retrobeam/shared";
 import { useConnection } from "../lib/connection.js";
+import { ENTRY, useDelete } from "../lib/useDelete.js";
 import { useBoardStore } from "../store/boardStore.js";
-import { Dialog } from "./Dialog.js";
 import { GifPickerButton } from "./GifPicker.js";
 import { Icon } from "./Icon.js";
 import { Menu, type MenuItem } from "./Menu.js";
@@ -96,7 +96,7 @@ export interface NoteCardProps {
   phase: Phase;
   isAdmin: boolean;
   revealIndex: number;
-  /** current presenter — their notes are spotlighted, the rest stepped back */
+  /** current presenter — their notes are the current ones */
   presenterId: string | null;
   /** authors the room has NOT been shown yet, during the presenting round.
    *  null outside that round. Only a facilitator can ever hold such a card, so
@@ -171,6 +171,7 @@ export function NoteCard({
 }: NoteCardProps) {
   const { t } = useTranslation();
   const { mutate } = useConnection();
+  const remove = useDelete();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note.text);
   const [draftGif, setDraftGif] = useState(note.gifUrl);
@@ -234,14 +235,6 @@ export function NoteCard({
   const canArrange =
     moveOptions.length > 0 || stackOptions.length > 0 || canStep;
   const spotlighted = presenterId !== null && note.authorId === presenterId;
-  // Stepped back, not hidden: the board is cumulative now, so most cards carry
-  // this and they still have to be readable. A note whose authorship was
-  // stripped (anonymous board) is neither — there is nobody to tell apart, and
-  // dimming every card on the board would just make it unreadable.
-  const dimmed =
-    presenterId !== null &&
-    note.authorId !== null &&
-    note.authorId !== presenterId;
   const pending =
     unpresentedAuthorIds !== null &&
     note.authorId !== null &&
@@ -273,13 +266,6 @@ export function NoteCard({
       },
     );
     setEditing(false);
-  }
-
-  function remove() {
-    mutate(
-      { type: "note.delete", opId: generateHexId(), noteId: note.id },
-      { type: "note.deleted", seq: 0, noteId: note.id },
-    );
   }
 
   function toggleReaction(emoji: string) {
@@ -357,9 +343,8 @@ export function NoteCard({
   }
 
   // The card's „Mehr“ (sebaro's menu): take out of its stack, and delete
-  // last, which asks first. Editing is not in it: the pencil sits on the card
-  // itself, where you look for it (owner, 2026-11-20).
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  // last, at once and with „Rückgängig“. Editing is not in it: the pencil sits
+  // on the card itself, where you look for it (owner, 2026-11-20).
   const cardMenu: MenuItem[] = [];
   if (note.groupId !== null && canCurate) {
     cardMenu.push({
@@ -373,14 +358,26 @@ export function NoteCard({
   if (canDelete) {
     cardMenu.push({
       key: "delete",
-      label: t("note.deleteOpen"),
+      label: t("note.delete"),
       icon: "trash",
       danger: true,
       separatorBefore: cardMenu.length > 0,
       testId: "note-delete",
-      onSelect: () => setConfirmingDelete(true),
+      onSelect: () => remove("note", note.id),
     });
   }
+
+  // It ends the card's first line (sebaro parts/board); on the canvas's small
+  // card it stands with the other keys, in the dense 32 px form.
+  const more =
+    cardMenu.length > 0 ? (
+      <Menu
+        label={t("note.more")}
+        items={cardMenu}
+        triggerTestId="note-menu"
+        compact={arrangeScale !== null}
+      />
+    ) : null;
 
   return (
     <article
@@ -389,6 +386,7 @@ export function NoteCard({
       // Interactive cards only: the presenter reader can show the same note,
       // and refocusAfterArrange must not land in it.
       data-note-id={interactive ? note.id : undefined}
+      {...(canDelete ? { [ENTRY]: note.id } : {})}
       draggable={canDrag && !editing}
       onDragStart={(event) => {
         event.dataTransfer.setData(NOTE_DRAG_MIME, note.id);
@@ -420,18 +418,15 @@ export function NoteCard({
             ? t("note.notPresented")
             : undefined
       }
-      // sebaro's item card (plan stage 5g): the speaker's cards carry the
-      // place mark (aria-current, the 3 px edge), a card not yet shown to the
-      // room says so in its meta line (glyph and word, never a dashed edge
-      // alone), a drop target the cobalt outline.
+      // sebaro's item card (parts/board): the speaker's cards are the current
+      // ones (aria-current, the ring), a card not yet shown to the room says
+      // so in its meta line, a drop target has the accent outline.
       aria-current={spotlighted ? "true" : undefined}
-      className={`reveal-in sb-card sb-card--item transition-opacity ${
+      className={`reveal-in sb-card sb-card--item ${
         dropHover
           ? "outline-2 outline-offset-2 outline-(--sb-color-accent) outline-solid"
           : ""
-      } ${dimmed && !arranging ? "opacity-70" : ""} ${
-        canDrag && !editing ? "cursor-grab active:cursor-grabbing" : ""
-      }`}
+      } ${canDrag && !editing ? "cursor-grab active:cursor-grabbing" : ""}`}
       style={{ animationDelay: `${Math.min(revealIndex, 12) * 45}ms` }}
     >
       {editing ? (
@@ -509,6 +504,7 @@ export function NoteCard({
           <p className="sb-card__title whitespace-pre-wrap" data-sb-private="">
             {note.text}
           </p>
+          {arrangeScale === null ? more : null}
           {note.gifUrl !== null ? (
             <img
               src={note.gifUrl}
@@ -524,7 +520,11 @@ export function NoteCard({
           {/* The meta line spans the card (sebaro's board card puts it under
               the title, the whole width): beside the title, in the grid's
               auto column, a wide line squeezed the title to nothing. */}
-          <div className="col-span-full flex items-center gap-1">
+          <div
+            className={`col-span-full flex items-center gap-1 ${
+              arrangeScale === null ? "flex-wrap" : ""
+            }`}
+          >
             {/* §6.1 d: on an anonymous board nobody, not even you. */}
             {author ? (
               // Wraps, never cut (owner, 2026-11-20): a long name is still
@@ -540,8 +540,11 @@ export function NoteCard({
               // by letter and made the card taller than the room the canvas
               // had kept for it (canvas.spec, „slow line“).
               <p
-                className={`sb-card__meta min-w-0 flex-1 ${
-                  arrangeScale === null ? "" : "overflow-hidden"
+                className={`sb-card__meta min-w-0 ${
+                  arrangeScale === null
+                    ? // in a narrow column the tag and the keys go below it
+                      "flex-[1_1_5rem]"
+                    : "flex-1 overflow-hidden"
                 }`}
                 style={{ flexWrap: "nowrap" }}
               >
@@ -587,7 +590,7 @@ export function NoteCard({
                 card's corner over its text, which at such a zoom nobody
                 reads; the panel and the menu open at full size anyway. */}
             <span
-              className="flex shrink-0 items-center gap-1"
+              className="ms-auto flex shrink-0 items-center gap-1"
               style={
                 arrangeScale === null
                   ? undefined
@@ -632,59 +635,12 @@ export function NoteCard({
                   <Icon name="grip" />
                 </button>
               ) : null}
-              {cardMenu.length > 0 ? (
-                <Menu
-                  label={t("note.more")}
-                  items={cardMenu}
-                  triggerTestId="note-menu"
-                  // The canvas's cards are dense: there the 32 px form.
-                  compact={arrangeScale !== null}
-                />
-              ) : null}
+              {arrangeScale === null ? null : more}
             </span>
           </div>
           {vote}
-          {canDelete ? (
-            <Dialog
-              open={confirmingDelete}
-              onClose={() => setConfirmingDelete(false)}
-              title={t("note.deleteTitle")}
-              testId="note-delete-dialog"
-              actions={
-                <>
-                  <button
-                    type="button"
-                    autoFocus
-                    onClick={() => setConfirmingDelete(false)}
-                    data-sb-dialog-cancel
-                    className="sb-secondary-action"
-                  >
-                    {t("note.cancel")}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="note-delete-confirm"
-                    onClick={() => {
-                      setConfirmingDelete(false);
-                      remove();
-                    }}
-                    className="sb-danger-action sb-danger-action--outlined"
-                  >
-                    <Icon name="trash" size={20} />
-                    {t("menu.deleteConfirm")}
-                  </button>
-                </>
-              }
-            >
-              <p className="sb-dialog__text">{t("note.deleteText")}</p>
-            </Dialog>
-          ) : null}
-          {/* Inline, not a floating menu: a dimmed card (opacity) or a hidden
-              column is its own stacking context, so a popover hung off the
-              card would be drawn under the next one and faded with it. Being
-              inside means taking the card's fade, though — at opacity-70 the
-              panel's zinc-500 labels are 2.8:1 — so the card drops its dim
-              while the panel is open (see the article's className).
+          {/* Inline, not a floating menu: a popover hung off the card would
+              be drawn under the next one.
               The canvas is the exception: its world is scaled, and options
               inside the card would shrink with it (about half size at the
               fitted zoom, under WCAG 2.5.8's 24px). There the panel hangs
@@ -701,9 +657,7 @@ export function NoteCard({
                 arrangeTrigger.current?.focus();
               }}
               className={`col-span-full ${ARRANGE_PANEL} ${
-                arrangeScale === null
-                  ? "border-t border-border pt-2"
-                  : `mt-1 ${CARD_SURFACE}`
+                arrangeScale === null ? "pt-2" : `mt-1 ${CARD_SURFACE}`
               }`}
               style={
                 arrangeScale === null
@@ -822,12 +776,19 @@ export function NoteCard({
                     data-testid={`react-${emoji}`}
                     aria-pressed={unused ? undefined : reacted}
                     onClick={() => toggleReaction(emoji)}
-                    className={`rounded-control border px-1 py-(--sb-space-0-5) tabular-nums [font:var(--sb-type-caption)] ${
+                    // Inline: sebaro.css lets a button inherit its colour and
+                    // outranks the utility, so the number stood in ink on the fill.
+                    style={
                       reacted
-                        ? "border-(--sb-color-accent) text-link"
+                        ? { color: "var(--sb-color-on-place-fill)" }
+                        : undefined
+                    }
+                    className={`rounded-control px-2 py-1 tabular-nums [font:var(--sb-type-caption)] ${
+                      reacted
+                        ? "bg-place-fill"
                         : unused
-                          ? "border-transparent opacity-40 grayscale hover:opacity-100 hover:grayscale-0"
-                          : "border-border text-text-muted"
+                          ? "opacity-40 grayscale hover:opacity-100 hover:grayscale-0"
+                          : "bg-control-fill text-text"
                     }`}
                   >
                     {unused ? emoji : `${emoji} ${reactors.length}`}

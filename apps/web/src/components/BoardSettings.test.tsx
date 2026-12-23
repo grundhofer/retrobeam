@@ -146,3 +146,39 @@ test("the timer sound is off by default and everyone's own choice", async () => 
   await expect.element(sound).toHaveAttribute("aria-checked", "false");
   expect(localStorage.getItem("retrobeam.timerSound")).toBeNull();
 });
+
+// sebaro v5: the choices about the main action, with the keys and root
+// attributes theme-init.js reads; only a departure from the standard is
+// stored.
+test("the light and the side of the main action apply at once and are stored", async () => {
+  const root = document.documentElement;
+  const screen = await render(view({ isAdmin: false }).element);
+  const light = screen.getByTestId("light-toggle");
+  await expect.element(light).toHaveAttribute("aria-checked", "true");
+  await light.click();
+  await expect.element(light).toHaveAttribute("aria-checked", "false");
+  expect(root.dataset.sbLight).toBe("off");
+  expect(localStorage.getItem("sb-light")).toBe("off");
+  await light.click();
+  expect(root.dataset.sbLight).toBeUndefined();
+  expect(localStorage.getItem("sb-light")).toBeNull();
+
+  const left = screen.getByTestId("left-hand-toggle");
+  await expect.element(left).toHaveAttribute("aria-checked", "false");
+  await left.click();
+  expect(root.dataset.sbHand).toBe("left");
+  expect(localStorage.getItem("sb-left-hand")).toBe("true");
+  await left.click();
+  expect(root.dataset.sbHand).toBeUndefined();
+  expect(localStorage.getItem("sb-left-hand")).toBeNull();
+});
+
+test("the data group says what stays here and what is on the board", async () => {
+  const screen = await render(view({ isAdmin: false }).element);
+  await expect
+    .element(screen.getByText(i18n.t("settings.dataDevice")))
+    .toBeVisible();
+  await expect
+    .element(screen.getByText(i18n.t("settings.dataBoard")))
+    .toBeVisible();
+});

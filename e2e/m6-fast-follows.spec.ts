@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext } from "./helpers.js";
 
 // M6 acceptance: the three v1.x fast-follows — staged/hidden columns, board
 // duplication, and the slot-machine picker skin.
@@ -27,7 +27,7 @@ test("staged columns hide from members and reveal again", async ({
   await join(ben, "Ben");
 
   // Into the write phase so the board grid renders.
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
 
   const col = "To improve";
   await expect(ben.getByRole("heading", { name: col })).toBeVisible();
@@ -103,8 +103,8 @@ test("slot-machine picker skin spins to a winner", async ({ browser }) => {
 
   // Into the present phase (write → present); the skin lives in the presenting
   // cockpit, right beside the spin button.
-  await anna.getByTestId("phase-next").click();
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
+  await moveOn(anna);
   await anna.getByTestId("picker-style").selectOption("slots");
   await expect(anna.getByTestId("picker-style")).toHaveValue("slots");
   await expect(anna.getByTestId("spin-button")).toContainText(
@@ -149,8 +149,8 @@ test("facilitator chooses a face-down card for the next presenter", async ({
   await ben.goto(boardUrl);
   await join(ben, "Ben");
 
-  await anna.getByTestId("phase-next").click();
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
+  await moveOn(anna);
   await anna.getByTestId("picker-style").selectOption("cards");
   await expect(anna.getByTestId("picker-style")).toHaveValue("cards");
   await expect(anna.getByTestId("picker-card")).toHaveCount(0);

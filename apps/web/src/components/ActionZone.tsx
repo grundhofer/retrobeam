@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useBoardStore } from "../store/boardStore.js";
 import { Icon } from "./Icon.js";
+import { UndoToast } from "./UndoToast.js";
 
 // The board's action zone (sebaro spec/03 §2, spec/02 §4.17): the bottom
 // block, sticky at the foot of the view, with the facilitator's primary
@@ -23,57 +24,43 @@ import { Icon } from "./Icon.js";
 // itself, or it would be read twice. Without a sentence and without a
 // primary action the block is not drawn at all.
 //
-// A sticky block covers the foot of the page, and a browser that scrolls a
-// focused field into view stops at the window's edge, under the block — on a
-// phone with its keyboard up the field one types in was hidden (WebKit, CI).
-// So while the block stands, the page's scroll padding at its end is the
-// block's height, measured, so it holds with a failure sentence and at large
-// text too (reported to sebaroDesign).
+// sebaro's scripts measure the block and what follows it: a focused field stops
+// above it (sb-sticky.js), and the light stands behind the action, not behind
+// the footer (sb-fit.js).
 export function ActionZone({
   slotRef,
   status,
+  spur,
 }: {
   slotRef: (element: HTMLDivElement | null) => void;
   /** The view's state sentence (sebaro's sb-primary-action-bar__status):
    *  the phase's guide and the time box. A failure's sentence replaces it
    *  while it stands (sebaro's CSS). */
   status?: ReactNode;
+  /** „1 von 3 fertig“ with the view's one Spur, beside the main action */
+  spur?: ReactNode;
 }) {
   const { t } = useTranslation();
   const notice = useBoardStore((store) => store.notices.at(-1) ?? null);
-  const zoneRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const zone = zoneRef.current;
-    if (!zone) return;
-    const root = document.documentElement;
-    const pad = () => {
-      root.style.scrollPaddingBlockEnd = `${zone.offsetHeight}px`;
-    };
-    pad();
-    const observer = new ResizeObserver(pad);
-    observer.observe(zone);
-    return () => {
-      observer.disconnect();
-      root.style.scrollPaddingBlockEnd = "";
-    };
-  }, []);
   return (
     <>
       <p role="status" data-testid="notices" className="sb-visually-hidden">
         {notice ? t(notice.key) : ""}
       </p>
       <div
-        ref={zoneRef}
         data-testid="action-zone"
-        className="sb-bottom-block hidden has-[.sb-primary-action,[data-notice],[data-status]]:block"
+        className="sb-bottom-block hidden has-[.sb-primary-action,[data-notice],[data-status],.sb-toast:not([hidden])]:block"
       >
+        <UndoToast />
         <div className="sb-primary-action-bar">
           {status ? (
             <p
               data-status
               data-testid="zone-status"
               role="status"
-              className="sb-primary-action-bar__status"
+              className="sb-primary-action-bar__status min-w-0 sm:flex-1 sm:in-data-[sb-hand=left]:order-1"
+              // so the Spur stands beside the action, not in the middle
+              style={{ maxInlineSize: "none" }}
             >
               <span>{status}</span>
             </p>
@@ -88,6 +75,7 @@ export function ActionZone({
               <span>{t(notice.key)}</span>
             </p>
           ) : null}
+          {spur}
           <div ref={slotRef} className="contents" />
         </div>
       </div>

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { MemoryRouter } from "react-router";
@@ -125,6 +126,19 @@ function config(overrides: Partial<BoardConfig> = {}): BoardConfig {
   };
 }
 
+// The page's action zone: the results put „Ergebnis sichern“ there.
+function WithActionSlot(
+  props: Omit<React.ComponentProps<typeof RetroResults>, "actionSlot">,
+) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <RetroResults {...props} actionSlot={slot} />
+      <div ref={setSlot} data-testid="slot" />
+    </>
+  );
+}
+
 function view(overrides: Partial<RetroResultsProps> = {}) {
   const connection = {
     boardId: BOARD,
@@ -148,7 +162,7 @@ function view(overrides: Partial<RetroResultsProps> = {}) {
   return (
     <MemoryRouter>
       <ConnectionProvider value={connection}>
-        <RetroResults
+        <WithActionSlot
           boardId={BOARD}
           boardName="Sprint 48"
           columns={[COLUMN]}
@@ -378,11 +392,12 @@ test("offers the export right there, summary first", async () => {
   await expect
     .element(screen.getByTestId("results-scope-summary"))
     .toBeChecked();
-  // „Ergebnis sichern“ is the view's one primary action, its data path
-  // under it.
-  await expect
-    .element(screen.getByTestId("results-export-pdf"))
-    .toHaveClass("sb-primary-action");
+  // „Ergebnis sichern“ is the view's one main action, in the action zone.
+  const main = document.querySelectorAll(".sb-primary-action");
+  expect(main).toHaveLength(1);
+  expect(main[0]).toBe(
+    screen.getByTestId("slot").getByTestId("results-export-pdf").element(),
+  );
 
   const href = () => md.element().getAttribute("href") ?? "";
   // The same URL the board menu builds for the summary.

@@ -15,7 +15,7 @@ import sebaroFiles from "./sebaro-files.json";
 // served from the copy in `vite dev`, written into the build byte for byte
 // (plan §2.4 F39, as novalis does). The fonts' licence texts travel the same
 // way to /fonts/, because Vite ships no src/ file that nothing imports and the
-// OFL wants its text beside the fonts. The sign of the start in index.html
+// OFL wants its text beside the fonts. The tile of the start in index.html
 // is the product kit's own SVG, put where its <!-- sb:inline src="…" -->
 // comment stands (sebaro spec/03 §4.6). The site root (favicon, icons, the
 // manifest; stage 6c) is served the same way, from sebaro-product/web,
@@ -26,7 +26,7 @@ const WEB_DIR = new URL("./", import.meta.url);
 // scripts/check-site-root.mjs (gate G13), so what is served and what is
 // checked are one list.
 const SEBARO_FILES: Record<string, string> = sebaroFiles;
-const INLINED = ["../../sebaro-product/sign/sign.svg"];
+const INLINED = ["../../sebaro-product/sign/tile.svg"];
 const SB_INLINE = /<!-- sb:inline src="([\w./-]+)" -->/g;
 
 const sebaroPath = (path: string) =>

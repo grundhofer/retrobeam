@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext, openComposer } from "./helpers.js";
 
 // The M1 acceptance flow: private write with ghost cards and ready-check,
 // reveal on phase change, reactions, rewind hiding notes again, and the timer.
@@ -26,13 +26,9 @@ test("write → reveal core loop with two participants", async ({ browser }) => 
 
   // Admin starts the retro → write phase for everyone.
   await toWrite(anna);
-  const annaComposer = anna
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  const annaComposer = await openComposer(anna);
   await expect(annaComposer).toBeVisible();
-  const benComposer = ben
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  const benComposer = await openComposer(ben);
   await expect(benComposer).toBeVisible();
 
   // Ghost cards: Ben sees THAT Anna writes, not WHAT.
@@ -64,7 +60,7 @@ test("write → reveal core loop with two participants", async ({ browser }) => 
 
   // Present: the facilitator gets the board straight away, a member gets each
   // person's cards as the rotation reaches them.
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByText("Ben's point")).toBeVisible();
   // Barrier on BEN's page before the negative: the hint only exists in the
   // presenting phase, so a count of 0 cannot merely mean "the phase change has
@@ -92,8 +88,8 @@ test("write → reveal core loop with two participants", async ({ browser }) => 
   await expect(ben.getByText("Ben's point")).toBeVisible();
 
   // Time box (sebaro RB-1): the facilitator starts 5 minutes; both read the
-  // remaining time as words in whole minutes, in the line under the board's
-  // name and in the action zone's state sentence — no seconds, no clock. Ben
+  // remaining time as words in whole minutes, in the
+  // action zone's state sentence — no seconds, no clock. Ben
   // has no keys.
   await anna.getByRole("button", { name: /^5\s(min|Min\.)$/ }).click();
   // The facilitator reads it beside the keys, in the „Moderation“ group;
@@ -102,9 +98,6 @@ test("write → reveal core loop with two participants", async ({ browser }) => 
     [anna, "time-state"],
     [ben, "zone-status"],
   ] as const) {
-    await expect(page.getByTestId("phase-compact")).toContainText(
-      /5\s(min left|Min\.)/,
-    );
     await expect(page.getByTestId(where)).toContainText(/5\s(min left|Min\.)/);
     await expect(page.getByTestId(where)).not.toContainText(/\d:\d\d/);
   }
@@ -146,9 +139,7 @@ test("a note written while offline is delivered after reconnect", async ({
   await join(page, "Anna");
   await toWrite(page);
 
-  const composer = page
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  const composer = await openComposer(page);
   await expect(composer).toBeVisible();
 
   // Cut the network and force the socket closed (offline emulation alone
@@ -197,9 +188,7 @@ test("a note in flight when the socket dies survives the reconnect", async ({
   await join(page, "Anna");
   await toWrite(page);
 
-  const composer = page
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  const composer = await openComposer(page);
   await expect(composer).toBeVisible();
 
   // Silently swallow outbound frames, so the client still believes it is
@@ -292,7 +281,7 @@ test("a refused command is explained instead of vanishing", async ({
   // No timer takes it away; the room moving on does.
   await page.waitForTimeout(6500);
   await expect(notice).toBeVisible();
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
   await expect(page.getByTestId("notice")).toHaveCount(0);
 
   await context.close();
@@ -306,5 +295,5 @@ async function join(page: Page, name: string): Promise<void> {
 
 // lobby → write (check-in is off by default now).
 async function toWrite(page: Page): Promise<void> {
-  await page.getByTestId("phase-next").click();
+  await moveOn(page);
 }

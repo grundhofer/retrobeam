@@ -6,9 +6,10 @@ import {
   test,
   type Browser,
   type BrowserContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { currentPhase, moveOn, newContext, openComposer } from "./helpers.js";
 import { join } from "./visual-helpers.js";
 
 // The before/after picture report for UI changes (.github/workflows/visual.yml).
@@ -34,6 +35,9 @@ async function visualContext(browser: Browser): Promise<BrowserContext> {
 
 // Four soft assertions per view, so one diff does not hide the other three.
 async function shoot(page: Page, view: string): Promise<void> {
+  // The light is at its strongest for a moment after a step; the picture shows
+  // the view at rest.
+  await expect(page.locator('[data-sb-light="done"]')).toHaveCount(0);
   for (const viewport of VIEWPORTS) {
     for (const colorScheme of SCHEMES) {
       await page.setViewportSize(viewport);
@@ -111,15 +115,18 @@ test("board through every phase", async ({ browser }) => {
   // Cards are ordered per author with ties broken by their random id, so two
   // authors sharing a column would swap places from run to run once revealed.
   // Each author keeps to their own columns.
+  // From right to left: an open field has no key, and openComposer counts keys.
+  let bensField: Locator | undefined;
   for (const [page, column, text] of [
-    [anna, 0, "Deploys are slow on Fridays"],
     [anna, 1, "Pairing on the parser worked well"],
+    [anna, 0, "Deploys are slow on Fridays"],
     [ben, 2, "Flaky pipeline in the integration stage"],
     [ben, 2, "Keep the short stand-ups"],
   ] as const) {
-    const composer = page
-      .getByPlaceholder(/write a note|notiz schreiben/i)
-      .nth(column);
+    // Ben writes twice into one column, whose field stays open.
+    const composer =
+      page === ben && bensField ? bensField : await openComposer(page, column);
+    if (page === ben) bensField = composer;
     await composer.fill(text);
     await composer.press("Enter");
     await expect(page.getByText(text)).toBeVisible();
@@ -170,7 +177,7 @@ test("board through every phase", async ({ browser }) => {
   await step(anna, ben, /close|abschluss/i);
   await shoot(anna, "board-close");
 
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   await expect(anna.getByTestId("results-header")).toBeVisible();
   await expect(ben.getByTestId("results-header")).toBeVisible();
   await shoot(anna, "board-results");
@@ -180,7 +187,7 @@ test("board through every phase", async ({ browser }) => {
 
 // One phase forward, and wait until BOTH screens show it (as in mobile.spec).
 async function step(anna: Page, ben: Page, phase: RegExp): Promise<void> {
-  await anna.getByTestId("phase-next").click();
-  await expect(anna.getByTestId("phase-compact")).toContainText(phase);
-  await expect(ben.getByTestId("phase-compact")).toContainText(phase);
+  await moveOn(anna);
+  await expect(currentPhase(anna)).toContainText(phase);
+  await expect(currentPhase(ben)).toContainText(phase);
 }

@@ -3,16 +3,11 @@
 
 import { useSyncExternalStore } from "react";
 
-// „Hell oder Dunkel“ and „Farbton“ as choices (sebaro spec/03 §6.6, spec/09
-// §6): the board's More menu and its settings view show the same stored
-// choice. The keys, attributes and events are sebaro's: theme-init.js applies
-// `sb-theme` and `sb-tone` before the first paint. The tone is written only
-// by sb-tone.js (the settings' segmented control and the menu's items with
-// data-sb-tone-item), which keeps both in step; this reads it. The theme is
-// written by theme-button.js on the website's header and, on the board, by
-// setThemeChoice below: the app's counterpart of sb-window.js's
-// data-sb-theme-choice, which RetroBeam does not load. One storage, one
-// event.
+// The choices about how RetroBeam looks and moves, with sebaro's keys and
+// root attributes, which theme-init.js applies before the first paint. The
+// board's More menu and its settings view show the same stored choice. On the
+// website's header theme-button.js writes „Hell oder Dunkel“, with the same
+// storage and the same event.
 
 export type ThemeChoice = "system" | "light" | "dark";
 
@@ -22,7 +17,6 @@ export const THEME_CHOICES = [
   { choice: "light", label: "settings.themeLight" },
   { choice: "dark", label: "settings.themeDark" },
 ] as const;
-export type Tone = "cool" | "warm";
 
 const root = () => document.documentElement;
 
@@ -30,7 +24,7 @@ function subscribe(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
   observer.observe(root(), {
     attributes: true,
-    attributeFilter: ["data-theme", "data-sb-tone"],
+    attributeFilter: ["data-theme"],
   });
   return () => observer.disconnect();
 }
@@ -40,30 +34,62 @@ function themeNow(): ThemeChoice {
   return theme === "light" || theme === "dark" ? theme : "system";
 }
 
-function toneNow(): Tone {
-  return root().dataset.sbTone === "warm" ? "warm" : "cool";
-}
-
 export function useThemeChoice(): ThemeChoice {
   return useSyncExternalStore(subscribe, themeNow, () => "system");
 }
 
-export function useTone(): Tone {
-  return useSyncExternalStore(subscribe, toneNow, () => "cool");
-}
-
-/** Stores the choice as theme-button.js does: nothing stored follows the
- *  system. */
-export function setThemeChoice(choice: ThemeChoice): void {
+// Only what differs from the standard is stored; `null` removes the entry.
+function store(key: string, value: string | null): void {
   try {
-    if (choice === "system") localStorage.removeItem("sb-theme");
-    else localStorage.setItem("sb-theme", choice);
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
     // storage refused (a private window): the choice still applies now
   }
+}
+
+export function setThemeChoice(choice: ThemeChoice): void {
+  store("sb-theme", choice === "system" ? null : choice);
   if (choice === "system") delete root().dataset.theme;
   else root().dataset.theme = choice;
   document.dispatchEvent(
     new CustomEvent("sb-theme-change", { detail: { theme: choice } }),
   );
+}
+
+/** A switch of the settings view that theme-init.js reads from storage and
+ *  sebaro.css from the root: `stored` and `value` stand only while it departs
+ *  from the standard. */
+interface RootSwitch {
+  key: string;
+  stored: string;
+  attribute: "sbMotion" | "sbLight" | "sbHand";
+  value: string;
+}
+export const MOTION_REDUCED: RootSwitch = {
+  key: "sb-motion",
+  stored: "reduce",
+  attribute: "sbMotion",
+  value: "reduce",
+};
+export const LIGHT_OFF: RootSwitch = {
+  key: "sb-light",
+  stored: "off",
+  attribute: "sbLight",
+  value: "off",
+};
+export const LEFT_HAND: RootSwitch = {
+  key: "sb-left-hand",
+  stored: "true",
+  attribute: "sbHand",
+  value: "left",
+};
+
+export const isOn = ({ attribute, value }: RootSwitch): boolean =>
+  root().dataset[attribute] === value;
+
+export function setOn(choice: RootSwitch, on: boolean): void {
+  store(choice.key, on ? choice.stored : null);
+  if (on) root().dataset[choice.attribute] = choice.value;
+  else delete root().dataset[choice.attribute];
 }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sebastian Grundhöfer
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   generateHexId,
@@ -12,7 +12,7 @@ import {
   type Participant,
 } from "@retrobeam/shared";
 import { useConnection } from "../lib/connection.js";
-import { Dialog } from "./Dialog.js";
+import { ENTRY, useDelete } from "../lib/useDelete.js";
 import { EmojiPickerButton } from "./EmojiPicker.js";
 import { GifPickerButton } from "./GifPicker.js";
 import { Icon } from "./Icon.js";
@@ -46,6 +46,7 @@ export function KudosWall({
   readOnly,
 }: KudosWallProps) {
   const { t } = useTranslation();
+  const remove = useDelete();
   const byId = new Map(roster.map((p) => [p.id, p]));
 
   return (
@@ -78,6 +79,7 @@ export function KudosWall({
               <li
                 key={kudo.id}
                 data-testid="kudo-card"
+                {...{ [ENTRY]: kudo.id }}
                 className="reveal-in sb-card sb-card--item sb-stack"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -85,7 +87,16 @@ export function KudosWall({
                     <Icon name={CARD_ICON[kudo.cardType]} size={20} />
                     {t(`kudos.card.${kudo.cardType}`)}
                   </span>
-                  {canRemove ? <RemoveButton kudoId={kudo.id} /> : null}
+                  {canRemove ? (
+                    <button
+                      type="button"
+                      aria-label={t("kudos.remove")}
+                      onClick={() => remove("kudo", kudo.id)}
+                      className="sb-icon-button"
+                    >
+                      <Icon name="trash" />
+                    </button>
+                  ) : null}
                 </div>
                 <p className="sb-card__title">
                   {t("kudos.toName", {
@@ -120,65 +131,6 @@ export function KudosWall({
         </ul>
       )}
     </div>
-  );
-}
-
-// Removing a kudo asks first, in sebaro's confirmation dialog: it is gone
-// for everyone and cannot be brought back.
-function RemoveButton({ kudoId }: { kudoId: string }) {
-  const { t } = useTranslation();
-  const { mutate } = useConnection();
-  const [asking, setAsking] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  return (
-    <>
-      <button
-        ref={trigger}
-        type="button"
-        aria-label={t("kudos.remove")}
-        aria-haspopup="dialog"
-        onClick={() => setAsking(true)}
-        className="sb-icon-button"
-      >
-        <Icon name="trash" />
-      </button>
-      <Dialog
-        open={asking}
-        onClose={() => setAsking(false)}
-        title={t("kudos.removeTitle")}
-        returnTo={trigger}
-        actions={
-          <>
-            <button
-              type="button"
-              autoFocus
-              onClick={() => setAsking(false)}
-              data-sb-dialog-cancel
-              className="sb-secondary-action"
-            >
-              {t("note.cancel")}
-            </button>
-            <button
-              type="button"
-              data-testid="kudo-remove-confirm"
-              onClick={() => {
-                setAsking(false);
-                mutate(
-                  { type: "kudo.delete", opId: generateHexId(), kudoId },
-                  { type: "kudo.deleted", seq: 0, kudoId },
-                );
-              }}
-              className="sb-danger-action sb-danger-action--outlined"
-            >
-              <Icon name="trash" size={20} />
-              {t("menu.deleteConfirm")}
-            </button>
-          </>
-        }
-      >
-        <p className="sb-dialog__text">{t("kudos.removeText")}</p>
-      </Dialog>
-    </>
   );
 }
 

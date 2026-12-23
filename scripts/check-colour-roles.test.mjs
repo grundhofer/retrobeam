@@ -32,3 +32,12 @@ test("sebaro's quiet text role, the accent as ink and plain words do not", () =>
   );
   assert.deepEqual(hits, []);
 });
+
+test("the app colour counts everywhere but in the Spur", () => {
+  const line = '<div data-sb-product="retrobeam">';
+  assert.deepEqual(
+    scanText(line, "BoardPage.tsx").map((hit) => hit.token),
+    ["data-sb-product"],
+  );
+  assert.deepEqual(scanText(line, "RoundSpur.tsx"), []);
+});

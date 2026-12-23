@@ -29,6 +29,11 @@ export const rotiScoreSchema = z.number().int().min(1).max(5);
  *  connection: locking someone out mid-retro is worse than a stale tab. */
 export const PROTOCOL_VERSION = 7;
 
+/** How long the server keeps a deleted entry for „Rückgängig“.
+ *  Longer than the message on screen (10 s, counted anew under the pointer or
+ *  the focus); after it the copy is erased. */
+export const UNDO_WINDOW_MS = 5 * 60_000;
+
 /** The published ROTI result, persisted once when the poll closes so every
  *  later read reports the identical pair (see ROTI_MIN_ANONYMOUS). */
 export const rotiReleaseSchema = z.object({
@@ -337,6 +342,15 @@ export const clientCommandSchema = z.discriminatedUnion("type", [
     type: z.literal("note.delete"),
     opId: hexIdSchema,
     noteId: hexIdSchema,
+  }),
+  // „Rückgängig“ after deleting one note, action item or kudo: only for the
+  // person who deleted it, within UNDO_WINDOW_MS. The
+  // answer is a fresh snapshot for everyone, because votes, reactions and the
+  // stack come back with it.
+  z.object({
+    type: z.literal("delete.undo"),
+    opId: hexIdSchema,
+    id: hexIdSchema,
   }),
   z.object({
     type: z.literal("note.react"),

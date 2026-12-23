@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from "@playwright/test";
-import { newContext } from "./helpers.js";
+import { moveOn, newContext, openComposer } from "./helpers.js";
 
 // M3 acceptance: blind voting (nobody sees others' votes), the anonymous
 // meter, top-N crowns after the reveal, the synced discussion focus, action
@@ -27,22 +27,18 @@ test("blind voting, crowns, discussion queue and action items", async ({
   await join(ben, "Ben");
 
   // Write two notes, reveal them.
-  await anna.getByTestId("phase-next").click();
-  const annaComposer = anna
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  await moveOn(anna);
+  const annaComposer = await openComposer(anna);
   await annaComposer.fill("Slow deploys");
   await annaComposer.press("Enter");
-  const benComposer = ben
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  const benComposer = await openComposer(ben);
   await benComposer.fill("Great teamwork");
   await benComposer.press("Enter");
-  await anna.getByTestId("phase-next").click(); // present
-  await anna.getByTestId("phase-next").click(); // group
+  await moveOn(anna); // present
+  await moveOn(anna); // group
 
   // Into the vote phase: vote controls appear, budget dots show.
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   // What is left is a sentence, never dots alone (sebaro RB-2).
   await expect(anna.getByTestId("votes-remaining")).toContainText(
     /(\d+ of \d+\svotes left|Noch \d+ von \d+\sStimmen)/,
@@ -96,7 +92,7 @@ test("blind voting, crowns, discussion queue and action items", async ({
   await expect(ben.getByTestId("vote-privacy")).toBeVisible();
 
   // Reveal: crowns + tallies on both screens, "Slow deploys" ranks first (4 votes).
-  await anna.getByTestId("phase-next").click(); // discuss
+  await moveOn(anna); // discuss
   await expect(anna.getByTestId("crown").first()).toBeVisible();
   await expect(ben.getByTestId("crown").first()).toBeVisible();
   await expect(ben.getByTestId("discuss-chip-1")).toContainText("Slow deploys");
@@ -191,12 +187,12 @@ test("blind voting, crowns, discussion queue and action items", async ({
 
   // Back through the reveal and the close, and finish: the facilitator's
   // primary action, like every other step (owner, 2026-11-07).
-  await anna.getByTestId("phase-next").click(); // discuss, re-revealed
+  await moveOn(anna); // discuss, re-revealed
   await expect(ben.getByTestId("crown").first()).toBeVisible();
-  await anna.getByTestId("phase-next").click(); // close
+  await moveOn(anna); // close
   await expect(anna.getByTestId("phase-next")).toContainText(/finish|beenden/i);
   await expect(ben.getByTestId("results-header")).toHaveCount(0);
-  await anna.getByTestId("phase-next").click();
+  await moveOn(anna);
   // The key is gone with the phase; focus lands on the result rather than
   // falling back to the top of the document.
   await expect(anna.getByTestId("results-title")).toBeFocused();
@@ -233,9 +229,7 @@ test("blind voting, crowns, discussion queue and action items", async ({
   await expect(
     ben.getByTestId("board-column").getByTestId("note-card"),
   ).toHaveCount(2);
-  await expect(
-    ben.getByPlaceholder(/write a note|notiz schreiben/i),
-  ).toHaveCount(0);
+  await expect(ben.locator("[data-compose]")).toHaveCount(0);
 
   await annaContext.close();
   await benContext.close();
@@ -261,13 +255,11 @@ test("a full hand of votes marks you ready, and the line says so", async ({
   await ben.goto(boardUrl);
   await join(ben, "Ben");
 
-  await anna.getByTestId("phase-next").click(); // write
-  const composer = ben
-    .getByPlaceholder(/write a note|notiz schreiben/i)
-    .first();
+  await moveOn(anna); // write
+  const composer = await openComposer(ben);
   await composer.fill("Slow deploys");
   await composer.press("Enter");
-  await anna.getByTestId("phase-next").click(); // present
+  await moveOn(anna); // present
 
   // Ben is put on stage: his line says he is presenting, not „when picked“.
   await anna.getByTestId("pick-Ben").click();
@@ -275,8 +267,8 @@ test("a full hand of votes marks you ready, and the line says so", async ({
     /you're presenting|du stellst gerade vor/i,
   );
 
-  await anna.getByTestId("phase-next").click(); // group
-  await anna.getByTestId("phase-next").click(); // vote
+  await moveOn(anna); // group
+  await moveOn(anna); // vote
   const benReady = ben.getByTestId("ready-toggle");
   await expect(benReady).toHaveAttribute("aria-pressed", "false");
   const plus = ben
