@@ -43,12 +43,12 @@
   "release": {
     "tag": "v5.0.0",
     "asset": "sebaro-webapp.tar.gz",
-    "sha256": "3f058784ecfc034a23b805ac95f42ee79b532b635a42a659fc9a9e07cd4cf056",
+    "sha256": "ecb41a608ceb8e6a4b2cd4fade5b248c63e467db053aa89c659edde22e0c21dc",
     "updater": "update-copy.mjs 2.1.0",
-    "from": "a local folder"
+    "from": "https://github.com/grundhofer/sebaro-foundry/releases"
   },
   "sebaroDesign": {
-    "commit": "aecf7e8ac71b5d354eff1b4269ef057c2eb623b7",
+    "commit": "29d379eb0cf9389ad751d3cdad48147c2c7883d1",
     "uncommittedChanges": false,
     "fromCommit": true
   },
@@ -125,9 +125,9 @@
     {
       "path": "css/sebaro.css",
       "source": "systems/sebaro/css/sebaro.css",
-      "sourceSha256": "c635ee9118a388ff3b4b64380d6331445521abdb3cc129127fea6bd439389d6c",
-      "sha256": "dab6a8c9972524193f4d1c14455d1306a0ef9e370156de0a3cb1192c073a6641",
-      "bytes": 345280,
+      "sourceSha256": "cc318ea904474fbe0d6d500b67c665cbc5b2ec4a399a0792167ed57b8c30adba",
+      "sha256": "d5e828a7ea2acbf8b98fa669617af35a4ae38414e6f06665354fff282236fc02",
+      "bytes": 345378,
       "transform": "the rules of the profile's core and of the copy's packs (the parts and stretches that export/profiles.json gives them) of css/sebaro.css, in their order there, without the marks"
     },
     {
@@ -749,9 +749,9 @@
     {
       "path": "CHANGES.md",
       "source": "systems/sebaro/CHANGES.md",
-      "sourceSha256": "26a8dccfacf7244377d07fec27372fd53f21cb26139669faf1b7d30076b9f8de",
-      "sha256": "26a8dccfacf7244377d07fec27372fd53f21cb26139669faf1b7d30076b9f8de",
-      "bytes": 143903
+      "sourceSha256": "dfa3105f64b122dba1d00752057fa8f8dd3b5c44a35e5ecac458d8af6facfd43",
+      "sha256": "dfa3105f64b122dba1d00752057fa8f8dd3b5c44a35e5ecac458d8af6facfd43",
+      "bytes": 145278
     },
     {
       "path": "LICENSE.md",
@@ -826,7 +826,7 @@
       "path": "README.md",
       "source": null,
       "sourceSha256": null,
-      "sha256": "56bac03aec11cfa074a7ab6625612c75636cde6f521c2ed365b3f4be6d96a0b1",
+      "sha256": "ef282e59106c2527ac7495e03c54cf80082fd7b8e78bb9e97df5458778981453",
       "bytes": 68535,
       "transform": "generated"
     }
@@ -837,10 +837,10 @@
     "files": [
       {
         "path": "css/sebaro.css",
-        "bytes": 345280,
-        "gzipBytes": 79084,
-        "minifiedBytes": 209910,
-        "minifiedGzipBytes": 30023
+        "bytes": 345378,
+        "gzipBytes": 79141,
+        "minifiedBytes": 209892,
+        "minifiedGzipBytes": 30029
       },
       {
         "path": "tokens.css",

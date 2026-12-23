@@ -2537,8 +2537,9 @@ html.sb-starting > body > .sb-start, .sb-starting > .sb-start {
    from the frame, so only the ground moves in */
 .sb-menu {
   display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 200px; max-inline-size: 320px; margin: 0; padding: var(--sb-space-1) min(var(--sb-space-1), 4px); box-sizing: border-box; list-style: none;
-  border: var(--sb-elevation-overlay-border-width) solid var(--sb-elevation-overlay-border-color); border-radius: var(--sb-radius-container);
-  background: var(--sb-elevation-overlay-surface); color: var(--sb-color-text); box-shadow: var(--sb-elevation-overlay-shadow);
+  /* it often opens over a tile: the lighter ground of what floats and a hairline edge, else it vanishes in dark */
+  border: var(--sb-elevation-overlay-border-width) solid var(--sb-color-border); border-radius: var(--sb-radius-container);
+  background: var(--sb-elevation-level-2-surface); color: var(--sb-color-text); box-shadow: var(--sb-elevation-overlay-shadow);
 }
 .sb-menu__item {
   display: flex; align-items: center; gap: var(--sb-space-3); inline-size: 100%;
