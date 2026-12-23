@@ -724,7 +724,7 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
   --sb-light-core: var(--sb-color-light-ready-core); --sb-light-halo: var(--sb-color-light-ready-halo);
   box-shadow:
     0 0 var(--sb-x-sebaro-light-ready-core-blur) var(--sb-x-sebaro-light-ready-core-spread) var(--sb-light-core),
-    0 0 var(--sb-x-sebaro-light-ready-halo-blur) var(--sb-x-sebaro-light-ready-halo-spread) var(--sb-light-halo),
+    0 0 calc(var(--sb-x-sebaro-light-ready-halo-blur) * var(--sb-light-far, 1)) calc(var(--sb-x-sebaro-light-ready-halo-spread) * var(--sb-light-far, 1)) color-mix(in srgb, var(--sb-light-halo) var(--sb-light-strength, 100%), transparent),
     var(--sb-under-action, 0 0 transparent);
   transition: background-color var(--sb-motion-duration-short) var(--sb-motion-easing-standard), box-shadow var(--sb-motion-duration-long) var(--sb-motion-easing-standard);
 }
@@ -733,26 +733,29 @@ html:has(.sb-bottom-block:not(.sb-window > .sb-bottom-block)) {
 .sb-primary-action[data-sb-light="calm"] {
   box-shadow:
     0 0 var(--sb-x-sebaro-light-calm-core-blur) var(--sb-x-sebaro-light-calm-core-spread) var(--sb-color-light-calm-core),
-    0 0 var(--sb-x-sebaro-light-calm-halo-blur) var(--sb-x-sebaro-light-calm-halo-spread) var(--sb-color-light-calm-halo),
+    0 0 calc(var(--sb-x-sebaro-light-calm-halo-blur) * var(--sb-light-far, 1)) calc(var(--sb-x-sebaro-light-calm-halo-spread) * var(--sb-light-far, 1)) color-mix(in srgb, var(--sb-color-light-calm-halo) var(--sb-light-strength, 100%), transparent),
     var(--sb-under-action, 0 0 transparent);
 }
 .sb-primary-action:is([data-sb-light="done"], [data-sb-state="done"]) {
   box-shadow:
     0 0 var(--sb-x-sebaro-light-done-core-blur) var(--sb-x-sebaro-light-done-core-spread) var(--sb-color-light-done-core),
-    0 0 var(--sb-x-sebaro-light-done-halo-blur) var(--sb-x-sebaro-light-done-halo-spread) var(--sb-color-light-done-halo),
+    0 0 calc(var(--sb-x-sebaro-light-done-halo-blur) * var(--sb-light-far, 1)) calc(var(--sb-x-sebaro-light-done-halo-spread) * var(--sb-light-far, 1)) color-mix(in srgb, var(--sb-color-light-done-halo) var(--sb-light-strength, 100%), transparent),
     var(--sb-under-action, 0 0 transparent);
 }
 /* the wide light belongs to the ground of the view, so it can never lie over a tile. It stands under the action:
    in the middle on a phone, at the end of a wide view */
 :is(.sb-view, .sb-app-frame__pane):has(.sb-primary-action:not([data-sb-light="off"], [data-sb-waiting], :disabled, [aria-disabled="true"])) {
   --sb-light-reach: var(--sb-x-sebaro-light-ready-reach); --sb-light-colour: var(--sb-color-light-ready-reach);
-  --sb-ground-light-image: radial-gradient(circle min(var(--sb-light-most, 100vw), var(--sb-light-reach) + var(--sb-x-sebaro-primary-action-height)) at var(--sb-light-x, 50%) calc(100% - 45px), var(--sb-light-colour), transparent);   /* 45 px: 12 px and half the action's height */
+  --sb-ground-light-image: radial-gradient(circle min(var(--sb-light-most, 100vw), var(--sb-light-reach) * var(--sb-light-far, 1) + var(--sb-x-sebaro-primary-action-height)) at var(--sb-light-x, 50%) calc(100% - 45px), color-mix(in srgb, var(--sb-light-colour) var(--sb-light-strength, 100%), transparent), transparent);   /* 45 px: 12 px and half the action's height */
   /* what follows the block (a site footer) moves the light up with the action; sb-fit.js measures it */
-  background-image: radial-gradient(circle min(var(--sb-light-most, 100vw), var(--sb-light-reach) + var(--sb-x-sebaro-primary-action-height)) at var(--sb-light-x, 50%) calc(100% - 45px - var(--sb-after-action, 0px)), var(--sb-light-colour), transparent);
+  background-image: radial-gradient(circle min(var(--sb-light-most, 100vw), var(--sb-light-reach) * var(--sb-light-far, 1) + var(--sb-x-sebaro-primary-action-height)) at var(--sb-light-x, 50%) calc(100% - 45px - var(--sb-after-action, 0px)), color-mix(in srgb, var(--sb-light-colour) var(--sb-light-strength, 100%), transparent), transparent);
   background-repeat: no-repeat;
 }
 :is(.sb-view, .sb-app-frame__pane):has(.sb-primary-action[data-sb-light="calm"]) { --sb-light-reach: var(--sb-x-sebaro-light-calm-reach); --sb-light-colour: var(--sb-color-light-calm-reach); }
 :is(.sb-view, .sb-app-frame__pane):has(.sb-primary-action:is([data-sb-light="done"], [data-sb-state="done"])) { --sb-light-reach: var(--sb-x-sebaro-light-done-reach); --sb-light-colour: var(--sb-color-light-done-reach); }
+/* on a phone, upright or on its side, the light reaches about half as far and is weaker: the same reach would fill the
+   narrow screen. The core at the action keeps its strength; same values as SbPrimaryAction.kt */
+@media (width < 600px), (height < 600px) and (pointer: coarse) { :root { --sb-light-far: .55; --sb-light-strength: 65%; } }
 /* the person's choice „Licht am Hauptknopf“ on the root, and one action without light */
 /* where the action stands: at the end beside the bar, at the start for the left hand; at the end of a wide view (from
    640 px: the second value is far below 0 under it, so the middle wins), whose action is about 200 px wide */

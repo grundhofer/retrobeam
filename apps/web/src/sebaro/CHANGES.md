@@ -130,6 +130,7 @@ parts come with the copy; what a product changes in its own code:
   children of the `sb-view`.
 - **The tone is gone**: `sb-tone.js`, `data-sb-tone` and its choice. Take the script and the attribute out.
 - `data-sb-light="off"` and `data-sb-hand="left"` on the root carry the two new choices.
+- **In a window under 600 px** the light reaches about half as far and is weaker, as on Android. A site does nothing for it.
 - A line between `sb-section`s, between the rows of `sb-list`, `sb-meta-list`, `sb-stats`, `sb-faq`, `sb-changelog`,
   `sb-timeline` and `sb-app-list` is gone; each stands on a tile, in an app list every app on its own. In a card, a
   dialog, a sheet, a menu or a pane of a window the last two have no tile of their own.
