@@ -6,6 +6,7 @@ import {
   test,
   type Browser,
   type BrowserContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
 import { currentPhase, moveOn, newContext, openComposer } from "./helpers.js";
@@ -111,13 +112,17 @@ test("board through every phase", async ({ browser }) => {
   // Cards are ordered per author with ties broken by their random id, so two
   // authors sharing a column would swap places from run to run once revealed.
   // Each author keeps to their own columns.
+  let bensField: Locator | undefined;
   for (const [page, column, text] of [
     [anna, 0, "Deploys are slow on Fridays"],
     [anna, 1, "Pairing on the parser worked well"],
     [ben, 2, "Flaky pipeline in the integration stage"],
     [ben, 2, "Keep the short stand-ups"],
   ] as const) {
-    const composer = await openComposer(page, column);
+    // Ben writes twice into one column, whose field stays open.
+    const composer =
+      page === ben && bensField ? bensField : await openComposer(page, column);
+    if (page === ben) bensField = composer;
     await composer.fill(text);
     await composer.press("Enter");
     await expect(page.getByText(text)).toBeVisible();
