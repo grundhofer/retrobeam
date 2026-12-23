@@ -112,10 +112,11 @@ test("board through every phase", async ({ browser }) => {
   // Cards are ordered per author with ties broken by their random id, so two
   // authors sharing a column would swap places from run to run once revealed.
   // Each author keeps to their own columns.
+  // From right to left: an open field has no key, and openComposer counts keys.
   let bensField: Locator | undefined;
   for (const [page, column, text] of [
-    [anna, 0, "Deploys are slow on Fridays"],
     [anna, 1, "Pairing on the parser worked well"],
+    [anna, 0, "Deploys are slow on Fridays"],
     [ben, 2, "Flaky pipeline in the integration stage"],
     [ben, 2, "Keep the short stand-ups"],
   ] as const) {
