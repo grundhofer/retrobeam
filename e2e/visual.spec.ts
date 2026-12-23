@@ -35,6 +35,9 @@ async function visualContext(browser: Browser): Promise<BrowserContext> {
 
 // Four soft assertions per view, so one diff does not hide the other three.
 async function shoot(page: Page, view: string): Promise<void> {
+  // The light is at its strongest for a moment after a step; the picture shows
+  // the view at rest.
+  await expect(page.locator('[data-sb-light="done"]')).toHaveCount(0);
   for (const viewport of VIEWPORTS) {
     for (const colorScheme of SCHEMES) {
       await page.setViewportSize(viewport);
