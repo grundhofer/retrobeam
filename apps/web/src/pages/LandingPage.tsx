@@ -93,6 +93,7 @@ export function LandingPage() {
                 to="/new"
                 data-testid="landing-cta"
                 className="sb-primary-action"
+                data-sb-light="calm"
               >
                 {t("landing.cta")}
               </Link>
