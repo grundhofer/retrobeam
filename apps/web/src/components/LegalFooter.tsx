@@ -96,6 +96,21 @@ export function LegalFooter({
             {t("legal.fontMono")}
           </a>
         </li>
+        {/* Last, the two sibling products. They leave the site, so each opens in
+            a tab of its own and ends in the external-link icon (LNK-01). */}
+        <li>
+          {t("legal.siblings")}{" "}
+          <a href="https://ideabeam.de/" target="_blank" rel="noreferrer">
+            <span translate="no">IdeaBeam</span>
+            <Icon name="external-link" size={16} />
+          </a>
+        </li>
+        <li>
+          <a href="https://pulsebeam.de/" target="_blank" rel="noreferrer">
+            <span translate="no">PulseBeam</span>
+            <Icon name="external-link" size={16} />
+          </a>
+        </li>
       </ul>
     </footer>
   );
