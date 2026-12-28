@@ -39,8 +39,9 @@ test("carries the copyright, licence, warranty and source notices", async () => 
 });
 
 // sebaro's order (spec/02 §5): the three pages of our own, GitHub, then the
-// fonts' licence texts, which the build serves next to the fonts.
-test("links in sebaro's order, the fonts' licences last", async () => {
+// fonts' licence texts, which the build serves next to the fonts. Last the
+// two sibling products.
+test("links in sebaro's order, the sibling products last", async () => {
   const screen = await render(footer());
   const links = [
     ...screen.getByTestId("legal-footer").element().querySelectorAll("a"),
@@ -54,6 +55,8 @@ test("links in sebaro's order, the fonts' licences last", async () => {
     "https://github.com/grundhofer/retrobeam",
     "/fonts/sebaro-sans-OFL.txt",
     "/fonts/sebaro-mono-OFL.txt",
+    "https://ideabeam.de/",
+    "https://pulsebeam.de/",
   ]);
 });
 
